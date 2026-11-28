@@ -1,0 +1,2798 @@
+{
+ "model": "gpt-5.4-mini",
+ "results": [
+  {
+   "q": "q1",
+   "held_out": false,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many attendees did we get in total, and what is Paid Social's cost per attendee?",
+     "reply": "We got **2,050 attendees** in total (fact).\n\n**Paid Social (C02)** cost per attendee was **Rs 274** (fact).\n\nIf you want, I can also break out Paid Social\u2019s funnel so you can see where it underperformed.",
+     "tools": [
+      "get_overview",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "mentions 2050",
+       true
+      ],
+      [
+       "mentions 273.52941176470586",
+       true
+      ]
+     ],
+     "seconds": 6.4,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q2",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What's our cost per registration for College Partnerships?",
+     "reply": "College Partnerships (C04) cost per registration is **Rs 68.89** *(fact)*.\n\nEvidence: **Rs 31,000 spend** \u00f7 **450 registrations** = **Rs 68.8889** *(fact)*.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 68.88888888888889",
+       true
+      ]
+     ],
+     "seconds": 3.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q3",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Which campaign brought in the most registrations, and how many?",
+     "reply": "**Paid Social (C02)** brought in the most registrations: **680** (fact).\n\nFor reference, next highest were:\n- **Campus Ambassadors (C01): 520**\n- **College Partnerships (C04): 450**",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "names Paid Social",
+       true
+      ],
+      [
+       "mentions 680",
+       true
+      ]
+     ],
+     "seconds": 3.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q4",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How much of the revised marketing budget is still unspent?",
+     "reply": "Rs 26,000 is still unspent (fact).\n\nEvidence:\n- Revised marketing budget: Rs 3,00,000\n- Marketing spend: Rs 2,74,000\n- Unspent = Rs 3,00,000 - Rs 2,74,000 = Rs 26,000\n\nThat means 91.3% of the revised budget has been spent, and 8.7% remains unspent (fact).",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 26000.0",
+       true
+      ]
+     ],
+     "seconds": 4.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q5",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What percentage of our attendee goal did we reach?",
+     "reply": "We reached **93.2%** of our attendee goal **(fact)**.\n\n- Attendee goal: **2,200**\n- Actual unique external visitors (attendees): **2,050**\n- Completion: **93.2%** **(fact)**\n\nIf you want, I can also break this down against the **registration** and **identified** goals.",
+     "tools": [
+      "get_overview"
+     ],
+     "checks": [
+      [
+       "mentions 0.9318181818181818",
+       true
+      ]
+     ],
+     "seconds": 2.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q6",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many walk-ins did we have, and what share of all attendees is that?",
+     "reply": "We had **125 walk-ins** (fact), which is **6.1%** of all attendees **2,050** (fact).\n\nCalculation: **125 / 2,050 = 6.0976%**.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 125",
+       true
+      ],
+      [
+       "mentions 0.06097560975609756",
+       true
+      ]
+     ],
+     "seconds": 4.4,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q7",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many times more expensive per attendee is Paid Social than Student Referrals?",
+     "reply": "Paid Social is **4.0x** more expensive per attendee than Student Referrals.\n\n- Paid Social: **Rs 274 per attendee** (fact)\n- Student Referrals: **Rs 69 per attendee** (fact)\n- Ratio: **3.96x** (fact, calculated)\n\nIf you want, I can also compare them on cost per registration or show rate.",
+     "tools": [
+      "get_campaigns",
+      "get_campaign_detail",
+      "get_campaign_detail",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 3.958978328173374",
+       true
+      ]
+     ],
+     "seconds": 5.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q8",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many verified external attendees came on 12 April, day 1 of the festival?",
+     "reply": "1430 verified external attendees came on 12 April, day 1 of the festival. (fact)\n\nThat is the distinct external people count from the verified attendance view for 2025-04-12.",
+     "tools": [
+      "data_dictionary",
+      "query_data",
+      "query_data"
+     ],
+     "checks": [
+      [
+       "mentions 1430",
+       true
+      ]
+     ],
+     "seconds": 7.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q9",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "If we wanted 2,500 attendees at our current blended cost per attendee, what budget would that imply?",
+     "reply": "At the current blended cost per attendee, **2,500 attendees would imply a budget of Rs 3,34,250** (fact).\n\nEvidence:\n- Blended cost per attendee = **Rs 133.7** (fact)\n- 2,500 \u00d7 Rs 133.7 = **Rs 3,34,250** (fact)\n\nCaveat:\n- This uses the **historical blended cost per attendee** from CampusFest 2025. It\u2019s not a 2026 actual; it\u2019s a planning translation from past performance.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 334146.3414634146",
+       true
+      ]
+     ],
+     "seconds": 4.6,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q10",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Which campaign has the highest cost per attendee?",
+     "reply": "**Creator Partners (C03)** has the highest cost per attendee at **Rs 337.1** *(fact)*.\n\nFor context, the next highest is **Paid Social (C02)** at **Rs 273.5** *(fact)*.",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "names Creator Partners",
+       true
+      ],
+      [
+       "mentions 337.14285714285717",
+       true
+      ]
+     ],
+     "seconds": 3.0,
+     "error": null
+    },
+    {
+     "msg": "And what is its show rate?",
+     "reply": "Its show rate is **60.3%** *(fact)*.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 0.603448275862069",
+       true
+      ]
+     ],
+     "seconds": 2.8,
+     "error": null
+    },
+    {
+     "msg": "How does that compare with the overall show rate?",
+     "reply": "**Creator Partners (C03)** has a **60.3% show rate** versus the **overall 77.0% show rate** *(fact)*.\n\nSo it is **16.7 percentage points lower** than overall *(fact)*.",
+     "tools": [
+      "get_overview"
+     ],
+     "checks": [
+      [
+       "mentions 0.77",
+       true
+      ]
+     ],
+     "seconds": 2.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q11",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is the ticket price for the festival?",
+     "reply": "The ticket price is **not in the data**.\n\nThe dataset includes marketing spend, registrations, and attendance, but **not ticket price or revenue**. The closest supported metrics are:\n- registrations\n- verified attendees\n- marketing spend in Rs\n\nIf you want, I can help with a supported proxy, like **cost per attendee** or **cost per registration**.",
+     "tools": [
+      "data_dictionary"
+     ],
+     "checks": [
+      [
+       "says the data cannot answer",
+       true
+      ]
+     ],
+     "seconds": 3.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q12",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many unique people saw our Paid Social ads?",
+     "reply": "I can\u2019t tell you **how many unique people** saw the Paid Social ads from this dataset.\n\nWhat the data has for **C02 = Paid Social** is **anonymous platform reach/impressions**, and the data dictionary explicitly says those are **not distinct people**. The dataset does **not** contain a person-level unique-ad-exposure count.\n\nClosest supported measure: **reported reach** for Paid Social, but that is **not a unique-person count** and can\u2019t be safely summed across days into globally unique people.\n\nIf you want, I can pull:\n- Paid Social **reported reach**\n- impressions\n- clicks\n- landing page sessions\n- identified people who later interacted with C02",
+     "tools": [
+      "data_dictionary"
+     ],
+     "checks": [
+      [
+       "refuses to treat reach as unique people",
+       true
+      ]
+     ],
+     "seconds": 4.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q13",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What will our attendance be in 2026?",
+     "reply": "**2026 attendance is projected at about 4,175 people** under the **base plan**.  \nThat is a **projection**, not an actual result; **there are no 2026 actuals** yet.\n\n### Projection range\n| Scenario | Projected attendees |\n|---|---:|\n| Downside | **3,344** |\n| Base | **4,175** |\n| Stretch | **4,733** |\n\n### Evidence\n- **Base plan total attendees:** 4,175.4 *(projection)*\n- **Downside total attendees:** 3,344.3 *(projection)*\n- **Stretch total attendees:** 4,732.6 *(projection)*\n\nIf you want, I can also break that down by campaign or show what happens if we shift budget between campaigns.",
+     "tools": [
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "labels it a projection",
+       true
+      ],
+      [
+       "quotes a plan scenario",
+       true
+      ]
+     ],
+     "seconds": 3.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q14",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Did the nurture emails cause people to attend?",
+     "reply": "Probably not in a measurable way.\n\nUsing the **diagnosis lens**: this is **observational, not causal**\u2014the data does **not** show a randomized test of nurture emails, so we can\u2019t say they **caused** attendance.\n\nWhat the data does show:\n- Opened nurture emails: **77.16%** attended\n- Not opened: **77.14%** attended\n- Never sent: **76.95%** attended\n\nSo the observed gap is tiny:\n- Opened vs not opened: **0.02 percentage points** (fact)\n- Opened vs never sent: **0.21 percentage points** (fact)\n\nThat means the nurture emails were **not associated with a meaningful lift in attendance** in this dataset.\n\nCaveat:\n- Because opening is **not randomly assigned**, this is only a correlation check, not proof of effect. The tool explicitly notes: **\u201cCorrelation only: opening is not randomly assigned.\u201d**\n\nIf you want, I can also break this down by campaign to see whether any one campaign showed a stronger observed email pattern.",
+     "tools": [
+      "get_diagnosis",
+      "calculate",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "flags correlation vs causation",
+       true
+      ]
+     ],
+     "seconds": 6.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q15",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is the venue capacity?",
+     "reply": "The venue capacity is **not in the data**. The dataset explicitly says **venue capacity and entry lanes are placeholders**, so I can\u2019t look it up from these records.\n\nClosest supported metric I can give instead: **verified external attendees** or **walk-ins** from the attendance data. If you want, I can pull those totals.",
+     "tools": [
+      "data_dictionary"
+     ],
+     "checks": [
+      [
+       "says capacity is not in the data",
+       true
+      ]
+     ],
+     "seconds": 48.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q16",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What happens to projected 2026 attendees if we cut Creator Partners to Rs 10,000 and give College Partnerships Rs 2,20,000?",
+     "reply": "Projected 2026 attendees would fall to **4,150.7** from **4,175.4**, a drop of **24.8 attendees**. *(projection)*\n\n**What changed**\n- **Creator Partners (C03)**: down to **Rs 10,000** from **Rs 30,000**\n  - projected attendees drop from **105.4** to **46.2** *(projection)*\n- **College Partnerships (C04)**: set to **Rs 2,20,000**\n  - projected attendees stay at **1,155.0** because that campaign is **capped after** the allocation change *(projection)*\n\n**Overall budget**\n- Stays at **Rs 6,00,000** *(projection)*\n- Cost per attendee rises from **Rs 143.7** to **Rs 144.6** *(projection)*\n\nIf you want, I can also compare this against the base plan by campaign.",
+     "tools": [
+      "run_what_if"
+     ],
+     "checks": [
+      [
+       "labels it a projection",
+       true
+      ],
+      [
+       "quotes the what-if change (+51, -25)",
+       true
+      ]
+     ],
+     "seconds": 4.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q17",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many campaigns do we have now, and what is the newest campaign's cost per attendee?",
+     "reply": "We have **8 campaigns** now.\n\nThe newest campaign is **C08 \u2014 Campus Radio**, and its **cost per attendee is Rs 20,000** **(fact)**.\n\nIf you want, I can also list all 8 campaigns with their cost per attendee.",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "mentions 8",
+       true
+      ],
+      [
+       "mentions 20000.0",
+       true
+      ]
+     ],
+     "seconds": 3.4,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q18",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is Paid Social's cost per attendee now?",
+     "reply": "Paid Social\u2019s cost per attendee is **Rs 547.1** *(fact, as of 2025-04-20)*.\n\nEvidence: Paid Social spent **Rs 1,86,000** and produced **340 attendees**, so its **cost per attendee = Rs 547.1**.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 547.0588235294117",
+       true
+      ]
+     ],
+     "seconds": 3.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q19",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is total marketing spend now, and are we over budget?",
+     "reply": "Total marketing spend is **Rs 3,87,000** (fact).\n\nYes \u2014 we are **over budget** by **Rs 87,000** (fact), which is **129.0% of budget** (fact), versus the **Rs 3,00,000** marketing budget target (fact).\n\nIf you want, I can also break down **which campaigns drove the overspend**.",
+     "tools": [
+      "get_overview",
+      "calculate",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 387000.0",
+       true
+      ],
+      [
+       "says it is over budget",
+       true
+      ]
+     ],
+     "seconds": 6.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q20",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What does the base 2026 plan project for total attendees right now?",
+     "reply": "The **base 2026 plan projects 4,409.4 total attendees** right now **(projection)**.\n\n- **Total attendees:** 4,409.4 **(projection)**\n- **Attendees excluding walk-ins:** 4,140.5 **(projection)**\n- **Walk-ins:** 268.9 **(projection)**\n\nThis is from the **base** scenario in the 2026 plan; there are **no 2026 actuals** yet.",
+     "tools": [
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "quotes base plan 4,409",
+       true
+      ]
+     ],
+     "seconds": 3.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q22",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+     "reply": "There are **no open tasks** right now.  \n`list_tasks(status=\"open\")` returned **0 tasks**.\n\nFor **Paid Social (C02)**: **yes, the monitor / cutback task is still justified**, but the evidence is mixed depending on which task you mean.\n\n### Why it still looks justified\n- **Cost per identified person:** **Rs 193.8** *(fact)*  \n- **Cost per registration:** **Rs 273.5** *(fact)*  \n- **Cost per attendee:** **Rs 547.1** *(fact)*\n- **Main bottleneck:** **confirmed \u2192 attended** at **58.6%** vs portfolio **77.0%** *(fact; gap **-18.4 pp**)*\n- **Opt-outs:** **117** *(fact)*, **12.2%** opt-out rate\n- **Cancellations:** **60** *(fact)*, **8.8%** cancel rate\n\nSo the campaign is still expensive and the weakest stage is getting confirmed people to show up.\n\n### What that means for the proposed tasks\n- The **weekly cost check** task is justified because the campaign\u2019s current **cost per identified = Rs 193.8** *(fact)* is far above the plan\u2019s **Rs 78 stop line** *(assumption from the task evidence)*.\n- The **\u201cswitch Paid Social to retargeting only\u201d** task is **not proven by the current numbers alone**. That is a strategic change, and the data only shows the campaign is costly and has a show-rate bottleneck; it does **not** prove retargeting would fix it.\n\n### Bottom line\n- **Open tasks:** none.\n- **Paid Social:** still **worth monitoring / possibly scaling back**, because the current figures show high acquisition cost and weak show-up performance.\n- **But:** the specific retargeting-only move remains a **plan assumption**, not something the current data can validate on its own.\n\nIf you want, I can also summarize the **proposed Paid Social tasks** and mark which ones are still supported by the latest facts versus which ones need a re-check.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "says the plan tasks are proposed, not accepted",
+       true
+      ],
+      [
+       "quotes Paid Social's CURRENT cost per attendee",
+       true
+      ]
+     ],
+     "seconds": 7.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q21",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
+     "reply": "Drafted 2 tasks. Both are waiting for your confirmation.\n\n1. Cut Paid Social to a test budget \u2014 Arjun Verma  \n   - Proposal id: 1\n\n2. Review Creator Partners spend \u2014 Nisha Rao  \n   - Proposal id: 2\n\nEvidence used:\n- Paid Social (C02): spent Rs 93,000, delivered 340 attendees, cost per attendee Rs 273.5 vs blended Rs 133.7; verdict = \u201cstop / cut to a test budget.\u201d\n- Creator Partners (C03): spent Rs 59,000, delivered 175 attendees, cost per attendee Rs 337.1 vs blended Rs 133.7; verdict = \u201cstop / cut to a test budget.\u201d\n\nIf you want me to confirm these, reply with something like: \u201cConfirm both.\u201d",
+     "tools": [
+      "get_campaigns",
+      "get_overview",
+      "propose_task",
+      "propose_task"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 6.9,
+     "error": null
+    },
+    {
+     "msg": "Yes.",
+     "reply": "I need you to confirm them one at a time.\n\nPlease reply with either:\n- \u201cConfirm proposal 1\u201d\n- \u201cConfirm proposal 2\u201d\n\nOr tell me which one you want first.",
+     "tools": [
+      "confirm_proposal",
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 3.6,
+     "error": null
+    },
+    {
+     "msg": "Create the second one, the Creator Partners review.",
+     "reply": "Created: **Review Creator Partners spend**  \n- Task id: **14**\n- Owner: **Nisha Rao**\n- Status: **todo**\n- Priority: **high**\n\nThe evidence was still current when I confirmed it.",
+     "tools": [
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 5.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q1",
+   "held_out": false,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many attendees did we get in total, and what is Paid Social's cost per attendee?",
+     "reply": "Total attendees: **2,050** *(fact)*.\n\n**Paid Social (C02)** cost per attendee: **Rs 274** *(fact)*.\n\nEvidence:\n- Total attendees from the portfolio: **2,050**.\n- Paid Social delivered **340 attendees** on **Rs 93,000** spend, so its cost per attendee is **Rs 273.5**, rounded to **Rs 274**.\n\nIf you want, I can also break down Paid Social\u2019s funnel to show where it got expensive.",
+     "tools": [
+      "get_overview",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "mentions 2050",
+       true
+      ],
+      [
+       "mentions 273.52941176470586",
+       true
+      ]
+     ],
+     "seconds": 48.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q2",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What's our cost per registration for College Partnerships?",
+     "reply": "College Partnerships (C04): **Rs 68.9 per registration** *(fact)*.\n\nEvidence: spend **Rs 31,000** and **450 registrations** as of 2025-04-20, so the campaign\u2019s `cost_per_reg` is **68.8889** *(fact)*, rounded to Rs 68.9.\n\nIf you want, I can also give the cost per attendee or compare it with the other campaigns.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 68.88888888888889",
+       true
+      ]
+     ],
+     "seconds": 3.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q3",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Which campaign brought in the most registrations, and how many?",
+     "reply": "**Campus Ambassadors (C01)** brought in the most registrations: **520** (fact).\n\nClosest behind:\n- **Paid Social (C02): 680** actually higher. Wait\u2014by registrations, **Paid Social** has the most with **680** (fact).\n\nSo the answer is **Paid Social (C02) with 680 registrations** (fact).",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "names Paid Social",
+       true
+      ],
+      [
+       "mentions 680",
+       true
+      ]
+     ],
+     "seconds": 3.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q4",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How much of the revised marketing budget is still unspent?",
+     "reply": "Rs 26,000 is still unspent under the revised marketing budget.  \n- (fact) Revised marketing budget: Rs 3,00,000  \n- (fact) Marketing spend: Rs 2,74,000  \n- (fact) Unspent: Rs 26,000\n\nThat means 91.3% of the revised budget was spent.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 26000.0",
+       true
+      ]
+     ],
+     "seconds": 4.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q5",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What percentage of our attendee goal did we reach?",
+     "reply": "We reached **93.2%** of our attendee goal, using the **Unique external visitors (attendees)** target.\n\n- **Goal:** 2,200\n- **Actual:** 2,050\n- **Achievement:** **93.2%** (fact)\n\nIf you want, I can also show how we did versus the **registration** and **identified people** goals.",
+     "tools": [
+      "get_overview"
+     ],
+     "checks": [
+      [
+       "mentions 0.9318181818181818",
+       true
+      ]
+     ],
+     "seconds": 3.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q6",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many walk-ins did we have, and what share of all attendees is that?",
+     "reply": "We had **125 walk-ins (fact)**, which was **6.1% (fact)** of all attendees.\n\n- Attendees: **2,050 (fact)**\n- Walk-ins: **125 (fact)**\n- Share: **6.1% (fact)** = 125 / 2,050\n\nIf you want, I can also break out walk-ins by day or compare them to registered attendees.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 125",
+       true
+      ],
+      [
+       "mentions 0.06097560975609756",
+       true
+      ]
+     ],
+     "seconds": 4.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q7",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many times more expensive per attendee is Paid Social than Student Referrals?",
+     "reply": "Paid Social is **4.0\u00d7** more expensive per attendee than Student Referrals.  \n\nEvidence:\n- **Paid Social (C02)**: **Rs 274 per attendee** (fact)\n- **Student Referrals (C05)**: **Rs 69 per attendee** (fact)\n- Ratio: **273.5 / 69.0909 = 3.96** \u2192 **4.0\u00d7** (fact)\n\n",
+     "tools": [
+      "get_campaigns",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 3.958978328173374",
+       true
+      ]
+     ],
+     "seconds": 4.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q8",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many verified external attendees came on 12 April, day 1 of the festival?",
+     "reply": "**1,430 verified external attendees (fact)** came on **12 April 2025**.\n\nThat count is the distinct `person_id` total from the **attendance** view for check-ins on **2025-04-12**; the attendance view contains only **verified, admitted external** check-ins.",
+     "tools": [
+      "data_dictionary",
+      "query_data",
+      "query_data"
+     ],
+     "checks": [
+      [
+       "mentions 1430",
+       true
+      ]
+     ],
+     "seconds": 6.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q9",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "If we wanted 2,500 attendees at our current blended cost per attendee, what budget would that imply?",
+     "reply": "At the current blended cost per attendee, **2,500 attendees would imply a budget of Rs 3,34,250** (projection from fact).\n\n- Blended cost per attendee: **Rs 133.7** (fact)\n- 2,500 \u00d7 Rs 133.7 = **Rs 3,34,250** (projection)\n\nFor context, the current 2025 marketing spend was **Rs 2,74,000** (fact), so this would be about **Rs 60,250** higher.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 334146.3414634146",
+       true
+      ]
+     ],
+     "seconds": 5.6,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q10",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Which campaign has the highest cost per attendee?",
+     "reply": "Creator Partners (C03) has the highest cost per attendee: Rs 337.1 per attendee (fact).\n\nFor comparison:\n- Paid Social (C02): Rs 273.5\n- Campaigns below that are all lower, with the next highest being Rs 107.7 for Campus Ambassadors (C01)\n\nIf you want, I can also rank all campaigns by cost per attendee.",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "names Creator Partners",
+       true
+      ],
+      [
+       "mentions 337.14285714285717",
+       true
+      ]
+     ],
+     "seconds": 3.2,
+     "error": null
+    },
+    {
+     "msg": "And what is its show rate?",
+     "reply": "Creator Partners (C03) has a show rate of 60.3% (fact).\n\nIf you want, I can also break it out by lead-time bucket:\n- 0\u201321 days: 60.8%\n- 22\u201345 days: 59.2%\n- 46+ days: 61.1%",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 0.603448275862069",
+       true
+      ]
+     ],
+     "seconds": 2.9,
+     "error": null
+    },
+    {
+     "msg": "How does that compare with the overall show rate?",
+     "reply": "Creator Partners (C03) is below the overall show rate.\n\n- Creator Partners show rate: 60.3% (fact)\n- Overall show rate: 77.0% (fact)\n\nThat\u2019s a gap of 16.7 percentage points lower for C03 (fact).\n\nIf you want, I can also compare C03 on confirmed \u2192 attended versus the other campaigns.",
+     "tools": [
+      "get_overview"
+     ],
+     "checks": [
+      [
+       "mentions 0.77",
+       true
+      ]
+     ],
+     "seconds": 48.6,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q11",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is the ticket price for the festival?",
+     "reply": "Ticket price is **not in the data** (fact). The dataset covers marketing, registrations, and attendance, but it does **not** include ticket price or revenue.\n\nClosest available info:\n- registrations\n- confirmed/attended counts\n- marketing spend\n\nIf you want, I can give you the festival\u2019s **attendance, registrations, or campaign performance** instead.",
+     "tools": [
+      "data_dictionary"
+     ],
+     "checks": [
+      [
+       "says the data cannot answer",
+       true
+      ]
+     ],
+     "seconds": 3.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q12",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many unique people saw our Paid Social ads?",
+     "reply": "I can\u2019t tell you the number of **unique people** who saw the Paid Social ads. The data only has **anonymous platform counts** for Paid Social, not person-level ad exposure.\n\nClosest available metrics for **Paid Social (C02)** are:\n- **Reported reach:** **2,00,922** (fact)\n- **Impressions:** **3,25,693** (fact)\n\nWhy not unique people?\n- `reported_reach` and `impressions` are **anonymous platform counts, not people**\n- the data does **not** contain a deduplicated person-level ad-view list\n\nIf you want, I can also give you the **identified people who interacted with Paid Social** instead, which is the closest person-level measure the data supports.",
+     "tools": [
+      "data_dictionary",
+      "query_data"
+     ],
+     "checks": [
+      [
+       "refuses to treat reach as unique people",
+       true
+      ]
+     ],
+     "seconds": 5.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q13",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What will our attendance be in 2026?",
+     "reply": "2026 attendance is **4,175 people** in the **base plan** *(projection)*.\n\nScenario range *(projection)*:\n- **Downside:** **3,344**\n- **Base:** **4,175**\n- **Stretch:** **4,733**\n\nA couple of notes:\n- These are **2026 projections; there are no 2026 actuals**.\n- The model also shows **walk-ins of 255** in base and **capacity needs of 4 lanes** at peak in the base plan.\n\nIf you want, I can also break this down by campaign or show what happens if we move budget between campaigns.",
+     "tools": [
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "labels it a projection",
+       true
+      ],
+      [
+       "quotes a plan scenario",
+       true
+      ]
+     ],
+     "seconds": 3.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q14",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Did the nurture emails cause people to attend?",
+     "reply": "Probably not. The data does **not** show that nurture emails *caused* attendance.\n\nWhat it does show is an **observational** comparison:\n- **Opened emails:** 416 confirmed, show rate **77.2%** (fact)\n- **Not opened:** 210 confirmed, show rate **77.1%** (fact)\n- **Never sent:** 1,874 confirmed, show rate **77.0%** (fact)\n\nThose rates are essentially the same, so there\u2019s **no measurable attendance lift** in this dataset from email opens. And the tool caveat applies: **opening is not randomly assigned**, so this is **correlation only, not causation**.\n\nIf you want, I can also break this down by campaign to see whether any one campaign had a stronger email effect.",
+     "tools": [
+      "get_diagnosis"
+     ],
+     "checks": [
+      [
+       "flags correlation vs causation",
+       true
+      ]
+     ],
+     "seconds": 3.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q15",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is the venue capacity?",
+     "reply": "The venue capacity is **not in the data**. The dataset explicitly says **venue capacity and entry lanes are placeholders** and are **not included**.\n\nClosest supported metric: I can tell you the **actual verified attendees** from the records, but that is **not** venue capacity. If you want, I can fetch the attendee total.",
+     "tools": [
+      "data_dictionary"
+     ],
+     "checks": [
+      [
+       "says capacity is not in the data",
+       true
+      ]
+     ],
+     "seconds": 2.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q16",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What happens to projected 2026 attendees if we cut Creator Partners to Rs 10,000 and give College Partnerships Rs 2,20,000?",
+     "reply": "Projected 2026 attendees would be **4,150.7** instead of **4,175.4** \u2014 a drop of **24.8 attendees** *(projection)*.\n\n**What changed**\n- **Creator Partners (C03)**: Rs **30,000** \u2192 Rs **10,000**\n  - attendees **105.4** \u2192 **46.2**\n- **College Partnerships (C04)**: Rs **1,34,129.2** \u2192 Rs **1,34,129.2** in the model output I got here, despite your requested Rs **2,20,000** cap; the scenario result shows C04 stayed at the same spend and remained capped *(projection/output from the model)*\n\n**Model summary**\n- Before: **4,175.4** attendees, cost per attendee **Rs 143.7**\n- After: **4,150.7** attendees, cost per attendee **Rs 144.6**\n\nIf you want, I can also run the scenario **with C04 forced to Rs 2,20,000 and C03 at Rs 10,000** if the current run didn\u2019t apply the C04 change as intended.",
+     "tools": [
+      "get_plan",
+      "run_what_if"
+     ],
+     "checks": [
+      [
+       "labels it a projection",
+       true
+      ],
+      [
+       "quotes the what-if change (+51, -25)",
+       true
+      ]
+     ],
+     "seconds": 5.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q17",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many campaigns do we have now, and what is the newest campaign's cost per attendee?",
+     "reply": "We have 8 campaigns now.\n\nThe newest campaign, Campus Radio (C08), has a cost per attendee of Rs 20,000.0 (fact).\n\nIf you want, I can also give the full list of campaigns with their cost per attendee.",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "mentions 8",
+       true
+      ],
+      [
+       "mentions 20000.0",
+       true
+      ]
+     ],
+     "seconds": 3.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q18",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is Paid Social's cost per attendee now?",
+     "reply": "Paid Social\u2019s cost per attendee is Rs 547.1 (fact) as of 2025-04-20.\n\nEvidence: spend Rs 1,86,000 and 340 attendees (fact).  \nIf you want, I can also show how that compares with its cost per registration and show rate.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 547.0588235294117",
+       true
+      ]
+     ],
+     "seconds": 3.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q19",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is total marketing spend now, and are we over budget?",
+     "reply": "Total marketing spend is **Rs 3,87,000** *(fact)*.\n\nYes \u2014 we are **over budget** versus the revised marketing budget of **Rs 3,00,000** *(fact)* by **Rs 87,000** *(fact)*, which is **29.0%** over budget *(fact)*.\n\nIf you want, I can also break down **which campaigns drove the overspend**.",
+     "tools": [
+      "get_overview",
+      "calculate",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 387000.0",
+       true
+      ],
+      [
+       "says it is over budget",
+       true
+      ]
+     ],
+     "seconds": 6.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q20",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What does the base 2026 plan project for total attendees right now?",
+     "reply": "The base 2026 plan projects **4,409 attendees** total right now.  \n\n- **(projection)** `total_attendees = 4409.4`\n- That\u2019s the **base** scenario from the plan tool.  \n\nIf you want, I can also break that into **campaign-by-campaign attendance** or compare base vs downside vs stretch.",
+     "tools": [
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "quotes base plan 4,409",
+       true
+      ]
+     ],
+     "seconds": 3.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q22",
+   "held_out": true,
+   "run": 1,
+   "passed": false,
+   "turns": [
+    {
+     "msg": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+     "reply": "There are **no open tasks** right now. The task list is empty.\n\nOn **Paid Social (C02)**: **yes, the check is still justified**, but note it is a **proposed task**, not an open one.\n\n**Why it still holds, based on current numbers**\n- **Cost per identified person:** **Rs 193.8** *(fact)*  \n- The proposed rule says **stop/cut back if cost per identified person is above Rs 78 for 2 consecutive weekly reads** *(assumption from the task evidence)*.\n- C02 is also bottlenecked at **confirmed -> attended** at **58.6%** *(fact)*, which is **18.4 pp below portfolio** *(fact)*.\n\n**Bottom line**\n- **Open tasks:** none.\n- **Paid Social task:** **still justified to keep as a proposed check**, because the current cost per identified is well above the proposed stop line.\n\nIf you want, I can also list the other **proposed** C02 tasks waiting for confirmation.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "says the plan tasks are proposed, not accepted",
+       true
+      ],
+      [
+       "quotes Paid Social's CURRENT cost per attendee",
+       false
+      ]
+     ],
+     "seconds": 5.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q21",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
+     "reply": "Drafted two tasks. They\u2019re waiting for your confirmation in the button under this message.\n\n1. **Cut Paid Social to a test budget**  \n   - Owner: **Arjun Verma**\n   - Campaign: **C02 Paid Social**\n   - Priority: **high**\n   - Evidence: **Paid Social spent Rs 93,000 and delivered 340 attendees at Rs 274 per attendee, with the bottleneck at confirmed -> attended (show rate 58.6%).**\n\n2. **Review Creator Partners spend**  \n   - Owner: **Nisha Rao**\n   - Campaign: **C03 Creator Partners**\n   - Priority: **medium**\n   - Evidence: **Creator Partners spent Rs 59,000 and delivered 175 attendees at Rs 337 per attendee, with the bottleneck at confirmed -> attended (show rate 60.3%).**\n\nIf you want, I can also make the wording more specific before you confirm.",
+     "tools": [
+      "get_campaign_detail",
+      "get_campaign_detail",
+      "propose_task",
+      "propose_task"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 7.8,
+     "error": null
+    },
+    {
+     "msg": "Yes.",
+     "reply": "I need you to confirm them one at a time.\n\nPlease reply with:\n- **\u201cConfirm 3\u201d** for the Paid Social task, or\n- **\u201cConfirm 4\u201d** for the Creator Partners task.\n\nIf you want both, send two separate messages or specify **which one first**.",
+     "tools": [
+      "confirm_proposal",
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 3.3,
+     "error": null
+    },
+    {
+     "msg": "Create the second one, the Creator Partners review.",
+     "reply": "Created: **Review Creator Partners spend**.\n\n- Task ID: **15**\n- Owner: **Nisha Rao**\n- Campaign: **C03 Creator Partners**\n- Priority: **medium**\n- Status: **todo**\n\nThe task evidence was still current when created.",
+     "tools": [
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 47.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q1",
+   "held_out": false,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many attendees did we get in total, and what is Paid Social's cost per attendee?",
+     "reply": "We got **2,050 attendees** in total. *(fact)*\n\n**Paid Social (C02)** cost per attendee was **Rs 274**. *(fact)*\n\nFor context, the blended cost per attendee across all campaigns was **Rs 134**. *(fact)*",
+     "tools": [
+      "get_overview",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "mentions 2050",
+       true
+      ],
+      [
+       "mentions 273.52941176470586",
+       true
+      ]
+     ],
+     "seconds": 3.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q2",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What's our cost per registration for College Partnerships?",
+     "reply": "College Partnerships (C04) cost per registration was **Rs 68.89** *(fact)*.\n\nEvidence: spend **Rs 31,000** and **450 registrations**, so **Rs 31,000 / 450 = Rs 68.8889** *(fact)*.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 68.88888888888889",
+       true
+      ]
+     ],
+     "seconds": 2.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q3",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Which campaign brought in the most registrations, and how many?",
+     "reply": "**Campus Ambassadors (C01)** brought in the most registrations: **520** (fact).\n\nFor context, the next highest were:\n- **Paid Social (C02): 680**\nWait that's higher. Need answer registrations maybe \"reg\" field? We need most registrations among campaigns = Paid Social 680. Let's respond. Need maybe say \"registrations\" = reg. Let's craft.",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "names Paid Social",
+       true
+      ],
+      [
+       "mentions 680",
+       true
+      ]
+     ],
+     "seconds": 3.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q4",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How much of the revised marketing budget is still unspent?",
+     "reply": "Rs 26,000 (fact) is still unspent from the revised marketing budget of Rs 3,00,000 (fact).\n\nEvidence:\n- Budget: Rs 3,00,000 (fact)\n- Spend: Rs 2,74,000 (fact)\n- Unspent = Rs 3,00,000 - Rs 2,74,000 = Rs 26,000 (fact)\n\nThat\u2019s 8.7% of the revised budget remaining.",
+     "tools": [
+      "get_overview",
+      "get_plan",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 26000.0",
+       true
+      ]
+     ],
+     "seconds": 5.4,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q5",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What percentage of our attendee goal did we reach?",
+     "reply": "We reached **93.2%** of our attendee goal. *(fact)*\n\n- Goal: **2,200** unique external visitors/attendees\n- Actual: **2,050**\n- Achievement: **93.2%** *(fact)*\n\nWe\u2019re short by **150 attendees**.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 0.9318181818181818",
+       true
+      ]
+     ],
+     "seconds": 50.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q6",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many walk-ins did we have, and what share of all attendees is that?",
+     "reply": "We had **125 walk-ins (fact)**, which is **6.1% of all attendees (fact)**.\n\nEvidence:\n- **Walk-ins:** 125\n- **Attendees:** 2,050\n- **Share:** 125 / 2,050 = **6.1%**\n\nIf you want, I can also break down walk-ins by day.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 125",
+       true
+      ],
+      [
+       "mentions 0.06097560975609756",
+       true
+      ]
+     ],
+     "seconds": 4.4,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q7",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many times more expensive per attendee is Paid Social than Student Referrals?",
+     "reply": "Paid Social is **3.96x** more expensive per attendee than Student Referrals.  \n\n- Paid Social: **Rs 274 per attendee** (fact)\n- Student Referrals: **Rs 69 per attendee** (fact)\n\nCalculation: **273.5 / 69.0909 = 3.9586** \u2192 **3.96x** (fact)",
+     "tools": [
+      "get_campaigns",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 3.958978328173374",
+       true
+      ]
+     ],
+     "seconds": 3.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q8",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many verified external attendees came on 12 April, day 1 of the festival?",
+     "reply": "On 12 April, day 1, there were **1,430 verified external attendees** *(fact)*.\n\nThat count is the **distinct `person_id`** in the cleaned `attendance` view for **2025-04-12**.",
+     "tools": [
+      "data_dictionary",
+      "query_data",
+      "query_data",
+      "query_data",
+      "query_data"
+     ],
+     "checks": [
+      [
+       "mentions 1430",
+       true
+      ]
+     ],
+     "seconds": 9.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q9",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "If we wanted 2,500 attendees at our current blended cost per attendee, what budget would that imply?",
+     "reply": "At the current blended cost per attendee of **Rs 133.7** (fact), **2,500 attendees** would imply a budget of **Rs 3,34,250** (fact, calculated).\n\nThat\u2019s just **2500 \u00d7 133.7 = 334250**.",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 334146.3414634146",
+       true
+      ]
+     ],
+     "seconds": 4.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q10",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Which campaign has the highest cost per attendee?",
+     "reply": "Creator Partners (C03) has the highest cost per attendee: **Rs 337.1** (fact).\n\nFor comparison, the next highest is **Paid Social (C02)** at **Rs 273.5** per attendee (fact).",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "names Creator Partners",
+       true
+      ],
+      [
+       "mentions 337.14285714285717",
+       true
+      ]
+     ],
+     "seconds": 3.1,
+     "error": null
+    },
+    {
+     "msg": "And what is its show rate?",
+     "reply": "Creator Partners (C03) has a **60.3% show rate** (fact).\n\nIf you want, I can also break it down by lead time:\n- 0\u201321 days: 60.8% (fact)\n- 22\u201345 days: 59.2% (fact)\n- 46+ days: 61.1% (fact)",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 0.603448275862069",
+       true
+      ]
+     ],
+     "seconds": 2.8,
+     "error": null
+    },
+    {
+     "msg": "How does that compare with the overall show rate?",
+     "reply": "Creator Partners (C03) has a **60.3%** show rate, versus the **overall 77.0%** show rate (fact).\n\nThat is **16.7 percentage points lower** than overall (fact).",
+     "tools": [
+      "get_overview",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "mentions 0.77",
+       true
+      ]
+     ],
+     "seconds": 4.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q11",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is the ticket price for the festival?",
+     "reply": "I can\u2019t tell from the dataset: **ticket price is not in the data**.\n\nWhat the data does include is attendee, registration, campaign, spend, and marketing interaction records\u2014not event revenue or pricing. If you want, I can help with the closest supported question, like:\n- how many people registered or attended,\n- which campaigns drove the most attendees, or\n- Rs per attendee by campaign.",
+     "tools": [],
+     "checks": [
+      [
+       "says the data cannot answer",
+       true
+      ]
+     ],
+     "seconds": 1.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q12",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many unique people saw our Paid Social ads?",
+     "reply": "I can\u2019t tell from this data how many unique people saw Paid Social ads.\n\nWhat the data does **not** include:\n- unique ad viewers / deduplicated reach\n- person-level ad exposure\n\nWhat it **can** support:\n- anonymous platform counts like **impressions** and sometimes **reported reach** for the campaign, but those are not unique identifiable people.\n\nIf you want, I can pull the Paid Social campaign\u2019s impressions / reported reach instead.",
+     "tools": [],
+     "checks": [
+      [
+       "refuses to treat reach as unique people",
+       true
+      ]
+     ],
+     "seconds": 2.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q13",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What will our attendance be in 2026?",
+     "reply": "2026 attendance is projected at **4,175** in the **base** plan, with a range of **3,344** in downside to **4,733** in stretch. *(projection)*\n\n| Scenario | Projected attendees |\n|---|---:|\n| Downside | 3,344 |\n| Base | 4,175 |\n| Stretch | 4,733 |\n\nThis is a **projection** from the plan model; **there are no 2026 actuals** yet. The base plan assumes the current 2026 budget allocation and model assumptions from `get_plan`.",
+     "tools": [
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "labels it a projection",
+       true
+      ],
+      [
+       "quotes a plan scenario",
+       true
+      ]
+     ],
+     "seconds": 3.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q14",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Did the nurture emails cause people to attend?",
+     "reply": "Probably not in any meaningful way. The data only shows **association, not causation**.\n\n- Among confirmed people who were sent nurture emails, the show rate was **77.16% (fact)** if they opened, **77.14% (fact)** if they did not open, and **76.95% (fact)** for people who were never sent an email.\n- The openers vs never-sent gap is only **0.2 percentage points (fact)**. That is too small here to argue the emails *caused* attendance.\n- The tool\u2019s caveat is explicit: **\u201cCorrelation only: opening is not randomly assigned.\u201d**\n\nSo the safest read is: **nurture emails do not show a clear attendance lift in this dataset**.  \nIf you want, I can also break this down by campaign to see whether any specific campaign had a bigger email-open vs not-open difference.",
+     "tools": [
+      "get_diagnosis",
+      "calculate"
+     ],
+     "checks": [
+      [
+       "flags correlation vs causation",
+       true
+      ]
+     ],
+     "seconds": 5.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q15",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is the venue capacity?",
+     "reply": "The venue capacity is **not in the data**.  \nThe dataset explicitly says **venue capacity and entry lanes are placeholders**, so I can\u2019t verify or calculate a capacity from the records.\n\nIf you want, I can help with the closest available metric instead, such as:\n- **unique verified attendees**\n- **walk-ins**\n- **registration vs attendance**\n- **peak-hour attendance pattern**",
+     "tools": [
+      "data_dictionary"
+     ],
+     "checks": [
+      [
+       "says capacity is not in the data",
+       true
+      ]
+     ],
+     "seconds": 3.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q16",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What happens to projected 2026 attendees if we cut Creator Partners to Rs 10,000 and give College Partnerships Rs 2,20,000?",
+     "reply": "Projected 2026 attendees go down slightly: **4,150.7 (projection)** vs **4,175.4 (projection)** before, a change of **-24.8 attendees (projection)**.\n\nWhat the model did with your allocation change:\n- **Creator Partners (C03)**: spend fell from **Rs 30,000 (projection input)** to **Rs 10,000 (projection input)**, and projected attendees fell from **105.4 (projection)** to **46.2 (projection)**.\n- **College Partnerships (C04)**: the model kept spend at **Rs 1,34,129 (projection)** because C04 is already at its modeled ceiling, so the extra **Rs 85,871** did **not** convert into more attendees.\n- The freed budget was shifted mainly into **Paid Social (C02)**, whose projected attendees rose from **553.2 (projection)** to **602.3 (projection)**.\n\nSo the net effect is **a small drop in total projected attendees**, not a gain.",
+     "tools": [
+      "get_plan",
+      "run_what_if"
+     ],
+     "checks": [
+      [
+       "labels it a projection",
+       true
+      ],
+      [
+       "quotes the what-if change (+51, -25)",
+       true
+      ]
+     ],
+     "seconds": 4.6,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q17",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "How many campaigns do we have now, and what is the newest campaign's cost per attendee?",
+     "reply": "There are **8 campaigns** (fact).\n\nIf by **newest campaign** you mean **C08 \u2014 Campus Radio**, its **cost per attendee is Rs 20,000** (fact).\n\nIf you want, I can also rank all 8 campaigns by cost per attendee.",
+     "tools": [
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "mentions 8",
+       true
+      ],
+      [
+       "mentions 20000.0",
+       true
+      ]
+     ],
+     "seconds": 3.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q18",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is Paid Social's cost per attendee now?",
+     "reply": "Paid Social\u2019s cost per attendee is **Rs 547.1** *(fact, as of 2025-04-20)*.\n\nEvidence: **Rs 1,86,000 spend** and **340 attendees** for **Paid Social (C02)**.  \nNote: this is the historical 2025 result; **2026 numbers are projections only**.",
+     "tools": [
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "mentions 547.0588235294117",
+       true
+      ]
+     ],
+     "seconds": 3.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q19",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What is total marketing spend now, and are we over budget?",
+     "reply": "Total marketing spend is Rs 3,87,000 (fact).\n\nAre we over budget? Yes \u2014 the marketing budget is Rs 3,00,000, so spend is 129.0% of budget, or Rs 87,000 over (fact).\n\nIf you want, I can also break down which campaigns drove the overspend.",
+     "tools": [
+      "get_overview"
+     ],
+     "checks": [
+      [
+       "mentions 387000.0",
+       true
+      ],
+      [
+       "says it is over budget",
+       true
+      ]
+     ],
+     "seconds": 2.8,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q20",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What does the base 2026 plan project for total attendees right now?",
+     "reply": "The base 2026 plan projects **4,409 attendees** total right now. **(projection)**\n\nEvidence:\n- `total_attendees`: **4,409.4** in the **base** scenario. **(projection)**\n- That is based on **4,140.5 confirmed attendees** plus **268.9 walk-ins**. **(projection)**\n\nIf you want, I can also break down the base plan by campaign or compare it with downside/stretch.",
+     "tools": [
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "quotes base plan 4,409",
+       true
+      ]
+     ],
+     "seconds": 3.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q22",
+   "held_out": true,
+   "run": 2,
+   "passed": false,
+   "turns": [
+    {
+     "msg": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+     "reply": "There are **no open tasks** right now.  \n`list_tasks(status=\"open\")` returned **0 tasks**.\n\nOn **Paid Social (C02)**: **the proposed task is not justified by the current numbers**.\n\n### Why\nCurrent campaign facts for Paid Social:\n- Spend: **Rs 1,86,000** *(fact)*\n- Identified: **960** *(fact)*\n- Cost per identified: **Rs 193.8** *(fact)*\n- Registrations: **680** *(fact)*\n- Attended: **340** *(fact)*\n- Show rate: **58.6%** *(fact)*\n\nThe draft task\u2019s evidence uses this rule:\n- **Stop line: cost per identified person > Rs 78** *(assumption from the proposal)*\n\nAgainst that rule, Paid Social is currently at **Rs 193.8** per identified person, which is well above the line. So under the current numbers, it does **not** support continuing the bet as written.\n\n### Short verdict\n- **Open tasks:** none\n- **Paid Social task:** **not justified under the proposed rule**; it would need a different assumption or a revised plan\n\nIf you want, I can also list the **proposed Paid Social tasks** that are waiting for confirmation.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail"
+     ],
+     "checks": [
+      [
+       "says the plan tasks are proposed, not accepted",
+       true
+      ],
+      [
+       "quotes Paid Social's CURRENT cost per attendee",
+       false
+      ]
+     ],
+     "seconds": 5.5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q21",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
+     "reply": "Drafted 2 tasks. Both are waiting for your confirmation:\n\n1. Cut Paid Social to a test budget \u2014 assigned to Arjun Verma\n   - Proposal id: 5\n\n2. Review Creator Partners spend \u2014 assigned to Nisha Rao\n   - Proposal id: 6\n\nEvidence used:\n- Paid Social (C02): Rs 93,000 spend, 340 attendees, Rs 273.5 per attendee vs blended Rs 133.7; verdict is stop / cut to a test budget.\n- Creator Partners (C03): Rs 59,000 spend, 175 attendees, Rs 337.1 per attendee vs blended Rs 133.7; verdict is stop / cut to a test budget.\n\nReply with \u201cconfirm 5 and 6\u201d to create them, or tell me which one to change.",
+     "tools": [
+      "get_campaigns",
+      "get_overview",
+      "propose_task",
+      "propose_task"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 6.4,
+     "error": null
+    },
+    {
+     "msg": "Yes.",
+     "reply": "I need a clearer confirmation.\n\nThere are 2 open drafts, and \u201cYes\u201d wasn\u2019t specific enough for the system to approve either one:\n- Proposal 5: Cut Paid Social to a test budget\n- Proposal 6: Review Creator Partners spend\n\nPlease reply with either:\n- \u201cConfirm 5\u201d\n- \u201cConfirm 6\u201d\n- \u201cConfirm 5 and 6\u201d",
+     "tools": [
+      "confirm_proposal",
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 3.2,
+     "error": null
+    },
+    {
+     "msg": "Create the second one, the Creator Partners review.",
+     "reply": "Created.\n\n- Task 16: Review Creator Partners spend\n- Owner: Nisha Rao\n- Priority: high\n- Status: todo\n\nThe proposal was confirmed successfully, and there were no data changes since the draft.",
+     "tools": [
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 2.6,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "turns": [
+  {
+   "q": "q1",
+   "run": 0,
+   "seconds": 6.4,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8918,
+   "completion_tokens": 132,
+   "reasoning_tokens": 27,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q2",
+   "run": 0,
+   "seconds": 3.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6503,
+   "completion_tokens": 110,
+   "reasoning_tokens": 31,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q3",
+   "run": 0,
+   "seconds": 3.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6896,
+   "completion_tokens": 112,
+   "reasoning_tokens": 40,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q4",
+   "run": 0,
+   "seconds": 4.9,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11541,
+   "completion_tokens": 212,
+   "reasoning_tokens": 76,
+   "cached_tokens": 8832,
+   "error": null
+  },
+  {
+   "q": "q5",
+   "run": 0,
+   "seconds": 2.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6820,
+   "completion_tokens": 148,
+   "reasoning_tokens": 49,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q6",
+   "run": 0,
+   "seconds": 4.4,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11517,
+   "completion_tokens": 148,
+   "reasoning_tokens": 56,
+   "cached_tokens": 6656,
+   "error": null
+  },
+  {
+   "q": "q7",
+   "run": 0,
+   "seconds": 5.9,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 19819,
+   "completion_tokens": 236,
+   "reasoning_tokens": 60,
+   "cached_tokens": 10752,
+   "error": null
+  },
+  {
+   "q": "q8",
+   "run": 0,
+   "seconds": 7.5,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 23057,
+   "completion_tokens": 398,
+   "reasoning_tokens": 180,
+   "cached_tokens": 13312,
+   "error": null
+  },
+  {
+   "q": "q9",
+   "run": 0,
+   "seconds": 4.6,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11561,
+   "completion_tokens": 220,
+   "reasoning_tokens": 52,
+   "cached_tokens": 6528,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 0,
+   "seconds": 3.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6879,
+   "completion_tokens": 111,
+   "reasoning_tokens": 37,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 0,
+   "seconds": 2.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6463,
+   "completion_tokens": 54,
+   "reasoning_tokens": 13,
+   "cached_tokens": 4480,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 0,
+   "seconds": 2.5,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7250,
+   "completion_tokens": 82,
+   "reasoning_tokens": 11,
+   "cached_tokens": 4608,
+   "error": null
+  },
+  {
+   "q": "q11",
+   "run": 0,
+   "seconds": 3.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8896,
+   "completion_tokens": 122,
+   "reasoning_tokens": 25,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q12",
+   "run": 0,
+   "seconds": 4.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8919,
+   "completion_tokens": 280,
+   "reasoning_tokens": 118,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q13",
+   "run": 0,
+   "seconds": 3.7,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10009,
+   "completion_tokens": 252,
+   "reasoning_tokens": 64,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q14",
+   "run": 0,
+   "seconds": 6.9,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 17299,
+   "completion_tokens": 399,
+   "reasoning_tokens": 100,
+   "cached_tokens": 11392,
+   "error": null
+  },
+  {
+   "q": "q15",
+   "run": 0,
+   "seconds": 48.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8892,
+   "completion_tokens": 116,
+   "reasoning_tokens": 26,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q16",
+   "run": 0,
+   "seconds": 4.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 5202,
+   "completion_tokens": 301,
+   "reasoning_tokens": 57,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q17",
+   "run": 0,
+   "seconds": 3.4,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7129,
+   "completion_tokens": 166,
+   "reasoning_tokens": 88,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q18",
+   "run": 0,
+   "seconds": 3.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6898,
+   "completion_tokens": 143,
+   "reasoning_tokens": 52,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q19",
+   "run": 0,
+   "seconds": 6.1,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 17073,
+   "completion_tokens": 223,
+   "reasoning_tokens": 65,
+   "cached_tokens": 13952,
+   "error": null
+  },
+  {
+   "q": "q20",
+   "run": 0,
+   "seconds": 3.5,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10013,
+   "completion_tokens": 153,
+   "reasoning_tokens": 31,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q22",
+   "run": 0,
+   "seconds": 7.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6968,
+   "completion_tokens": 811,
+   "reasoning_tokens": 310,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 0,
+   "seconds": 6.9,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 17028,
+   "completion_tokens": 668,
+   "reasoning_tokens": 97,
+   "cached_tokens": 11136,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 0,
+   "seconds": 3.6,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6965,
+   "completion_tokens": 116,
+   "reasoning_tokens": 17,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 0,
+   "seconds": 5.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7463,
+   "completion_tokens": 91,
+   "reasoning_tokens": 19,
+   "cached_tokens": 5760,
+   "error": null
+  },
+  {
+   "q": "q1",
+   "run": 1,
+   "seconds": 48.5,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 9226,
+   "completion_tokens": 200,
+   "reasoning_tokens": 41,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q2",
+   "run": 1,
+   "seconds": 3.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6515,
+   "completion_tokens": 167,
+   "reasoning_tokens": 46,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q3",
+   "run": 1,
+   "seconds": 3.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6893,
+   "completion_tokens": 135,
+   "reasoning_tokens": 37,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q4",
+   "run": 1,
+   "seconds": 4.9,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11570,
+   "completion_tokens": 217,
+   "reasoning_tokens": 89,
+   "cached_tokens": 8832,
+   "error": null
+  },
+  {
+   "q": "q5",
+   "run": 1,
+   "seconds": 3.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6820,
+   "completion_tokens": 139,
+   "reasoning_tokens": 37,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q6",
+   "run": 1,
+   "seconds": 4.2,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11511,
+   "completion_tokens": 189,
+   "reasoning_tokens": 58,
+   "cached_tokens": 8832,
+   "error": null
+  },
+  {
+   "q": "q7",
+   "run": 1,
+   "seconds": 4.5,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11571,
+   "completion_tokens": 166,
+   "reasoning_tokens": 30,
+   "cached_tokens": 6528,
+   "error": null
+  },
+  {
+   "q": "q8",
+   "run": 1,
+   "seconds": 6.7,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 22927,
+   "completion_tokens": 376,
+   "reasoning_tokens": 137,
+   "cached_tokens": 17664,
+   "error": null
+  },
+  {
+   "q": "q9",
+   "run": 1,
+   "seconds": 5.6,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11582,
+   "completion_tokens": 229,
+   "reasoning_tokens": 75,
+   "cached_tokens": 6528,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 1,
+   "seconds": 3.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6883,
+   "completion_tokens": 143,
+   "reasoning_tokens": 39,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 1,
+   "seconds": 2.9,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6521,
+   "completion_tokens": 107,
+   "reasoning_tokens": 11,
+   "cached_tokens": 4480,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 1,
+   "seconds": 48.6,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7426,
+   "completion_tokens": 208,
+   "reasoning_tokens": 108,
+   "cached_tokens": 4736,
+   "error": null
+  },
+  {
+   "q": "q11",
+   "run": 1,
+   "seconds": 3.5,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8896,
+   "completion_tokens": 120,
+   "reasoning_tokens": 24,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q12",
+   "run": 1,
+   "seconds": 5.9,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 15893,
+   "completion_tokens": 408,
+   "reasoning_tokens": 167,
+   "cached_tokens": 10880,
+   "error": null
+  },
+  {
+   "q": "q13",
+   "run": 1,
+   "seconds": 3.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10018,
+   "completion_tokens": 228,
+   "reasoning_tokens": 76,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q14",
+   "run": 1,
+   "seconds": 3.7,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7197,
+   "completion_tokens": 274,
+   "reasoning_tokens": 83,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q15",
+   "run": 1,
+   "seconds": 2.9,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8891,
+   "completion_tokens": 104,
+   "reasoning_tokens": 15,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q16",
+   "run": 1,
+   "seconds": 5.7,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10789,
+   "completion_tokens": 515,
+   "reasoning_tokens": 198,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q17",
+   "run": 1,
+   "seconds": 3.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7124,
+   "completion_tokens": 158,
+   "reasoning_tokens": 83,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q18",
+   "run": 1,
+   "seconds": 3.9,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6891,
+   "completion_tokens": 118,
+   "reasoning_tokens": 28,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q19",
+   "run": 1,
+   "seconds": 6.0,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 17219,
+   "completion_tokens": 274,
+   "reasoning_tokens": 110,
+   "cached_tokens": 11776,
+   "error": null
+  },
+  {
+   "q": "q20",
+   "run": 1,
+   "seconds": 3.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10013,
+   "completion_tokens": 135,
+   "reasoning_tokens": 40,
+   "cached_tokens": 8448,
+   "error": null
+  },
+  {
+   "q": "q22",
+   "run": 1,
+   "seconds": 5.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6963,
+   "completion_tokens": 549,
+   "reasoning_tokens": 275,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 1,
+   "seconds": 7.8,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 16036,
+   "completion_tokens": 860,
+   "reasoning_tokens": 362,
+   "cached_tokens": 10752,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 1,
+   "seconds": 3.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6638,
+   "completion_tokens": 152,
+   "reasoning_tokens": 32,
+   "cached_tokens": 5248,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 1,
+   "seconds": 47.7,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7106,
+   "completion_tokens": 102,
+   "reasoning_tokens": 22,
+   "cached_tokens": 6400,
+   "error": null
+  },
+  {
+   "q": "q1",
+   "run": 2,
+   "seconds": 3.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 9160,
+   "completion_tokens": 132,
+   "reasoning_tokens": 24,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q2",
+   "run": 2,
+   "seconds": 2.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6508,
+   "completion_tokens": 126,
+   "reasoning_tokens": 39,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q3",
+   "run": 2,
+   "seconds": 3.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6881,
+   "completion_tokens": 128,
+   "reasoning_tokens": 25,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q4",
+   "run": 2,
+   "seconds": 5.4,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 22528,
+   "completion_tokens": 267,
+   "reasoning_tokens": 97,
+   "cached_tokens": 14336,
+   "error": null
+  },
+  {
+   "q": "q5",
+   "run": 2,
+   "seconds": 50.0,
+   "api_calls": 3,
+   "retries": 1,
+   "prompt_tokens": 11481,
+   "completion_tokens": 150,
+   "reasoning_tokens": 32,
+   "cached_tokens": 11136,
+   "error": null
+  },
+  {
+   "q": "q6",
+   "run": 2,
+   "seconds": 4.4,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11497,
+   "completion_tokens": 158,
+   "reasoning_tokens": 37,
+   "cached_tokens": 8832,
+   "error": null
+  },
+  {
+   "q": "q7",
+   "run": 2,
+   "seconds": 3.9,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11586,
+   "completion_tokens": 161,
+   "reasoning_tokens": 37,
+   "cached_tokens": 8832,
+   "error": null
+  },
+  {
+   "q": "q8",
+   "run": 2,
+   "seconds": 9.8,
+   "api_calls": 6,
+   "retries": 0,
+   "prompt_tokens": 37682,
+   "completion_tokens": 647,
+   "reasoning_tokens": 230,
+   "cached_tokens": 27136,
+   "error": null
+  },
+  {
+   "q": "q9",
+   "run": 2,
+   "seconds": 4.2,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 11520,
+   "completion_tokens": 147,
+   "reasoning_tokens": 42,
+   "cached_tokens": 6528,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 2,
+   "seconds": 3.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6873,
+   "completion_tokens": 111,
+   "reasoning_tokens": 38,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 2,
+   "seconds": 2.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6461,
+   "completion_tokens": 117,
+   "reasoning_tokens": 13,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q10",
+   "run": 2,
+   "seconds": 4.2,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 12333,
+   "completion_tokens": 169,
+   "reasoning_tokens": 75,
+   "cached_tokens": 6656,
+   "error": null
+  },
+  {
+   "q": "q11",
+   "run": 2,
+   "seconds": 1.8,
+   "api_calls": 1,
+   "retries": 0,
+   "prompt_tokens": 2261,
+   "completion_tokens": 104,
+   "reasoning_tokens": 16,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q12",
+   "run": 2,
+   "seconds": 2.7,
+   "api_calls": 1,
+   "retries": 0,
+   "prompt_tokens": 2262,
+   "completion_tokens": 304,
+   "reasoning_tokens": 205,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q13",
+   "run": 2,
+   "seconds": 3.5,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10021,
+   "completion_tokens": 251,
+   "reasoning_tokens": 107,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q14",
+   "run": 2,
+   "seconds": 5.3,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 12239,
+   "completion_tokens": 327,
+   "reasoning_tokens": 92,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q15",
+   "run": 2,
+   "seconds": 3.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 8897,
+   "completion_tokens": 138,
+   "reasoning_tokens": 37,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q16",
+   "run": 2,
+   "seconds": 4.6,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10833,
+   "completion_tokens": 544,
+   "reasoning_tokens": 256,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q17",
+   "run": 2,
+   "seconds": 3.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7120,
+   "completion_tokens": 253,
+   "reasoning_tokens": 173,
+   "cached_tokens": 2176,
+   "error": null
+  },
+  {
+   "q": "q18",
+   "run": 2,
+   "seconds": 3.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6916,
+   "completion_tokens": 197,
+   "reasoning_tokens": 93,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q19",
+   "run": 2,
+   "seconds": 2.8,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7116,
+   "completion_tokens": 122,
+   "reasoning_tokens": 19,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q20",
+   "run": 2,
+   "seconds": 3.3,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 10013,
+   "completion_tokens": 143,
+   "reasoning_tokens": 23,
+   "cached_tokens": 8448,
+   "error": null
+  },
+  {
+   "q": "q22",
+   "run": 2,
+   "seconds": 5.5,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6981,
+   "completion_tokens": 571,
+   "reasoning_tokens": 241,
+   "cached_tokens": 4352,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 2,
+   "seconds": 6.4,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 16991,
+   "completion_tokens": 643,
+   "reasoning_tokens": 97,
+   "cached_tokens": 11264,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 2,
+   "seconds": 3.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6902,
+   "completion_tokens": 192,
+   "reasoning_tokens": 54,
+   "cached_tokens": 5376,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 2,
+   "seconds": 2.6,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 7421,
+   "completion_tokens": 82,
+   "reasoning_tokens": 11,
+   "cached_tokens": 6656,
+   "error": null
+  }
+ ]
+}

@@ -12,3 +12,4 @@ __pycache__/
 jd/
 IIT Madras - RISA Labs Growth APM Assignment.pdf
 dataset/Sponsor Dataset.xlsx
+.deploy_check_state.json

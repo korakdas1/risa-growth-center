@@ -283,7 +283,7 @@ def chat_stream(body: dict = Body(...)):
 
 @app.get("/api/chat/{cid}")
 def chat_history(cid: str):
-    shown = [m for m in store.chat_history(cid) if m["role"] in ("user", "assistant") and m.get("content")]
+    shown = [m for m in store.chat_history(cid) if m.get("role") in ("user", "assistant") and m.get("content")]
     return J({"messages": shown, "proposals": store.proposals(cid)})
 
 

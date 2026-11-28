@@ -95,3 +95,30 @@ def expected(path, as_of=None):
                     blended_cost_per_att=(total_spend / len(attendees)) if attendees else None),
         target=targets[-1] if targets else None,
         raw_rows={k: v["raw"] for k, v in W.items()}, dedup_rows={k: len(v["rows"]) for k, v in W.items()})
+
+
+def changed_workbook(seed, p):
+    """New campaign C08 (Rs 20,000 spend, 30 people, 20 confirmed, 15 attend) and Paid Social spend doubled."""
+    wb = openpyxl.load_workbook(seed)
+    ws = wb["Daily Marketing"]
+    h = [x.value for x in ws[1]]
+    for row in ws.iter_rows(min_row=2):
+        if row[h.index("campaign_id")].value == "C02":
+            row[h.index("marketing_spend_inr")].value *= 2
+
+    def add(name, rows):
+        w = wb[name]
+        hh = [x.value for x in w[1]]
+        for d in rows:
+            w.append([d.get(k) for k in hh])
+    add("Campaigns", [dict(campaign_id="C08", campaign_name="Campus Radio", channel="radio", owner_id="T03", owner_name="Meera Iyer")])
+    add("Daily Marketing", [dict(activity_id=f"AD-C08-{i}", campaign_id="C08", activity_date=dt.datetime(2025, 3, 1 + i), marketing_spend_inr=2000)
+                            for i in range(10)])
+    add("People", [dict(person_id=f"C08P{i:04d}", person_type="external", first_campaign_id="C08", first_seen_at=dt.datetime(2025, 3, 5, 10)) for i in range(30)])
+    add("Registrations", [dict(registration_id=f"C08R{i:04d}", person_id=f"C08P{i:04d}", campaign_id="C08", registered_at=dt.datetime(2025, 3, 10, 10)) for i in range(20)])
+    add("Registration History", [dict(history_id=f"C08H{i:04d}", registration_id=f"C08R{i:04d}", person_id=f"C08P{i:04d}", campaign_id="C08",
+                                      effective_at=dt.datetime(2025, 3, 10, 10), status="confirmed") for i in range(20)])
+    add("Check-ins", [dict(event_id=f"C08K{i:04d}", person_id=f"C08P{i:04d}", registration_id=f"C08R{i:04d}", campaign_id="C08",
+                           occurred_at=dt.datetime(2025, 4, 12, 12), result="admitted", verification="verified") for i in range(15)])
+    wb.save(p)
+    return p

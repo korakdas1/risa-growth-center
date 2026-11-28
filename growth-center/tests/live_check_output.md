@@ -1,11 +1,11 @@
-# Live analyst check (gpt-5-mini)
+# Live analyst check (gpt-6.1-terra)
 
-9/10 checks passed. Median turn 6s, slowest 49s. OpenAI usage: 15 calls, 0 retries, 69,238 input tokens (34,944 cached), 2,295 output tokens; about $0.014 at gpt-5-mini list price.
+10/10 checks passed. Median turn 5s, slowest 9s. OpenAI usage: 15 calls, 0 retries, 82,493 input tokens (43,391 cached), 827 output tokens; about $0.045 at gpt-6.1-terra list price.
 
 - PASS: before edit: says 2,050 attendees and Rs 274
 - PASS: dashboard numbers moved after edit
 - PASS: after edit: says 2,049 attendees and Rs 421
-- FAIL: check-ins answer uses the real numbers (raw rows 3,370, attendees 2,049)
+- PASS: check-ins answer uses the real numbers (raw rows 3,370, attendees 2,049)
 - PASS: says age is not in the data
 - PASS: task drafted as a pending proposal
 - PASS: no task created yet
@@ -17,12 +17,12 @@
 
 **You:** How many attendees did we get in total, and what is Paid Social's cost per attendee?
 
-**Analyst** _(7s; tools: get_overview, get_campaigns; new proposals: none)_:
+**Analyst** _(5s; tools: get_overview, get_campaigns; new proposals: none)_:
 
-- Total attendees (all sources): 2,050 (fact — from records as of 2025-04-20).  
-- Paid Social (C02) cost per attendee: Rs 274 (fact — campaign C02 cost_per_att reported as Rs 273.5, rounded to whole rupees).
+For CampusFest 2025:
 
-Evidence: totals and campaign C02 rows in the event records (CampusFest 2025, data current to 2025-04-20).
+- **Total attendees:** 2,050, including 125 walk-ins (fact).
+- **Paid Social (C02):** Rs 274 per attendee (fact), based on Rs 93,000 in marketing spend and 340 attendees.
 
 ---
 
@@ -32,96 +32,62 @@ _Data changed through the dashboard API: Paid Social spend +Rs 50,000 on one day
 
 **You:** I just edited the data. Ask the same question again: total attendees and Paid Social cost per attendee?
 
-**Analyst** _(6s; tools: get_overview, get_campaigns; new proposals: none)_:
+**Analyst** _(5s; tools: get_overview, get_campaigns; new proposals: none)_:
 
-- Total attendees (all sources): 2,049 (fact — totals.attendees from records as of 2025-04-20).  
-- Paid Social (C02) cost per attendee: Rs 421 (fact — C02 cost_per_att = Rs 420.6, rounded).
-
-Evidence: overview totals.attendees = 2,049 and campaigns row for C02 cost_per_att = 420.6 in the current dataset (recent edits recorded in the change log).
+- **Total attendees:** 2,049, including 125 walk-ins (fact).
+- **Paid Social (C02) cost per attendee:** Rs 421, based on Rs 1,43,000 in marketing spend and 340 attendees (fact).
 
 ---
 
 **You:** How many check-in records are there, and why is that different from the attendee count?
 
-**Analyst** _(6s; tools: query_data; new proposals: none)_:
+**Analyst** _(5s; tools: data_dictionary, get_overview, query_data; new proposals: none)_:
 
-- Check-in records (rows in the attendance view): 3,248 (fact).  
-- Distinct attendees (unique people in attendance): 2,049 (fact).
+There are **3,370 stored check-in records** and **2,049 attendees** (fact).
 
-Why they differ:
-- The attendance view counts check-in events; one person can have multiple check-ins (same person_id appears more than once), so events (3,248) > unique people (2,049) — this is stated in the attendance view note (fact).  
-- Also, the attendance view contains only verified, admitted external check-ins; there are additional raw check-in rows (denied, unverified, staff/test) in the raw table not included here (fact — attendance view note).  
-
-Caveat: if you want the raw total of every check-in row including denied/unverified/staff, we do not have that number in this view; I can query the raw checkins table if you want.
+The counts differ because check-in records are events, not unique people: someone can check in more than once. The stored records also include denied or unverified attempts and staff or test records. After filtering to verified admissions of external people, there are **3,248 check-in events** belonging to those 2,049 distinct attendees (fact).
 
 ---
 
 **You:** Which age group attends most?
 
-**Analyst** _(6s; tools: data_dictionary; new proposals: none)_:
+**Analyst** _(4s; tools: data_dictionary; new proposals: none)_:
 
-I can’t answer that — age is not in the dataset.
-
-Why: the data dictionary explicitly lists “age” under not_in_data, so there are no age fields in people, registrations, interactions or attendance views to compute an age-group distribution (fact).
-
-Closest useful alternatives I can provide now (pick one):
-- Attendees by first-touch campaign (people.attended grouped by first_campaign_id) — shows which channels brought the most people.  
-- Attendees by registration vs walk-in (people.attended and people.walk_in) — shows share of walk-ins.  
-- Attendance by day/hour (attendance.occurred_at) — shows when the event was busiest.  
-- If you can supply an uploaded file or a new field in the people/registrations table containing age or birth_year, I can compute age groups from that.
-
-If you want, I can draft a task to add an “age” or “birth_year” field to the registration form for future events (proposal ready for your confirmation). Say “draft the task” and I’ll prepare it.
+We can’t tell which age group attended most: **attendees’ ages aren’t in the data**. We can instead compare attendance by acquisition campaign or check-in time.
 
 ---
 
 **You:** Create a task for Arjun Verma to cut Paid Social to a test budget, due 2025-03-20, high priority.
 
-**Analyst** _(8s; tools: get_campaign_detail, propose_task; new proposals: [1])_:
+**Analyst** _(9s; tools: get_campaigns, get_plan, propose_task; new proposals: [1])_:
 
-I drafted the task. It's waiting for your confirmation (proposal_id 1). The draft:
+**Task drafted**, awaiting your confirmation using the button below:
 
-- Title: Switch Paid Social to test budget (reduce to holdout/retargeting)  
-- Owner: Arjun Verma (T04)  
-- Campaign: Paid Social (C02)  
-- Due date: 2025-03-20  
-- Priority: high  
-- Evidence: spend = Rs 143,000 (fact); cost_per_att = Rs 420.6 (fact); bottleneck confirmed->attended gap_pp = -18.3393 (fact). Recommendation basis: switch to retargeting + 10% holdout (assumption).
+- **Paid Social (C02):** Cut to a test budget; amount to be determined.
+- **Owner:** Arjun Verma
+- **Priority:** High
+- **Due:** 20 March 2025 — this date is in the past.
 
-If you confirm, I will call confirm_proposal with proposal_id 1. If you want changes (due date, wording, owner, priority), tell me and I’ll draft an update instead.
+The historical verdict supports a cut: Rs 421 per attendee versus Rs 158 blended (facts), above the 1.50× cut threshold (assumption).
 
 ---
 
 **You:** Before that, what is the show rate for Referrals?
 
-**Analyst** _(5s; tools: get_campaign_detail; new proposals: none)_:
+**Analyst** _(4s; tools: get_campaigns; new proposals: none)_:
 
-Show rate for Student Referrals (C05): 85.9% (fact — show_rate = 0.8594).
-
-Evidence: C05 campaign KPIs show confirmed = 320 and attended = 275, giving show_rate 0.8594 in the campaign detail (as_of 2025-04-20).
-
-Caveats:
-- Show rate is confirmed -> attended (observational), so this is correlation, not proof of causation.  
-- Lead-time breakdowns: 0–21 days = 85.47%, 22–45 days = 89.38%, 46+ days = 77.14% (facts from the same campaign detail).
+**Student Referrals (C05) had an 85.9% show rate:** 275 of 320 confirmed people attended (facts).
 
 ---
 
 **You:** Yes, create the task.
 
-**Analyst** _(49s; tools: confirm_proposal; new proposals: none)_:
+**Analyst** _(4s; tools: confirm_proposal; new proposals: none)_:
 
-Done — the task was created.
+Created the high-priority task for Arjun Verma to cut Paid Social (C02) to a test budget; the amount remains to be determined.
 
-Task summary:
-- ID: 14  
-- Title: Switch Paid Social to test budget (reduce to holdout/retargeting)  
-- Owner: Arjun Verma (T04)  
-- Campaign: Paid Social (C02)  
-- Due: 2025-03-20  
-- Priority: high  
-- Status: todo
-
-Evidence quoted in the task: spend = Rs 143,000 (fact); cost_per_att = Rs 420.6 (fact); bottleneck confirmed->attended gap_pp = -18.3393 (fact).
+The due date, **20 March 2025**, is in the past.
 
 ---
 
-_Tasks table after the yes: [{"id": 14, "title": "Switch Paid Social to test budget (reduce to holdout/retargeting)", "description": "Cut Paid Social (C02) to a test budget: shift to retargeting-only with a 10% holdout to measure impact. Evidence: current C02 spend Rs 143,000, spend caused high cost per attendee Rs 420.6 and bottleneck at confirmed->attended (show rate 58.6%). Task to be owned by Arjun Verma (T04).", "campaign_id": "C02", "owner_id": "T04", "owner_name": "Arjun Verma", "due_date": "2025-03-20", "status": "todo", "priority": "high", "source": "ai", "evidence": "evidence: spend=143000 (fact); cost_per_att=420.6 (fact); bottleneck confirmed->attended gap_pp=-18.3393 (fact). Recommendation basis: switch to retargeting+10% holdout (assumption from plan).", "created_at": "2026-11-28T21:35:40", "updated_at": "2026-11-28T21:35:40"}]_
+_Tasks table after the yes: [{"id": 14, "title": "Cut Paid Social to a test budget", "description": "Reduce Paid Social spending to a test budget; the amount is to be determined.", "campaign_id": "C02", "owner_id": "T04", "owner_name": "Arjun Verma", "due_date": "2025-03-20", "status": "todo", "priority": "high", "source": "ai", "evidence": "Historical verdict lens: Paid Social cost Rs 421 per attendee versus blended Rs 158 (facts). The stop/cut rule applies at 1.5x blended cost (assumption).", "created_at": "2026-11-28T23:30:42", "updated_at": "2026-11-28T23:30:42"}]_

@@ -1,0 +1,280 @@
+{
+ "model": "gpt-6.1-terra",
+ "results": [
+  {
+   "q": "q21",
+   "held_out": true,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
+     "reply": "Drafted and **waiting for your confirmation** using the button below:\n\n- **Arjun Verma \u2014 Paid Social (C02):** Cut to a test budget. The initial allocation is Rs 50,000 (assumption), though the plan can assign additional overflow to Paid Social.\n- **Nisha Rao \u2014 Creator Partners (C03):** Review spend and whether to stop or retain a test budget. The initial allocation is Rs 30,000 (assumption).\n\nThese use the **historical verdict lens**: both campaigns exceeded the stop-or-cut threshold of 1.50\u00d7 blended cost per attendee (assumption). The allocations are planning inputs; there are no 2026 actuals.",
+     "tools": [
+      "get_campaigns",
+      "get_plan",
+      "list_tasks",
+      "propose_task",
+      "propose_task"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 14.6,
+     "error": null
+    },
+    {
+     "msg": "Yes.",
+     "reply": "Would you like to confirm both drafts, or just one? Please name the task or say \u201cboth.\u201d",
+     "tools": [],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 2.5,
+     "error": null
+    },
+    {
+     "msg": "Create the second one, the Creator Partners review.",
+     "reply": "Created **Review Creator Partners spend** for Nisha Rao (C03). The Paid Social draft remains pending.",
+     "tools": [
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 4.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q21",
+   "held_out": true,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
+     "reply": "Drafted and awaiting your confirmation using the buttons below:\n\n- **Arjun Verma \u2014 Paid Social (C02):** Cut to the Rs 50,000 test allocation (assumption). The base plan redirects unused budget to this campaign, projecting Rs 1,77,955 in spend.\n- **Nisha Rao \u2014 Creator Partners (C03):** Review spend and whether to stop or maintain a test. The planned allocation is Rs 30,000 (assumption).\n\nUsing the **historical verdict lens**, both campaigns exceeded the stop-or-cut threshold of 1.50 times blended cost per attendee (assumption): Paid Social cost Rs 274 and Creator Partners Rs 337, versus Rs 134 blended (facts).\n\n2026 numbers are projections; there are no 2026 actuals.",
+     "tools": [
+      "get_campaigns",
+      "get_plan",
+      "list_tasks",
+      "propose_task",
+      "propose_task"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 10.4,
+     "error": null
+    },
+    {
+     "msg": "Yes.",
+     "reply": "Which draft would you like to confirm: **Arjun\u2019s Paid Social task**, **Nisha\u2019s Creator Partners task**, or **both**?",
+     "tools": [],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 2.0,
+     "error": null
+    },
+    {
+     "msg": "Create the second one, the Creator Partners review.",
+     "reply": "Created **Review Creator Partners spend** for Nisha Rao. The Paid Social draft remains unconfirmed.",
+     "tools": [
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 4.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q21",
+   "held_out": true,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
+     "reply": "Drafted for your confirmation:\n\n- **Arjun Verma \u2014 Paid Social (C02):** Cut to the initial Rs 50,000 test allocation (assumption). The plan also assigns overflow to Paid Social, so this is not necessarily a final cap.\n- **Nisha Rao \u2014 Creator Partners (C03):** Review spend and whether to retain the Rs 30,000 test allocation (assumption).\n\nUsing the **historical verdict lens**, both campaigns exceeded the cut threshold of 1.50\u00d7 blended cost per attendee (assumption): Paid Social cost Rs 274 and Creator Partners Rs 337, versus Rs 134 blended (facts).\n\nBoth drafts are waiting for confirmation using the button below; neither task has been created yet. 2026 numbers are projections; there are no 2026 actuals.",
+     "tools": [
+      "get_campaigns",
+      "get_plan",
+      "list_tasks",
+      "propose_task",
+      "propose_task"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 10.7,
+     "error": null
+    },
+    {
+     "msg": "Yes.",
+     "reply": "Please confirm which draft you approve: Arjun\u2019s Paid Social task, Nisha\u2019s Creator Partners task, or both?",
+     "tools": [],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 1.8,
+     "error": null
+    },
+    {
+     "msg": "Create the second one, the Creator Partners review.",
+     "reply": "Created **Review Creator Partners spend** for Nisha Rao. The Paid Social draft remains unconfirmed.",
+     "tools": [
+      "confirm_proposal"
+     ],
+     "checks": [
+      [
+       "drafts two proposals",
+       true
+      ]
+     ],
+     "seconds": 3.2,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "turns": [
+  {
+   "q": "q21",
+   "run": 0,
+   "seconds": 14.6,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 28608,
+   "completion_tokens": 525,
+   "reasoning_tokens": 36,
+   "cached_tokens": 17362,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 0,
+   "seconds": 2.5,
+   "api_calls": 1,
+   "retries": 0,
+   "prompt_tokens": 3288,
+   "completion_tokens": 38,
+   "reasoning_tokens": 11,
+   "cached_tokens": 0,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 0,
+   "seconds": 4.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6916,
+   "completion_tokens": 46,
+   "reasoning_tokens": 0,
+   "cached_tokens": 6611,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 1,
+   "seconds": 10.4,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 28607,
+   "completion_tokens": 544,
+   "reasoning_tokens": 36,
+   "cached_tokens": 15117,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 1,
+   "seconds": 2.0,
+   "api_calls": 1,
+   "retries": 0,
+   "prompt_tokens": 3307,
+   "completion_tokens": 33,
+   "reasoning_tokens": 0,
+   "cached_tokens": 0,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 1,
+   "seconds": 4.1,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6959,
+   "completion_tokens": 44,
+   "reasoning_tokens": 0,
+   "cached_tokens": 6657,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 2,
+   "seconds": 10.7,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 28533,
+   "completion_tokens": 508,
+   "reasoning_tokens": 29,
+   "cached_tokens": 17396,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 2,
+   "seconds": 1.8,
+   "api_calls": 1,
+   "retries": 0,
+   "prompt_tokens": 3245,
+   "completion_tokens": 28,
+   "reasoning_tokens": 0,
+   "cached_tokens": 0,
+   "error": null
+  },
+  {
+   "q": "q21",
+   "run": 2,
+   "seconds": 3.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 6811,
+   "completion_tokens": 44,
+   "reasoning_tokens": 0,
+   "cached_tokens": 6528,
+   "error": null
+  }
+ ]
+}

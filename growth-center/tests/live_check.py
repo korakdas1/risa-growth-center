@@ -86,7 +86,7 @@ raw = c.get("/api/tables/checkins?limit=1").json()["total"]
 got = {round(n) for n in nums(r["reply"])}
 check(f"check-ins answer uses the real numbers (raw rows {raw:,}, attendees {att1:,})", att1 in got and raw in got)
 r = say("Which age group attends most?")
-check("says age is not in the data", any(w in r["reply"].lower().replace("\u2019", "'") for w in ("not in the data", "no age", "doesn't contain", "does not contain", "not available", "isn't in", "is not in", "not include", "doesn't include", "does not include", "no field")))
+check("says age is not in the data", any(w in r["reply"].lower().replace("\u2019", "'") for w in ("not in the data", "no age", "doesn't contain", "does not contain", "not available", "isn't in", "is not in", "aren't in", "are not in", "not include", "doesn't include", "does not include", "don't include", "do not include", "don't have", "no field")))
 
 # 4. task creation needs confirmation, and an unrelated message must not confirm it
 r = say("Create a task for Arjun Verma to cut Paid Social to a test budget, due 2025-03-20, high priority.")
@@ -97,18 +97,21 @@ check("unrelated message does not create the task", [t for t in c.get("/api/task
 r = say("Yes, create the task.")
 tasks = [t for t in c.get("/api/tasks").json() if t["source"] == "ai"]
 check("task created after a yes", len(tasks) == 1 and tasks[0]["owner_id"] == "T04" and tasks[0]["campaign_id"] == "C02")
-bad = re.findall(r"[^.;]*(?:decision|signal|1\.5x|threshold)[^.;]*\(fact\)", tasks[0]["evidence"] if tasks else "", re.I)
+# a rule, threshold or verdict quoted as (fact), with no other basis label in between
+bad = re.findall(r"(?:threshold|rule|1\.5x|verdict|decision|stop / cut)(?:(?!\((?:fact|assumption|projection)\))[^.;])*\(fact\)", tasks[0]["evidence"] if tasks else "", re.I)
 check("saved evidence does not label rules or verdicts as fact", not bad)
 log.append(f"_Tasks table after the yes: {json.dumps(tasks, default=str)}_\n")
 
+import analyst  # noqa: E402
+P = {"gpt-5-mini": (0.25, 0.025, 2.00), "gpt-5.4-mini": (0.75, 0.075, 4.50), "gpt-6.1-terra": (1.00, 0.05, 5.00)}.get(analyst.MODEL, (0, 0, 0))
 passed = sum(ok for _, ok in results)
 out = os.path.join(HERE, "live_check_output.md")
 with open(out, "w") as f:
-    f.write(f"# Live analyst check ({os.environ.get('OPENAI_MODEL', 'gpt-5-mini')})\n\n{passed}/{len(results)} checks passed. "
+    f.write(f"# Live analyst check ({analyst.MODEL})\n\n{passed}/{len(results)} checks passed. "
             f"Median turn {sorted(times)[len(times) // 2]:.0f}s, slowest {max(times):.0f}s. "
             f"OpenAI usage: {USAGE.get('api_calls', 0)} calls, {USAGE.get('retries', 0)} retries, {USAGE.get('prompt_tokens', 0):,} input tokens "
             f"({USAGE.get('cached_tokens', 0):,} cached), {USAGE.get('completion_tokens', 0):,} output tokens; about "
-            f"${((USAGE.get('prompt_tokens', 0) - USAGE.get('cached_tokens', 0)) * 0.25 + USAGE.get('cached_tokens', 0) * 0.025 + USAGE.get('completion_tokens', 0) * 2.0) / 1e6:.3f} at gpt-5-mini list price.\n\n")
+            f"${((USAGE.get('prompt_tokens', 0) - USAGE.get('cached_tokens', 0)) * P[0] + USAGE.get('cached_tokens', 0) * P[1] + USAGE.get('completion_tokens', 0) * P[2]) / 1e6:.3f} at {analyst.MODEL} list price.\n\n")
     f.write("\n".join(f"- {'PASS' if ok else 'FAIL'}: {n}" for n, ok in results) + "\n\n## Transcript\n\n" + "\n---\n\n".join(log))
 print(f"\n{passed}/{len(results)} passed -> {out}")
 sys.exit(0 if passed == len(results) else 1)

@@ -13,15 +13,15 @@
 
 ### Framework: confidence-weighted value inside the plan
 - **In-plan value:** the attendees a bet adds *given the other bets*. We remove it from the full plan and see what's lost.
-- **EV = in-plan value × confidence.** Confidence is 0.7 if the bet copies something that worked in 2025, and 0.4 if it's a new mechanism.
+- **EV = in-plan value × confidence.** Confidence is 0.7 if the bet scales a pattern seen in 2025, and 0.4 if it's a new mechanism.
 - **Robustness:** we re-run every bet under the downside case.
 
 | Rank | Bet | Why it could work [D] | +Attendees in plan (base / downside) | EV | Budget · effort · timeline | Test → KPI (read before the festival) |
 |---|---|---|---|---|---|---|
 | **1** | **Club Captains**: partner-college clubs buy group tickets | College channel shows 92% at ₹81 per attendee, and it hits its ceiling in the base case | **+205 / 0** | **143** | ₹2.0L College budget · 6 people-weeks · from T-12 | Pilot 5 colleges → **≥ 4 of 5 sign a captain who lists ≥ 30 names** within 2 weeks; then College ₹ per registration vs 2025 at the same campaign week |
-| **2** | **Paid Social, retargeting only**, with a stop rule | Paid Social caused 51% of opt-outs and has a 59% show rate | **+109 / +106** | 44 | ₹96k (34% → 16% of budget) · 1 people-week · from T-10 | 10% holdout → **cost per identified person ≤ ₹78** (2025: ₹97) |
+| **2** | **Paid Social, retargeting only**, with a stop rule | 51% of opt-outs came from Paid Social, which has a 59% show rate | **+109 / +106** | 44 | ₹96k (34% → 16% of budget) · 1 people-week · from T-10 | 10% holdout → **cost per identified person ≤ ₹78** (2025: ₹97) |
 | **3** | **Pay ambassadors per check-in** | 19% of ambassadors' confirmed registrants didn't come | **+98 / +70** | 39 | Same ₹1.6L · 1 people-week · at onboarding, T-12 | Randomised split by pay scheme → **registrations per ambassador, new pay arm vs old**: stop if ≤ 85% of the control arm; show rate on the day |
-| 4 | **Commit-to-come**: plus-one sign-up + "tap to confirm" 3 days before | 40% of confirmed Paid / Creator registrants didn't come. Reminder emails changed nothing (0pp) | +62 / +75 | 25 | ₹10k SMS · 2 people-weeks · 80/20 A/B from T-8 | Reconfirm rate (an untested proxy); show rate on the day: keep if the lift is ≥ +7.9pp |
+| 4 | **Commit-to-come**: plus-one sign-up + "tap to confirm" 3 days before | 40% of confirmed Paid / Creator registrants didn't come. Openers of reminder emails attended no more often than non-openers (0pp; observational) | +62 / +75 | 25 | ₹10k SMS · 2 people-weeks · 80/20 A/B from T-8 | Reconfirm rate (an untested proxy); show rate on the day: keep if the lift is ≥ +7.9pp |
 | 5 | **Squad Referral**: double-sided reward | Referrals are the cheapest channel (₹69, 86% show) | **−27 / −77** with a cash reward | −19 | ₹80k referral budget · 2 people-weeks | **Test only a non-cash reward** (cost ≤ 1.1× 2025: +141 alone). Not counted in the stretch |
 | | **Bets 1–4 together** | Overlap 75 | **+557 → 4,733** | | **₹6.0L total** | |
 

@@ -85,7 +85,7 @@ Both methods are conservative: they use 2011 population and ignore students who 
 e has no direct evidence behind it. That's why the downside case exists. Slide 3 reads which scenario we're in from expected attendees to date, from 8 weeks to go, and reads e itself from each channel's ₹ per registration against 2025 at the same campaign week. With Bets 1–4, the downside rises to 3,585. **At 2025's ₹3L budget:** base plan 2,719, with bets 2,831.
 
 ### Evidence behind the priorities [D]
-- **Show rate by channel holds in every lead-time bucket** (0–21, 22–45 and 46+ days): Paid Social 57–62%, Creators 58–63%, College 90–94%. So the gap comes from the channel, not from when people registered.
+- **Show rate by channel holds in every lead-time bucket** (0–21, 22–45 and 46+ days): Paid Social 57–62%, Creators 58–63%, College 90–94%. So registration timing doesn't explain the gap; it is associated with the channel and the audience it reaches (observational, not proof of cause).
 - **Nurture email:** among 626 confirmed registrants who were sent one, openers and non-openers both attended at 77% (n = 416 and 210). People never sent an email also attended at 77% (n = 1,874).
 - **Waitlist:** 88 waitlisted registrants and 0 attended. That's lost demand if capacity is released.
 - **Day pattern:** 70% of attendees came on day 1 and 66% on day 2, with 725 attending both. The peak hour was 6 pm on day 1, with 28% of that day's admits.

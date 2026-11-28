@@ -15,7 +15,7 @@ PLAN_TASKS = [
          evidence="Gate: >= 4 of 5 colleges, >= 30 names each [A]."),
     dict(title="Bet 2 · Switch Paid Social to retargeting only, with a 10% holdout", owner_id="T04", campaign_id="C02", priority="high",
          when="T-10", description="Paid Social budget Rs 96k (34% -> 16% of spend) [A]. Keep a 10% holdout to measure the effect.",
-         evidence="Paid Social caused 51% of opt-outs and had a 59% show rate in 2025 [D]. KPI: cost per identified person <= Rs 78 [A] (2025: Rs 97 [D])."),
+         evidence="51% of 2025 opt-outs came from Paid Social, which had a 59% show rate [D]. KPI: cost per identified person <= Rs 78 [A] (2025: Rs 97 [D])."),
     dict(title="Bet 2 · Weekly Paid Social cost check", owner_id="T04", campaign_id="C02", priority="medium",
          when="Every week from T-8", description="Compare cost per identified person with the Rs 78 stop line; cut back to the floor if above it two weeks running.",
          evidence="Stop rule: cost per identified person > Rs 78 [A] on 2 consecutive weekly reads [A]."),

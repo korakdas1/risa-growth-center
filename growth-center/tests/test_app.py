@@ -162,3 +162,16 @@ def test_earlier_tool_results_are_stubbed(fake):
     c.post("/api/chat", json={"conversation_id": r["conversation_id"], "message": "and now?"})
     tools = [m for m in fake.seen[-1] if m["role"] == "tool"]
     assert tools and all("earlier turn" in m["content"] for m in tools)
+
+
+def test_chats_saved_by_the_old_chat_completions_loop_still_load():
+    old = [{"role": "user", "content": "attendees?"},
+           {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "get_overview", "arguments": "{}"}}]},
+           {"role": "tool", "tool_call_id": "c1", "content": "{\"attendees\": 2050}"},
+           {"role": "assistant", "content": "2,050."}]
+    items = analyst.to_items(old)
+    assert items == [{"role": "user", "content": "attendees?"},
+                     {"type": "function_call", "call_id": "c1", "name": "get_overview", "arguments": "{}"},
+                     {"type": "function_call_output", "call_id": "c1", "output": "{\"attendees\": 2050}"},
+                     {"role": "assistant", "content": "2,050."}]
+    assert analyst.to_items(items) == items  # the new format passes through unchanged

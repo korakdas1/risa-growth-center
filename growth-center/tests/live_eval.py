@@ -40,40 +40,13 @@ import oracle  # noqa: E402
 
 SEED = os.path.join(HERE, "..", "seed", "Attendee Dataset.xlsx")
 c = TestClient(appmod.app)
-PRICE = {"gpt-5-mini": (0.25, 0.025, 2.00)}  # $ per 1M tokens: input, cached input, output (openai.com/api/pricing, checked 2026-11-28)
+PRICE = {"gpt-5-mini": (0.25, 0.025, 2.00), "gpt-5.4-mini": (0.75, 0.075, 4.50), "gpt-6.1-terra": (1.00, 0.05, 5.00)}
+# $ per 1M tokens: input, cached input, output (developers.openai.com model pages, checked 2026-11-28)
 
 
 # ---------------------------------------------------------------- expected values
-def changed_workbook():
-    """New campaign C08 (Rs 20,000 spend, 30 people, 20 confirmed, 15 attend) and Paid Social spend doubled."""
-    p = os.path.join(TMP, "changed.xlsx")
-    wb = openpyxl.load_workbook(SEED)
-    ws = wb["Daily Marketing"]
-    h = [x.value for x in ws[1]]
-    for row in ws.iter_rows(min_row=2):
-        if row[h.index("campaign_id")].value == "C02":
-            row[h.index("marketing_spend_inr")].value *= 2
-
-    def add(name, rows):
-        w = wb[name]
-        hh = [x.value for x in w[1]]
-        for d in rows:
-            w.append([d.get(k) for k in hh])
-    add("Campaigns", [dict(campaign_id="C08", campaign_name="Campus Radio", channel="radio", owner_id="T03", owner_name="Meera Iyer")])
-    add("Daily Marketing", [dict(activity_id=f"AD-C08-{i}", campaign_id="C08", activity_date=dt.datetime(2025, 3, 1 + i), marketing_spend_inr=2000)
-                            for i in range(10)])
-    add("People", [dict(person_id=f"N{i:04d}", person_type="external", first_campaign_id="C08", first_seen_at=dt.datetime(2025, 3, 5, 10)) for i in range(30)])
-    add("Registrations", [dict(registration_id=f"NR{i:04d}", person_id=f"N{i:04d}", campaign_id="C08", registered_at=dt.datetime(2025, 3, 10, 10)) for i in range(20)])
-    add("Registration History", [dict(history_id=f"NH{i:04d}", registration_id=f"NR{i:04d}", person_id=f"N{i:04d}", campaign_id="C08",
-                                      effective_at=dt.datetime(2025, 3, 10, 10), status="confirmed") for i in range(20)])
-    add("Check-ins", [dict(event_id=f"NCHK{i:04d}", person_id=f"N{i:04d}", registration_id=f"NR{i:04d}", campaign_id="C08",
-                           occurred_at=dt.datetime(2025, 4, 12, 12), result="admitted", verification="verified") for i in range(15)])
-    wb.save(p)
-    return p
-
-
 X = oracle.expected(SEED)
-XC_PATH = changed_workbook()
+XC_PATH = oracle.changed_workbook(SEED, os.path.join(TMP, "changed.xlsx"))
 XC = oracle.expected(XC_PATH)
 W = oracle.read(SEED)
 ext = {p["person_id"] for p in W["People"]["rows"] if p["person_type"] == "external"}

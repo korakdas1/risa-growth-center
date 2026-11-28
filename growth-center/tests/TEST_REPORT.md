@@ -1,6 +1,45 @@
-# Growth Center: Phase 1 test report (28 Nov 2026)
+# Growth Center: test report (28 Nov 2026)
 
-Everything below was run on this code. Offline tests use a scripted stand-in for OpenAI; live runs used the real API (`gpt-5-mini`, reasoning effort `low`) on a scratch copy of the data.
+Everything below was run on this code. Offline tests use a scripted stand-in for OpenAI; live runs used the real API on a scratch copy of the data, with reasoning effort `low`.
+
+## Release update: Codex code review and model migration
+
+**Codex's code review** (Codex session of 28 Nov, 16:44, relayed by the user): the two guard gaps, the gpt-5-mini shutdown, the README's causal overclaims and tool-plan placeholders, occasional raw-versus-cleaned count mistakes, and deployment verification. All are fixed and tested below except the tool-plan placeholders, which are the author's to fill in:
+
+| Finding | Fix | Test |
+|---|---|---|
+| "What happens if I confirm proposal 1?" was accepted as a confirmation | Questions and hypotheticals are refused; the analyst answers, then asks | `test_codex_question_about_confirming_is_not_a_confirmation` |
+| "Confirm proposal 1 only if the budget is under Rs 10,000." was accepted | Conditional approvals are refused; the analyst checks the condition and asks for a plain yes | `test_codex_conditional_confirmation_is_refused` |
+| Variants: "Should I confirm…?", "Can you confirm… is for Paid Social?", "…once the budget is approved", "…if Arjun agrees", "…when spend passes Rs 50,000" | Same rules | `test_codex_more_questions_and_conditions_refused` (5 cases) |
+| A plain "Confirm proposal N." must still work | Unchanged | `test_codex_plain_explicit_confirmation_still_works` |
+| Review follow-up: blocklists miss unlisted phrasings ("Yes, make it due Friday.", "Yes, create it for Meera.", "Ok, delete the draft.", "Please don’t create it." with a curly apostrophe, "Yes, and also email Arjun.") | **Allowlist:** a confirmation may contain only approval words, words pointing at that draft (id, ordinal, title, owner, campaign) and filler; any other word refuses | `test_anything_beyond_a_plain_yes_is_refused` (6), `test_plain_approvals_right_after_the_draft_still_work` (6) |
+| Occasional raw-versus-cleaned count mistakes | The attendance view states it holds only verified, admitted, external check-ins and where the raw total is | Live check on gpt-6.1-terra: 3,370 raw records reported correctly |
+| gpt-5-mini shuts down on 11 Dec 2026 | Migrated to **gpt-6.1-terra** via the Responses API (newer models refuse tools with reasoning in Chat Completions); old saved chats still load | Full evaluation on two candidates below; `test_chats_saved_by_the_old_chat_completions_loop_still_load` |
+| The README overstated causes (e.g. "Paid Social drives the opt-outs", "so it's the channel", "email doesn't change attendance") | Reworded as observed associations, with what the data can't show; the same wording was fixed in Slide 2, its notes and one plan task | Review of the README text |
+
+**Model choice:** same 22 scenarios × 3 runs, the same day:
+
+| Model | Passed | Median / p90 answer | Retries | Evaluation cost |
+|---|---|---|---|---|
+| **gpt-6.1-terra (chosen)** | **66 / 66** | 4.7 s / 10.4 s | 0 | $0.413 |
+| gpt-5.4-mini | 64 / 66 | 3.8 s / 7.0 s | 1 | $0.344 |
+| gpt-5-mini (retiring; last run before migration) | 65 / 66 | 6.3 s / 15.1 s | 0 | $0.149 |
+
+64 vs 66 on three runs is within noise, so the score alone doesn't decide it. What tipped it: one of gpt-5.4-mini's misses was a reasoning error (it said the Paid Social cut was *not* justified while the cost, Rs 194 per identified person, was far above the Rs 78 stop line), and gpt-6.1-terra is the replacement listed on OpenAI's deprecations page (an OpenAI support reply named gpt-5.6-terra instead). gpt-6.1-terra costs about 20% more per answer and is about 1 s slower at the median. gpt-5.4-mini is a reasonable cheaper fallback; switching only needs `OPENAI_MODEL`.
+
+**Live check on gpt-6.1-terra:** 10 / 10, twice (median 5 s, about $0.04 each); the second run was on the allowlist guard. The two-drafts scenario (q21) also passed 3/3 on the allowlist guard. Two earlier runs scored 8/10 and 9/10 only because of checker false negatives ("ages aren't in the data", "don't include people's ages", and a correctly labelled sentence flagged for containing the word "signal"); the checkers were fixed and the saved answers re-scored.
+
+**Offline suite:** **101 / 101 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, and 1 for old saved chats).
+
+**API usage since the Phase 1 report (measured):** gpt-5.4-mini evaluation $0.344, gpt-6.1-terra evaluation $0.413, four gpt-6.1-terra live checks $0.167, q21 rerun $0.059. About $0.98, so about **$1.62 measured for the day** in total (plus a few unmetered streamed test questions, well under $0.05).
+
+**Test-data bug found and fixed:** the "new campaign" workbook used person IDs N0000–N0029, but the dataset already has internal people N0001–N0040, so 29 of the 30 new people were dropped as duplicate IDs. App and oracle still agreed (both deduplicate the same way), so no check was wrong, but the scenario was thinner than described (C08 had 1 attendee, Rs 20,000 per attendee). IDs are now collision-free (C08P…): C08 has 30 identified, 20 confirmed, 15 attended, Rs 1,333 per attendee. The earlier q17 results used the thin version.
+
+**Deployment checks:** `deploy_check.py` before → restart → after passed against a local Docker container built from the final code with a volume and no key (so only the key check failed, as expected). before / after / chat passed against the local server: health, key, isolation, cookie flags, page revalidation, original numbers, 13 plan tasks, a change surviving a restart, and streamed progress arriving before the answer (first tool line at 2.0 s, answer at 5.6 s).
+
+---
+
+# Phase 1 report (gpt-5-mini)
 
 ## Summary
 
@@ -14,7 +53,7 @@ Everything below was run on this code. Offline tests use a scripted stand-in for
 
 ## What was tested
 
-**Codex's findings as regression tests** (`test_codex_regressions.py`). These come from Codex's dataset review in `debate/round-1.md` and the audited ledger in `debate/ARENA.md`. A search of Codex's local sessions found no separate code review; if there is one, its findings are not covered yet. Each finding is checked against the independent oracle and the API:
+**Codex's dataset findings as regression tests** (`test_codex_regressions.py`). These come from Codex's dataset review in `debate/round-1.md` and the audited ledger in `debate/ARENA.md`. (Codex's separate code review came later; it is covered in the release update above.) Each finding is checked against the independent oracle and the API:
 - the dedup counts: 483→481, 5,911→5,907 and 3,390→3,370 rows;
 - the attendance chain: 3,310 raw admitted rows → 3,290 events → 2,090 people → 2,050 external;
 - spend: ₹2,76,500 through 13 Apr, then −₹2,500 in credits, for a net ₹2,74,000;
@@ -125,5 +164,5 @@ Live evaluation runs, in order:
 - **Occasional slow answers** come from OpenAI. The cap is 45 s plus one retry.
 - **`gpt-5-mini` is marked deprecated** by OpenAI, though it is still served. A newer model should be re-checked with `live_eval.py` before switching.
 - **The confirmation check uses English keywords plus structure.** It fails closed: an unusual "yes" is refused and the analyst asks again. The Confirm button always works.
-- **Codex findings:** only the dataset review in `debate/` exists locally. A separate Codex review of the app would need to be shared.
+- **Codex findings:** the dataset review (`debate/`) and the code review (release update above) are both covered.
 - **Upload speed:** the 10× workbook was accepted and every endpoint answered, but upload and endpoint times were not separately benchmarked.

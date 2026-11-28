@@ -17,9 +17,9 @@ Tags used throughout: **[D]** fact from the dataset · **[S]** external source �
 
 CampusFest 2025 drew **2,050** unique verified attendees on ₹2.74L of marketing spend [D]. The 2026 target is **4,175 base and 4,733 stretch** (downside 3,344), on a placeholder ₹6L budget [A].
 
-- **The binding constraint is warm-channel capacity, not money.** Partner colleges, referrals, ambassadors, search and community groups bring people who show up (81–92%) at ₹69–108 per attendee. Cold paid audiences show up at 59–60% and cost ₹274–337 per attendee [D].
-- **The first move is reallocation.** At 2025's own ₹3L, moving money from Paid Social and Creators to the warm channels projects **2,719 attendees (+33%)**.
-- **Four bets lift the base to the stretch.** Each is costed and ranked by its value inside the full plan × confidence. A fifth, a cash referral reward, is deprioritised because it's negative inside the plan.
+- **In the model, the binding constraint is warm-channel capacity, not money [P].** In 2025, people first reached through partner colleges, referrals, ambassadors, search and community groups showed up at 81–92% and cost ₹69–108 per attendee; cold paid audiences showed up at 59–60% and cost ₹274–337 [D]. These are observed differences between channels and the audiences they reach, not proof that a channel causes attendance.
+- **The first move is reallocation.** At 2025's own ₹3L, moving money from Paid Social and Creators to the warm channels projects **2,719 attendees (+33%)** [P], if each channel's 2025 conversion rates hold at the new spend [A].
+- **Four bets take the base to the stretch in the model [P],** using assumed effect sizes [A] that the Slide 3 tests are designed to check. Each is costed and ranked by its value inside the full plan × confidence. A fifth, a cash referral reward, is deprioritised because the model makes it negative inside the plan.
 - **Slide 3 turns this into signals.** Expected attendees to date decide which scenario we're in. Each channel's cost per registration against 2025 at the same campaign week decides where the next rupee goes.
 
 ## 2. Research and data
@@ -32,15 +32,15 @@ CampusFest 2025 drew **2,050** unique verified attendees on ₹2.74L of marketin
 - Marketing counts are anonymous platform counts, not people.
 - Spend is net of credits.
 
-**Findings that drive the plan [D]:**
+**Findings behind the plan [D].** All are observational (2025 had no randomised holdouts), so they show associations, not causes:
 
 | Finding | Number |
 |---|---|
-| Show rate by channel holds in every lead-time bucket, so it's the channel, not the timing | Paid 57–62%, Creators 58–63%, College 90–94% |
-| Nurture email doesn't change attendance | Among confirmed registrants who were sent one: openers 77% (n = 416), non-openers 77% (n = 210) |
-| Cost per registration falls with time in warm channels and rises in Paid | College ₹197 in week 2 → ₹69 by the end; Paid ₹108 → ₹137 |
-| Paid Social drives the opt-outs | 12.2% of its identified people opted out, against 3–4% for warm channels |
-| Waitlist demand was lost | 88 waitlisted, 0 attended |
+| The show-rate gap between channels appears in every lead-time bucket, so registration timing doesn't explain it. The data can't separate the channel from the audience it reaches | Paid 57–62%, Creators 58–63%, College 90–94% |
+| Opening the nurture email isn't associated with higher attendance. Without a holdout this can't show the email has no effect | Among confirmed registrants who were sent one: openers 77% (n = 416), non-openers 77% (n = 210) |
+| Cost per registration fell over the campaign in warm channels and rose in Paid (a time trend; it doesn't show that more spend lowers cost) | College ₹197 in week 2 → ₹69 by the end; Paid ₹108 → ₹137 |
+| Paid Social had the highest opt-out rate | 12.2% of its identified people opted out, against 3–4% for warm channels |
+| No waitlisted person attended | 88 waitlisted, 0 attended |
 | 2025 missed its targets | 2,800 of 3,200 registrations (88%), 2,050 of 2,200 visitors (93%) |
 
 **External sources [S]:**
@@ -95,7 +95,7 @@ Reproduce with `model/slide1_model.py`, `slide2_ideas.py` and `slide3_triggers.p
 
 ## 5. Prioritisation framework (Slide 2)
 
-**In-plan value** is what a bet adds given the others: remove it from the full plan and measure the loss. **EV** = in-plan value × confidence. Confidence is 0.7 if the bet copies something that worked in 2025, and 0.4 if it's a new mechanism. Every bet carries its own cost and is re-run under the downside case.
+**In-plan value** is what a bet adds given the others: remove it from the full plan and measure the loss. **EV** = in-plan value × confidence. Confidence is 0.7 if the bet scales a pattern seen in 2025, and 0.4 if it's a new mechanism [A]. Every bet carries its own cost and is re-run under the downside case.
 
 | Rank | Bet | In plan (base / downside) | EV | Decision |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ Reproduce with `model/slide1_model.py`, `slide2_ideas.py` and `slide3_triggers.p
 | 4 | Commit-to-come (plus-one + reconfirm) | +62 / +75 | 25 | 80/20 A/B |
 | 5 | Squad Referral with a cash reward | −27 / −77 | — | Deprioritise; test a non-cash version only |
 
-We reject more creator spend (cut to a ₹30k test with a kill rule), nurture email as a way to raise attendance, broad paid awareness, and an on-ground walk-in drive.
+We reject more creator spend (cut to a ₹30k test with a kill rule), nurture email as a way to raise attendance (no association in 2025, and no holdout to show an effect), broad paid awareness, and an on-ground walk-in drive.
 
 ## 6. Experiments and thresholds (Slide 3)
 
@@ -126,7 +126,7 @@ growth-center/
   services.py   one service layer used by BOTH the dashboard API and the AI analyst's tools
   store.py      SQLite: facts (imported, deduplicated, editable, audit-logged) | assumptions | tasks, proposals, chat;
                 per-visitor workspaces (copy of a read-only template on first change)
-  analyst.py    OpenAI tool-calling loop, 17 tools, streamed progress, server-side checks on every confirmation
+  analyst.py    OpenAI Responses API tool loop (store=False), 17 tools, streamed progress, server-side checks on every confirmation
   plan_tasks.py the Slide 2-3 action plan, seeded into every workspace as *proposed* tasks
   app.py        FastAPI routes + visitor middleware + static UI (static/index.html, app.js, style.css)
   Dockerfile, railway.json, ../render.yaml   deployment with the database on a persistent disk at /data
@@ -135,7 +135,7 @@ growth-center/
 
 **What it does (against the brief):**
 1. **Measure:** the full funnel, campaign KPIs, targets against actuals (the target version effective on the chosen date), budget against spend, and 2026 projections. An **as-of date** replays any day: no later outcome leaks into an earlier date.
-2. **Diagnose:** the bottleneck stage per campaign against the portfolio, show rate by campaign × lead time, the email effect, guardrails, and the weekly cost curve.
+2. **Diagnose:** the bottleneck stage per campaign against the portfolio, show rate by campaign × lead time, email openers against non-openers (an association, not an effect), guardrails, and the weekly cost curve.
 3. **Decide:** scale / change / stop per campaign (historical rule) and the Slide 3 signals with their actions; bets, sensitivity, and a what-if that isn't saved.
 4. **Execute:** a task board with owners, campaigns, due dates, priority and evidence; campaign create and edit; "+ Task" from any verdict or signal. Every workspace starts with the Slide 2–3 action plan as 13 **proposed** tasks (labelled "Strategy", owners from the dataset, timing relative to the festival, evidence tagged [D]/[A]/[P]); **Accept** moves one to To do.
 5. **Change the data:**
@@ -148,7 +148,7 @@ growth-center/
    - Its tools call the same functions as the dashboard, including a generic count/sum/average query over *cleaned* views, so unfamiliar questions get the dashboard's definitions.
    - Every number is labelled fact, assumption or projection.
    - A data dictionary lists what the data **doesn't** contain (ticket price, demographics, 2026 actuals, venue capacity, etc.), so it can say "the data can't answer that".
-   - Tasks: the model can only draft a proposal. A person confirms it with the button, or in words in a **later** message. The server checks every chat confirmation against the user's latest message and refuses it if it came in the same turn, says no / maybe / wait, approves "with changes", or is a bare "yes" while two drafts are open or after the analyst offered something else. The model can also cancel a draft the user declines. If the data changed between the draft and the confirmation, the saved task's evidence carries a warning.
+   - Tasks: the model can only draft a proposal. A person confirms it with the button, or in words in a **later** message. The server checks every chat confirmation against the user's latest message. It refuses one made in the same turn as the draft, one whose message contains anything beyond approval words, words pointing at that draft and filler (so questions, conditions, changes and other actions all refuse), and a bare "yes" while two drafts are open or after the analyst offered something else. The model can also cancel a draft the user declines. If the data changed between the draft and the confirmation, the saved task's evidence carries a warning.
    - Progress is streamed: while it works, the chat shows one line per tool ("Reading every campaign's funnel and costs…").
 
 ### Setup
@@ -162,7 +162,7 @@ cp .env.example .env        # then put your OpenAI API key in .env
 
 Open http://localhost:8000. At start it builds `data/template.db` from `seed/Attendee Dataset.xlsx` (plus the plan tasks) and keeps an untouched copy as `data/original.xlsx`; visitors' workspaces go to `data/visitors/`. The dashboard works without a key; the chat panel says it isn't connected.
 
-Settings (environment or `.env`): `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-5-mini`), `OPENAI_REASONING_EFFORT` (default `low`), `GC_DATA_DIR` (where databases live; `/data` in the container), `GC_ISOLATE` (`1` = a workspace per browser, `0` = one shared database), `GC_MAX_VISITORS` (default 300; the least recently used workspaces beyond this are deleted).
+Settings (environment or `.env`): `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-6.1-terra`), `OPENAI_REASONING_EFFORT` (default `low`), `GC_DATA_DIR` (where databases live; `/data` in the container), `GC_ISOLATE` (`1` = a workspace per browser, `0` = one shared database), `GC_MAX_VISITORS` (default 300; the least recently used workspaces beyond this are deleted).
 
 ### Testing
 
@@ -181,10 +181,21 @@ The container keeps every database under `/data`, so **a persistent disk must be
 - Verified locally with Docker: an edit and a new task survived `docker restart` and a fresh container on the same volume; a second browser kept the original numbers; the plan tasks were not duplicated.
 - No login: anyone with the link can use the analyst, so keep a spending limit on the OpenAI project.
 
+**Final deployment checklist** (run `growth-center/deploy_check.py` from your machine against the live URL):
+1. Host settings: one instance, a persistent volume at `/data`, health check `/api/health`, HTTPS on.
+2. Variables: `OPENAI_API_KEY` (pasted in the host's dashboard, never committed), `OPENAI_MODEL` (see the model note in Known limitations), `OPENAI_REASONING_EFFORT=low`.
+3. OpenAI project: a monthly spending limit is set.
+4. `python deploy_check.py https://<app> before`: health, key present, isolated workspaces, cookie `HttpOnly; SameSite; Secure`, page revalidation, original numbers (2,050 attendees, ₹2,74,000), 13 proposed plan tasks, a saved change hidden from a second visitor.
+5. Restart or redeploy the service in the host's dashboard, then `python deploy_check.py https://<app> after`: the change survived and the plan tasks were not duplicated.
+6. `python deploy_check.py https://<app> chat`: one streamed question (about 1 cent). Progress lines must arrive before the answer (otherwise the host's proxy is buffering), and the turn must finish without a proxy timeout.
+7. In a browser: Overview, Tasks (Accept a proposed task), Data (edit a value, then "Start a fresh workspace"), and one chat with a task draft confirmed by the button.
+
+Steps 4–5 passed against a local Docker container built from the final code with a volume (no key there, so only the key check failed, as expected), and steps 4–6 against the local server. Steps 1–3 and 7 happen on the host.
+
 ### Demo workflow (one complete insight → action loop)
 
 1. **"Which campaigns should we scale or cut, and why?"** The analyst calls the verdict and funnel tools. It names Paid Social and Creators as cut candidates (₹274 and ₹337 per attendee, 2.0× and 2.5× the blended ₹134, fact) and says the threshold is an assumption.
-2. **"Is Paid Social's low show rate about timing?"** This is a follow-up. It answers from the lead-time table: 57–62% in every bucket, so it's the channel.
+2. **"Is Paid Social's low show rate about timing?"** This is a follow-up. It answers from the lead-time table: 57–62% in every bucket, so timing doesn't explain it; it notes this is an association with the channel and its audience, not proof of cause.
 3. **"Which age group attends most?"** It answers that the data has no age field, and offers what exists.
 4. **"Create a task for Arjun to move Paid Social to retargeting only, due next Friday."** It drafts a proposal and a card appears with the evidence.
 5. **Click Confirm.** The task appears on the Tasks board as AI-sourced.
@@ -192,15 +203,15 @@ The container keeps every database under `/data`, so **a persistent disk must be
 
 ## 8. Tools used
 
-- **Claude Code** (Anthropic, Claude Opus 5.5): analysis, model code, app code, tests, slide drafting. ⟨plan⟩
-- **Codex** (OpenAI): an independent review of the A vs B choice (see [`debate/`](debate/)). ⟨plan⟩
-- **OpenAI API:** the model behind the embedded analyst, set by `OPENAI_MODEL`. Pay-as-you-go.
+- **Claude Code** (Anthropic, Claude Opus 5.5): analysis, model code, app code, tests, slide drafting. Plan: Claude Pro.
+- **Codex** (OpenAI): an independent review of the A vs B choice (see [`debate/`](debate/)) and a code review before release (fixes in the [test report](growth-center/tests/TEST_REPORT.md)). Plan: ChatGPT Pro.
+- **OpenAI API:** the model behind the embedded analyst (`gpt-6.1-terra` via the Responses API), set by `OPENAI_MODEL`. Pay-as-you-go.
 - **Python 3.13:** openpyxl, FastAPI, Uvicorn, SQLite, pytest.
 - **Front end:** Chart.js 4.4.1, marked 12, DOMPurify 3.1 (CDN).
 
 **Reused:** the dataset and the public sources above. **Written for this project:** everything else.
 
-**Verified:** see [Testing](#testing) and the [test report](growth-center/tests/TEST_REPORT.md). Codex's findings in [`debate/`](debate/) (row counts after dedup, the 3,310 → 3,290 → 2,090 → 2,050 attendance chain, spend before and after post-event credits, 1,925 of 2,800 registered attendees, cost per attendee by campaign) are regression tests.
+**Verified:** see [Testing](#testing) and the [test report](growth-center/tests/TEST_REPORT.md). Codex's code review (confirmation-guard gaps, the gpt-5-mini shutdown, causal overclaims, raw-versus-cleaned counts, deployment checks) is fixed and tested there. Codex's dataset findings in [`debate/`](debate/) (row counts after dedup, the 3,310 → 3,290 → 2,090 → 2,050 attendance chain, spend before and after post-event credits, 1,925 of 2,800 registered attendees, cost per attendee by campaign) are regression tests.
 
 ## 9. Known limitations
 
@@ -212,6 +223,6 @@ The container keeps every database under `/data`, so **a persistent disk must be
 - **No login or roles.** Each browser has a private workspace, but anyone with the link can use it (and the analyst). Clearing cookies starts a new workspace.
 - **Hosting:** SQLite needs a persistent disk and a single process. On hosts that wipe the disk, everyone restarts from the seed.
 - **The AI analyst's answers depend on the OpenAI model.** Numbers come from tools, but tool choice varies run to run; the live evaluation measures a pass rate, not a guarantee (see the test report).
-- **`gpt-5-mini` is marked deprecated by OpenAI** (still served and listed at $0.25 / $2.00 per million input / output tokens). Switching `OPENAI_MODEL` to a newer mini model should be re-checked with `tests/live_eval.py`.
-- **Confirmation checks are English keyword and structure rules.** They fail closed: an unusual phrasing of "yes" may be refused, and the analyst then asks again; the Confirm button always works.
+- **Model:** `gpt-6.1-terra` ($1.00 input / $0.05 cached / $5.00 output per million tokens; about half a US cent per answer in the evaluation). It replaced `gpt-5-mini`, which OpenAI shuts down on 11 Dec 2026. Both candidates were evaluated: gpt-6.1-terra 66/66, gpt-5.4-mini 64/66, a gap within noise; gpt-6.1-terra was chosen because one gpt-5.4-mini miss was a reasoning error and because OpenAI's deprecations page lists it as the replacement ([test report](growth-center/tests/TEST_REPORT.md)). gpt-5.4-mini is a cheaper fallback (set `OPENAI_MODEL`). Newer models accept tools with reasoning only through the Responses API, so the analyst moved there; chats saved by the older loop still load. Any future model change should be re-run through `tests/live_eval.py`.
+- **Confirmation checks are English keyword and structure rules.** A chat confirmation may contain only approval words, words pointing at the draft and filler; anything else (a question, a condition, a change, another action) is refused and the analyst asks again. This fails closed, so some genuine approvals with extra words are refused too; the Confirm button always works.
 - **Workspaces are pruned** beyond `GC_MAX_VISITORS` (least recently used first).

@@ -12,9 +12,12 @@ import time
 import services
 import store
 
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-5-mini")
-EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "low")  # low keeps multi-tool turns quick; accuracy checked by tests/live_check.py
-EXTRA = {"reasoning_effort": EFFORT} if MODEL.startswith(("gpt-5", "o")) and EFFORT else {}
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.1-terra")
+EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "low")  # low keeps multi-tool turns quick; accuracy checked by tests/live_eval.py
+REASONING = MODEL.startswith(("gpt-5", "gpt-6", "o"))
+# Responses API: newer models only accept function tools with reasoning there (Chat Completions refuses them).
+# store=False keeps no conversation state at OpenAI; encrypted reasoning items are passed back within a turn instead.
+EXTRA = dict(store=False) | (dict(reasoning={"effort": EFFORT}, include=["reasoning.encrypted_content"]) if REASONING and EFFORT else {})
 MAX_ROUNDS = 8
 MAX_TOOL_CHARS = 40_000
 STALE = json.dumps({"note": "Result from an earlier turn. The data may have changed since: call the tool again for current numbers."})
@@ -46,8 +49,8 @@ Rules:
 
 
 def _f(name, desc, props=None, required=None):
-    return {"type": "function", "function": {"name": name, "description": desc, "parameters": {
-        "type": "object", "properties": props or {}, "required": required or [], "additionalProperties": False}}}
+    return {"type": "function", "name": name, "description": desc, "strict": False, "parameters": {
+        "type": "object", "properties": props or {}, "required": required or [], "additionalProperties": False}}
 
 
 AS_OF = {"type": "string", "description": "Optional YYYY-MM-DD: compute as of the end of this day. Omit for all records."}
@@ -58,7 +61,7 @@ TOOLS = [
     _f("get_campaigns", "Funnel and KPIs for every campaign: spend, identified, registered, confirmed, attended, conversion rates, Rs per identified/registration/attendee, bottleneck, verdict, open tasks, 2026 allocation.", {"as_of": AS_OF}),
     _f("get_campaign_detail", "One campaign: KPIs, weekly trend, show rate by lead time, opt-outs/cancellations, bottleneck, tasks.", {"campaign_id": CID, "as_of": AS_OF}, ["campaign_id"]),
     _f("get_trend", "Weekly spend, impressions, sessions, identified, registrations and cumulative Rs/registration, for one campaign or all.", {"campaign_id": CID, "as_of": AS_OF}),
-    _f("get_diagnosis", "Bottleneck stage per campaign, show rate by campaign x lead time (channel vs timing check), nurture email effect, opt-outs, cancellations, waitlist, day/peak-hour pattern.", {"as_of": AS_OF}),
+    _f("get_diagnosis", "Bottleneck stage per campaign, show rate by campaign x lead time (channel vs timing check), nurture email openers vs non-openers (observational, not a causal effect), opt-outs, cancellations, waitlist, day/peak-hour pattern.", {"as_of": AS_OF}),
     _f("get_signals", "Slide 3 decision rules: each campaign's cost index vs the original records at the same campaign week with green/amber/red bands and the action; 2026 pace lines; whether each bet's test can detect its effect.", {"as_of": AS_OF}),
     _f("get_plan", "2026 projection (downside/base/stretch), each bet's value alone and in-plan, sensitivity (tornado), capacity, and every assumption with its note."),
     _f("run_what_if", "Recompute the 2026 projection with temporary assumption changes (NOT saved). Use for 'what if we move Rs X from A to B', budget changes, ceilings, cost escalation.", {
@@ -185,6 +188,9 @@ def run_tool(name, args, conversation_id, turn):
 YES = re.compile(r"\b(yes|yeah|yep|yup|sure|ok|okay|confirm(ed)?|approved?|go ahead|do it|create|add it|please do|sounds good|lgtm|proceed)\b")
 NO = re.compile(r"\b(no|nope|not|don'?t|do not|cancel|stop|wait|hold|maybe|unsure|never|decline|reject)\b")
 CHANGE = re.compile(r"\b(but|except|instead|change|however|edit|modify|different|rather|unless)\b")
+# Codex review: "What happens if I confirm proposal 1?" and "Confirm proposal 1 only if the budget is under Rs 10,000." were accepted.
+CONDITION = re.compile(r"\b(if|only if|provided|as long as|assuming|on condition|subject to|once|when|after|depending)\b")
+HYPOTHETICAL = re.compile(r"\?|\b(what (happens|would happen|if)|should (i|we)|do (i|we) need|would it|is it (ok|okay|safe|wise)|whether)\b")
 ORDINALS = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3}
 STOP = {"with", "from", "into", "that", "this", "task", "campaign", "the", "and", "for"}
 
@@ -204,14 +210,32 @@ def _refs(msg, p, pending):
     return hits
 
 
+PLAIN = {"yes", "yeah", "yep", "yup", "sure", "ok", "okay", "confirm", "confirmed", "approve", "approved", "go", "ahead", "do",
+         "create", "add", "proceed", "sounds", "good", "great", "fine", "lgtm", "please", "pls", "thanks", "thank", "you",
+         "it", "that", "this", "one", "the", "a", "now", "task", "draft", "proposal", "too", "id", "number", "no"}  # "no" only as in "proposal no. 3"
+
+
+def _draft_words(p):
+    """Words that may point at this draft: its title, owner and campaign."""
+    pl, words = p["payload"], set()
+    camp = next((c for c in services.meta()["campaigns"] if c["campaign_id"] == pl.get("campaign_id")), {})
+    for t in (pl.get("title"), pl.get("owner_name") or store.owners().get(pl.get("owner_id")), camp.get("campaign_name"), pl.get("campaign_id")):
+        words |= set(re.findall(r"[a-z0-9]+", str(t or "").lower()))
+    return words
+
+
 def decision_check(p, conversation_id, turn, cancel=False):
     """Server-side check of the user's latest message before a proposal is executed or withdrawn. Fails closed:
     returns a reason to refuse, or None. The UI's Confirm button is an explicit choice and does not pass through here."""
-    msg = next((h["content"] for h in reversed(store.chat_history(conversation_id)) if h["role"] == "user"), "").lower()
+    msg = next((h["content"] for h in reversed(store.chat_history(conversation_id)) if h.get("role") == "user"), "").lower().replace("\u2019", "'")
     pending = [q for q in store.proposals(conversation_id) if q["status"] == "pending"]
     refs = _refs(msg, p, pending)
     if refs and p["id"] not in refs:
         return f"The user's message points at proposal(s) {sorted(refs)}, not {p['id']}."
+    if HYPOTHETICAL.search(msg):
+        return "The user asked a question; a question is not a decision. Answer it, then ask whether to proceed."
+    if CONDITION.search(msg):
+        return "The user's approval has a condition. Check the condition with the tools, report it, and ask for a plain yes."
     if cancel:
         if not NO.search(msg):
             return "The user's latest message does not decline the draft."
@@ -222,6 +246,10 @@ def decision_check(p, conversation_id, turn, cancel=False):
             return "The user approved with changes; draft a new proposal with those changes instead of confirming this one."
         if not YES.search(msg):
             return "The user's latest message is not an approval."
+        allowed = PLAIN | set(ORDINALS) | {"last", str(p["id"])} | _draft_words(p)
+        extra = [w for w in re.findall(r"[a-z0-9']+", msg) if w not in allowed]
+        if extra:  # fail closed: anything beyond a plain yes (a change, a condition, a different action) needs the user to decide
+            return f"The user's message says more than a plain yes ({', '.join(extra[:6])})."
     if p["id"] in refs or (cancel and len(pending) == 1):  # declining the only open draft is safe in either direction
         return None
     if len(pending) == 1 and (p["turn"] == turn - 1 or re.search(r"\b(task|draft|proposal)\b", msg)):  # not "it": "yes, do it" may answer a newer offer
@@ -268,6 +296,24 @@ def label(name, args):
         return LABELS.get(name, name).split(" {")[0]
 
 
+def to_items(history):
+    """Stored chat -> Responses API input items. Also converts chats saved by the older Chat Completions loop."""
+    out = []
+    for h in history:
+        if h.get("type") in ("function_call", "function_call_output"):
+            out.append(h)
+        elif h.get("role") == "tool":  # old format
+            out.append({"type": "function_call_output", "call_id": h["tool_call_id"], "output": h.get("content") or ""})
+        elif h.get("role") == "assistant":
+            if h.get("content"):
+                out.append({"role": "assistant", "content": h["content"]})
+            for t in h.get("tool_calls") or []:  # old format
+                out.append({"type": "function_call", "call_id": t["id"], "name": t["function"]["name"], "arguments": t["function"]["arguments"]})
+        elif h.get("role") == "user":
+            out.append({"role": "user", "content": h["content"]})
+    return out
+
+
 def chat(conversation_id, message):
     """Non-streaming: run the same loop as chat_stream and return its final event."""
     final = None
@@ -298,7 +344,7 @@ def chat_stream(conversation_id, message):
     def call(**kw):
         for attempt in range(2):
             try:
-                r = client.chat.completions.create(model=MODEL, messages=msgs, tools=TOOLS, **EXTRA, **kw)
+                r = client.responses.create(model=MODEL, instructions=instructions, input=items, tools=TOOLS, **EXTRA, **kw)
                 break
             except (openai.APITimeoutError, openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError):
                 if attempt:
@@ -307,61 +353,64 @@ def chat_stream(conversation_id, message):
         usage["api_calls"] += 1
         u = getattr(r, "usage", None)
         if u:
-            usage["prompt_tokens"] += u.prompt_tokens or 0
-            usage["completion_tokens"] += u.completion_tokens or 0
-            usage["reasoning_tokens"] += getattr(getattr(u, "completion_tokens_details", None), "reasoning_tokens", 0) or 0
-            usage["cached_tokens"] += getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", 0) or 0
-        return r.choices[0].message
+            usage["prompt_tokens"] += u.input_tokens or 0
+            usage["completion_tokens"] += u.output_tokens or 0
+            usage["reasoning_tokens"] += getattr(getattr(u, "output_tokens_details", None), "reasoning_tokens", 0) or 0
+            usage["cached_tokens"] += getattr(getattr(u, "input_tokens_details", None), "cached_tokens", 0) or 0
+        return r
 
-    history = store.chat_history(conversation_id)
-    last_user = max(i for i, h in enumerate(history) if h["role"] == "user")
-    history = [h | {"content": STALE} if h["role"] == "tool" and i < last_user else h for i, h in enumerate(history)]
+    history = to_items(store.chat_history(conversation_id))
+    last_user = max(i for i, h in enumerate(history) if h.get("role") == "user")
+    history = [h | {"output": STALE} if h.get("type") == "function_call_output" and i < last_user else h for i, h in enumerate(history)]
     pending = [p for p in store.proposals(conversation_id) if p["status"] == "pending"]
     note = ("\n\nOPEN PROPOSALS in this chat, still waiting for the user (earlier tool results are stubbed, so this list is the truth): "
             + json.dumps([dict(proposal_id=p["id"], kind=p["kind"], payload=p["payload"]) for p in pending], default=str)
             + "\nIf the user's latest message clearly approves one, call confirm_proposal with that id. Do not draft it again."
             if pending else "")
-    msgs = [{"role": "system", "content": system_prompt() + note}] + history
+    instructions = system_prompt() + note
+    items = list(history)
     used, new_props = [], []
     for _ in range(MAX_ROUNDS):
         try:
-            m = call()
+            r = call()
         except Exception as e:  # network, auth, quota, bad model name
             yield done(f"The AI analyst could not reach OpenAI ({type(e).__name__}: {str(e)[:300]}). Dashboard numbers are unaffected.",
                        "openai_error", new_props, used)
             return
-        am = {"role": "assistant", "content": m.content or ""}
-        if m.tool_calls:
-            am["tool_calls"] = [{"id": t.id, "type": "function", "function": {"name": t.function.name, "arguments": t.function.arguments}} for t in m.tool_calls]
-        msgs.append(am)
-        if not m.tool_calls:
+        out_items = [o if isinstance(o, dict) else o.model_dump(exclude_none=True) for o in r.output]
+        items += out_items  # reasoning + calls go back to the model within this turn
+        calls = [o for o in out_items if o.get("type") == "function_call"]
+        text = getattr(r, "output_text", "") or ""
+        if text:
+            store.add_chat(conversation_id, "assistant", {"role": "assistant", "content": text})
+        if not calls:
             usage["seconds"] = round(time.time() - t0, 1)
-            store.add_chat(conversation_id, "assistant", am)
-            yield dict(type="done", reply=m.content or "", proposals=[store.get_proposal(p) for p in new_props], tools=used, usage=usage)
+            yield dict(type="done", reply=text, proposals=[store.get_proposal(p) for p in new_props], tools=used, usage=usage)
             return
-        store.add_chat(conversation_id, "assistant", am)
-        for t in m.tool_calls:
+        for t in calls:
+            fc = {"type": "function_call", "call_id": t["call_id"], "name": t["name"], "arguments": t.get("arguments") or "{}"}
+            store.add_chat(conversation_id, "tool_call", fc)
             args = {}
             try:
-                args = json.loads(t.function.arguments or "{}")
+                args = json.loads(fc["arguments"])
             except ValueError:
                 pass
-            yield dict(type="tool", name=t.function.name, label=label(t.function.name, args))
+            yield dict(type="tool", name=fc["name"], label=label(fc["name"], args))
             try:
-                res = run_tool(t.function.name, args, conversation_id, turn)
+                res = run_tool(fc["name"], args, conversation_id, turn)
                 if isinstance(res, dict) and res.get("status") == "pending_user_confirmation":
                     new_props.append(res["proposal_id"])
             except Exception as e:
                 res = dict(error=f"{type(e).__name__}: {e}")
-            used.append(dict(name=t.function.name, args=args, ok="error" not in res and res.get("status") != "refused"))
+            used.append(dict(name=fc["name"], args=args, ok="error" not in res and res.get("status") != "refused"))
             out = json.dumps(_slim(res), default=str)
             if len(out) > MAX_TOOL_CHARS:
                 out = json.dumps({"error": "result too large", "hint": "use query_data with filters/group_by, or a narrower tool"})
-            tm = {"role": "tool", "tool_call_id": t.id, "content": out}
-            msgs.append(tm)
-            store.add_chat(conversation_id, "tool", tm)
+            fo = {"type": "function_call_output", "call_id": fc["call_id"], "output": out}
+            items.append(fo)
+            store.add_chat(conversation_id, "tool", fo)
     try:  # round limit reached: answer from what was gathered, no more tools
-        reply = call(tool_choice="none").content or ""
+        reply = getattr(call(tool_choice="none"), "output_text", "") or ""
     except Exception:
         reply = ""
     yield done(reply or "I stopped after several tool calls without a final answer. Please ask a narrower question.", None, new_props, used)

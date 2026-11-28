@@ -5,3 +5,4 @@ __pycache__
 .pytest_cache
 tests
 *.db
+.deploy_check_state.json

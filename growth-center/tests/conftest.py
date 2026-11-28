@@ -27,20 +27,33 @@ def strict(resp):
 
 
 class FakeOpenAI:
-    """Replays a script: each create() returns the next step. A step is {"tools": [(name, args)...]} or {"text": "..."}."""
-    script, seen = [], []
+    """Replays a script through the Responses API shape: each create() returns the next step,
+    {"tools": [(name, args)...]} or {"text": "..."}. `seen` keeps a normalised copy of every request:
+    the instructions as a system message, and function outputs as role "tool" with "content"."""
+    script, seen, calls = [], [], 0
 
     def __init__(self, *a, **k):
-        self.chat = types.SimpleNamespace(completions=types.SimpleNamespace(create=self.create))
+        self.responses = types.SimpleNamespace(create=self.create)
 
     def create(self, **kw):
-        FakeOpenAI.seen.append(kw["messages"])
+        norm = [{"role": "system", "content": kw["instructions"]}]
+        for it in kw["input"]:
+            if it.get("type") == "function_call_output":
+                norm.append({"role": "tool", "content": it["output"]})
+            elif it.get("type") == "function_call":
+                norm.append({"role": "assistant", "content": "", "tool_call": it["name"]})
+            elif "role" in it:
+                norm.append({"role": it["role"], "content": it.get("content")})
+        FakeOpenAI.seen.append(norm)
         step = FakeOpenAI.script.pop(0)
-        calls = [types.SimpleNamespace(id=f"call{i}", function=types.SimpleNamespace(name=n, arguments=json.dumps(a)))
-                 for i, (n, a) in enumerate(step.get("tools", []))] or None
-        msg = types.SimpleNamespace(content=step.get("text"), tool_calls=calls)
-        usage = types.SimpleNamespace(prompt_tokens=100, completion_tokens=20, completion_tokens_details=None, prompt_tokens_details=None)
-        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)], usage=usage)
+        out = []
+        for n, a in step.get("tools", []):
+            FakeOpenAI.calls += 1
+            out.append({"type": "function_call", "call_id": f"call{FakeOpenAI.calls}", "name": n, "arguments": json.dumps(a)})
+        if step.get("text"):
+            out.append({"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": step["text"]}]})
+        usage = types.SimpleNamespace(input_tokens=100, output_tokens=20, input_tokens_details=None, output_tokens_details=None)
+        return types.SimpleNamespace(output=out, output_text=step.get("text") or "", usage=usage)
 
 
 @pytest.fixture

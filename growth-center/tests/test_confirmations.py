@@ -2,6 +2,7 @@
 The fake model below deliberately tries the wrong thing (confirming on a 'no', on a 'maybe', on an ambiguous 'yes',
 the wrong proposal of two); the server must refuse and tell it to ask. Also: cancelling, stale evidence after data
 edits, stale tool results, and token usage reporting."""
+import pytest
 from fastapi.testclient import TestClient
 
 import app as appmod
@@ -139,3 +140,47 @@ def test_do_it_answering_a_newer_offer_does_not_confirm_an_older_draft(fake):
     say(fake, "What is the show rate for Referrals?", [{"text": "86% (fact). Want me to break it down by week?"}], conv)
     say(fake, "yes, do it", [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "ok"}], conv)
     assert "refused" in last_tool_results(fake)[-1] and n_tasks("Cut paid social J") == 0
+
+
+# ---------------------------------------------------------------- Codex code review (relayed in this conversation)
+def test_codex_question_about_confirming_is_not_a_confirmation(fake):
+    conv, [pid] = propose(fake, "Codex K question")
+    say(fake, f"What happens if I confirm proposal {pid}?", [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "ok"}], conv)
+    assert "refused" in last_tool_results(fake)[-1] and n_tasks("Codex K question") == 0 and status(pid) == "pending"
+
+
+def test_codex_conditional_confirmation_is_refused(fake):
+    conv, [pid] = propose(fake, "Codex L conditional")
+    say(fake, f"Confirm proposal {pid} only if the budget is under Rs 10,000.", [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "ok"}], conv)
+    assert "refused" in last_tool_results(fake)[-1] and n_tasks("Codex L conditional") == 0 and status(pid) == "pending"
+
+
+@pytest.mark.parametrize("msg", ["Should I confirm proposal {pid}?", "Can you confirm proposal {pid} is for Paid Social?",
+                                 "Yes, create it once the budget is approved.", "Confirm proposal {pid} if Arjun agrees.",
+                                 "Create the task when spend passes Rs 50,000."])
+def test_codex_more_questions_and_conditions_refused(fake, msg):
+    conv, [pid] = propose(fake, "Codex M variants")
+    say(fake, msg.format(pid=pid), [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "ok"}], conv)
+    assert "refused" in last_tool_results(fake)[-1] and status(pid) == "pending"
+
+
+def test_codex_plain_explicit_confirmation_still_works(fake):
+    conv, [pid] = propose(fake, "Codex N plain")
+    say(fake, f"Confirm proposal {pid}.", [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "Created."}], conv)
+    assert status(pid) == "created" and n_tasks("Codex N plain") == 1
+
+
+@pytest.mark.parametrize("msg", ["Yes, make it due Friday.", "Yes, create it for Meera.", "Ok, delete the draft.",
+                                 "Please don’t create it.", "Sure, but lower the priority.", "Yes, and also email Arjun."])
+def test_anything_beyond_a_plain_yes_is_refused(fake, msg):
+    """A confirmation may only contain approval words, words that point at the draft, and filler. Anything else refuses."""
+    conv, [pid] = propose(fake, "Plain yes P")
+    say(fake, msg, [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "ok"}], conv)
+    assert "refused" in last_tool_results(fake)[-1] and status(pid) == "pending", msg
+
+
+@pytest.mark.parametrize("msg", ["Yes.", "yes please", "Yes, create it.", "OK, go ahead.", "Confirm.", "Sounds good, create the task."])
+def test_plain_approvals_right_after_the_draft_still_work(fake, msg):
+    conv, [pid] = propose(fake, "Plain yes Q")
+    say(fake, msg, [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "Created."}], conv)
+    assert status(pid) == "created", msg

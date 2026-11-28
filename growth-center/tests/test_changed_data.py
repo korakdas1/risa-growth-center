@@ -58,14 +58,14 @@ def v_new_campaign(wb):
                                           marketing_spend_inr=2000, impressions=500, clicks=20) for i in range(10)])
     people, regs, hist, chk = [], [], [], []
     for i in range(30):
-        pid, rid = f"N{i:04d}", f"NR{i:04d}"
+        pid, rid = f"C08P{i:04d}", f"C08R{i:04d}"
         people.append(dict(person_id=pid, person_type="external", first_campaign_id="C08", first_seen_at=dt.datetime(2025, 3, 5, 10)))
         if i < 20:
             regs.append(dict(registration_id=rid, person_id=pid, campaign_id="C08", registered_at=dt.datetime(2025, 3, 10, 10)))
-            hist.append(dict(history_id=f"NH{i:04d}", registration_id=rid, person_id=pid, campaign_id="C08",
+            hist.append(dict(history_id=f"C08H{i:04d}", registration_id=rid, person_id=pid, campaign_id="C08",
                              effective_at=dt.datetime(2025, 3, 10, 10), status="confirmed"))
         if i < 15:
-            chk.append(dict(event_id=f"NCHK{i:04d}", person_id=pid, registration_id=rid if i < 20 else None, campaign_id="C08",
+            chk.append(dict(event_id=f"C08K{i:04d}", person_id=pid, registration_id=rid if i < 20 else None, campaign_id="C08",
                             occurred_at=dt.datetime(2025, 4, 12, 12), result="admitted", verification="verified"))
     add_rows(wb, "People", people)
     add_rows(wb, "Registrations", regs)
