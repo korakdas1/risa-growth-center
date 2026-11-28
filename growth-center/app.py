@@ -1,4 +1,5 @@
 """Growth Center web app. Run: .venv/bin/uvicorn app:app --port 8000  (from growth-center/)"""
+import json
 import os
 import tempfile
 import uuid
@@ -8,16 +9,61 @@ from dotenv import load_dotenv
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 import analyst  # noqa: E402
 import services  # noqa: E402
 import store  # noqa: E402
 
-store.init()
+if store.ISOLATE:
+    store.build_template()  # pristine workspace from the seed; each visitor gets a copy on their first change
+    store.migrate_visitors()
+else:
+    store.init()
 app = FastAPI(title="CampusFest Growth Center")
 HERE = os.path.dirname(os.path.abspath(__file__))
+READ_ONLY_POSTS = {"/api/whatif", "/api/query"}  # POSTs that only compute; they never need a private copy
+
+
+class VisitorWorkspace:
+    """Pure ASGI middleware: picks this browser's database from the gc_vid cookie. Reads use the shared read-only template
+    until the visitor first changes something; then they get a private copy that persists across refreshes and restarts."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not store.ISOLATE:
+            return await self.app(scope, receive, send)
+        cookies = {}
+        for k, v in scope.get("headers", []):
+            if k == b"cookie":
+                for part in v.decode("latin-1").split(";"):
+                    if "=" in part:
+                        a, b = part.strip().split("=", 1)
+                        cookies[a] = b
+        vid = cookies.get("gc_vid", "")
+        fresh = not store.VID.match(vid)
+        if fresh:
+            vid = uuid.uuid4().hex
+        writes = scope["method"] in ("POST", "PUT", "PATCH", "DELETE") and scope["path"] not in READ_ONLY_POSTS
+        path = store.visitor_db(vid, create=writes)
+        token = store._CUR.set((path, False) if path else (store.TEMPLATE, True))
+        secure = any(k == b"x-forwarded-proto" and v == b"https" for k, v in scope.get("headers", [])) or scope.get("scheme") == "https"
+
+        async def send_with_cookie(msg):
+            if fresh and msg["type"] == "http.response.start":
+                c = f"gc_vid={vid}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax" + ("; Secure" if secure else "")
+                msg = dict(msg, headers=list(msg.get("headers", [])) + [(b"set-cookie", c.encode())])
+            await send(msg)
+        try:
+            await self.app(scope, receive, send_with_cookie)
+        finally:
+            store._CUR.reset(token)
+
+
+app.add_middleware(VisitorWorkspace)
 
 
 @app.exception_handler(ValueError)
@@ -48,6 +94,11 @@ def _json(x):
 
 
 # ---------------------------------------------------------------- analytics (read)
+@app.get("/api/health")
+def health():
+    return J({"ok": True, "isolated": store.ISOLATE, "model": analyst.MODEL, "ai_connected": bool(os.environ.get("OPENAI_API_KEY"))})
+
+
 @app.get("/api/meta")
 def meta():
     return J(services.meta() | {"ai_enabled": bool(os.environ.get("OPENAI_API_KEY")), "model": analyst.MODEL})
@@ -169,6 +220,12 @@ def reset():
     return J({"ok": True, "report": store.reset_to_original()})
 
 
+@app.post("/api/reset/workspace")
+def reset_workspace():
+    """Start over: original data, default assumptions, the strategy's proposed tasks, no chats."""
+    return J(store.reset_workspace())
+
+
 @app.get("/api/changes")
 def changes(limit: int = 50):
     return J(store.change_log(limit))
@@ -204,6 +261,24 @@ def chat(body: dict = Body(...)):
     if not msg:
         raise ValueError("message is empty")
     return J(analyst.chat(cid, msg[:4000]) | {"conversation_id": cid})
+
+
+@app.post("/api/chat/stream")
+def chat_stream(body: dict = Body(...)):
+    """Same loop as /api/chat, streamed as JSON lines: {"type":"tool","label":...} while tools run, then {"type":"done",...}."""
+    cid = body.get("conversation_id") or uuid.uuid4().hex
+    msg = (body.get("message") or "").strip()
+    if not msg:
+        raise ValueError("message is empty")
+    db = store._CUR.get()
+
+    def lines():  # each step runs on a worker thread in a copy of this request's context, so the visitor's database follows
+        for ev in analyst.chat_stream(cid, msg[:4000]):
+            assert store._CUR.get() == db
+            if ev["type"] == "done":
+                ev = ev | {"conversation_id": cid}
+            yield json.dumps(_json(ev)) + "\n"
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/chat/{cid}")

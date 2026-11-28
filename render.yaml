@@ -1,0 +1,23 @@
+# Render Blueprint. Needs a paid instance: free web services cannot attach a disk, and without one edits are lost on restart.
+services:
+  - type: web
+    name: campusfest-growth-center
+    runtime: docker
+    rootDir: growth-center
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false          # paste it in the Render dashboard; never commit it
+      - key: OPENAI_MODEL
+        value: gpt-5-mini
+      - key: OPENAI_REASONING_EFFORT
+        value: low
+      - key: GC_DATA_DIR
+        value: /data
+    disk:
+      name: growth-data
+      mountPath: /data
+      sizeGB: 1

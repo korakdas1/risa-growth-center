@@ -56,7 +56,7 @@ async function taskForm(values = {}, id = null) {
     { k: "title", l: "Title", req: true }, { k: "description", l: "Description", type: "textarea" },
     { k: "campaign_id", l: "Campaign", type: "select", options: campOpts() }, { k: "owner_id", l: "Owner", type: "select", options: ownerOpts() },
     { k: "due_date", l: "Due date", type: "date" }, { k: "priority", l: "Priority", type: "select", options: [["high", "High"], ["medium", "Medium"], ["low", "Low"]], v: "medium" },
-    { k: "status", l: "Status", type: "select", options: [["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]], v: "todo" },
+    { k: "status", l: "Status", type: "select", options: [["proposed", "Proposed"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]], v: "todo" },
     { k: "evidence", l: "Evidence", type: "textarea" }], values);
   if (!v) return;
   try { id ? await api(`/api/tasks/${id}`, { method: "PATCH", body: v }) : await api("/api/tasks", { method: "POST", body: v }); toast(id ? "Task updated" : "Task created"); refresh(); }
@@ -239,25 +239,27 @@ V.decide.after = async () => {
 
 function taskCard(t) {
   const late = t.due_date && t.status !== "done" && t.due_date < state.meta.today;
-  return `<div class="task"><div class="t">${esc(t.title)} ${t.source === "ai" ? `<span class="tag projection">AI</span>` : ""}</div>
+  const badge = t.source === "ai" ? `<span class="tag projection">AI</span>` : t.source === "plan" ? `<span class="tag assumption">Strategy</span>` : "";
+  return `<div class="task ${t.status === "proposed" ? "proposed" : ""}"><div class="t">${esc(t.title)} ${badge}</div>
     <div class="m">${esc(t.owner_name || "Unassigned")} · ${esc(t.campaign_id || "no campaign")} · <span class="${late ? "overdue" : ""}">${t.due_date ? "due " + esc(t.due_date) : "no due date"}</span> · ${esc(t.priority)}</div>
     ${t.description ? `<div class="ev">${esc(t.description)}</div>` : ""}${t.evidence ? `<div class="ev muted">Evidence: ${esc(t.evidence)}</div>` : ""}
-    <div class="row-actions" style="margin-top:6px"><select data-status="${t.id}">${[["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]].map(([k, l]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div class="row-actions" style="margin-top:6px">${t.status === "proposed" ? `<button class="small" data-accept="${t.id}">Accept</button>` : ""}<select data-status="${t.id}">${[["proposed", "Proposed"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]].map(([k, l]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${l}</option>`).join("")}</select>
     <button class="ghost small" data-edit="${t.id}">Edit</button><button class="ghost small" data-del="${t.id}">Delete</button></div></div>`;
 }
 V.tasks = async () => {
   const f = state.taskFilter || {};
   const t = await api(`/api/tasks?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`);
   state.tasks = t;
-  const cols = [["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]];
-  return `<h2>Tasks</h2><p class="sub">Owners, deadlines and action items. Tasks drafted by the AI analyst appear here only after you confirm them.</p>
+  const cols = [["proposed", "Proposed by the strategy"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]];
+  return `<h2>Tasks</h2><p class="sub">Owners, deadlines and action items. <b>Proposed</b> tasks come from the Slide 2–3 plan and are not accepted yet: press Accept to move one to To do. Tasks drafted by the AI analyst appear only after you confirm them.</p>
   <div class="toolbar"><button id="new-task">+ New task</button>
     <select id="f-owner"><option value="">All owners</option>${Object.entries(state.meta.owners).map(([k, v]) => `<option value="${k}" ${f.owner_id === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
     <select id="f-camp"><option value="">All campaigns</option>${state.meta.campaigns.map((c) => `<option value="${c.campaign_id}" ${f.campaign_id === c.campaign_id ? "selected" : ""}>${esc(c.campaign_name)}</option>`).join("")}</select></div>
-  <div class="kanban">${cols.map(([k, l]) => `<div class="col"><h4>${l} (${t.filter((x) => x.status === k).length})</h4>${t.filter((x) => x.status === k).map(taskCard).join("")}</div>`).join("")}</div>`;
+  <div class="kanban">${cols.map(([k, l]) => `<div class="col"><h4>${l} (${t.filter((x) => x.status === k).length})</h4>${k === "proposed" ? `<p class="muted small">Suggestions from Slides 2–3. Timing is relative to the festival date (an assumption), so no due dates yet.</p>` : ""}${t.filter((x) => x.status === k).map(taskCard).join("")}</div>`).join("")}</div>`;
 };
 V.tasks.after = () => {
   $("#new-task").onclick = () => taskForm();
+  document.querySelectorAll("[data-accept]").forEach((b) => b.onclick = async () => { await api(`/api/tasks/${b.dataset.accept}`, { method: "PATCH", body: { status: "todo" } }); toast("Accepted: moved to To do"); refresh(); });
   $("#f-owner").onchange = (e) => { state.taskFilter = { ...(state.taskFilter || {}), owner_id: e.target.value }; refresh(); };
   $("#f-camp").onchange = (e) => { state.taskFilter = { ...(state.taskFilter || {}), campaign_id: e.target.value }; refresh(); };
 };
@@ -277,7 +279,8 @@ V.data = async () => {
   <div class="toolbar"><select id="d-table">${TABLES.map((x) => `<option ${x === state.dataTable ? "selected" : ""}>${x}</option>`).join("")}</select>
     <input id="d-q" placeholder="Search" value="${esc(state.dataQ)}"><button id="d-add" class="ghost">+ Add row</button>
     <label class="ghost" style="cursor:pointer"><input type="file" id="d-file" accept=".xlsx" hidden><span class="pill">Upload .xlsx</span></label>
-    <button id="d-reset" class="danger">Reset to original data</button></div>
+    <button id="d-reset" class="danger">Reset to original data</button>
+    <button id="d-fresh" class="ghost" title="Original data, default assumptions, the strategy's proposed tasks, no chats">Start a fresh workspace</button></div>
   <div class="panel scroll"><p class="muted">${n0(t.total)} rows · showing ${t.total ? state.dataOff + 1 : 0}–${Math.min(state.dataOff + 50, t.total)} · click a row to edit
     <button class="ghost small" id="d-prev" ${state.dataOff ? "" : "disabled"}>Prev</button><button class="ghost small" id="d-next" ${state.dataOff + 50 < t.total ? "" : "disabled"}>Next</button></p>
     <table><tr>${t.columns.map((c) => `<th class="l">${esc(c)}</th>`).join("")}</tr>${t.rows.map((r) => `<tr class="click" data-row="${r._rowid}">${t.columns.map((c) => `<td class="l">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</table></div>
@@ -307,6 +310,7 @@ V.data.after = () => {
     try { const r = await fetch("/api/import", { method: "POST", body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error); toast("Workbook imported"); await loadMeta(); refresh(); }
     catch (err) { toast(err.message); }
   };
+  $("#d-fresh").onclick = async () => { if (confirm("Start over? This restores the original data, default assumptions and the strategy's proposed tasks, and clears your tasks and chats. Only your workspace is affected.")) { await api("/api/reset/workspace", { method: "POST" }); state.conv = null; try { localStorage.removeItem("gc-conv"); } catch {} toast("Fresh workspace"); await loadMeta(); await refresh(); await loadChat(); } };
   $("#d-reset").onclick = async () => { if (confirm("Replace the current records with the original dataset? Your edits to the records will be lost (tasks and assumptions are kept).")) { await api("/api/reset", { method: "POST" }); toast("Original data restored"); await loadMeta(); refresh(); } };
 };
 
@@ -315,7 +319,7 @@ async function loadMeta() {
   state.meta = await api("/api/meta");
   $("#dataver").textContent = `data v${state.meta.data_version} · ${state.meta.source}${state.meta.edits_since_load ? ` · ${state.meta.edits_since_load} edit(s) since` : ""}`;
   $("#ai-status").textContent = state.meta.ai_enabled ? ` · ${state.meta.model}` : " · not connected";
-  const open = (await api("/api/tasks")).filter((t) => t.status !== "done").length;
+  const open = (await api("/api/tasks")).filter((t) => !["done", "proposed"].includes(t.status)).length;
   $("#taskcount").textContent = open || "";
 }
 async function refresh() {
@@ -329,7 +333,7 @@ async function refresh() {
     if (V[tab].after) await V[tab].after();
     if (my !== state.renderId) return;
     bindTaskButtons($("#main"));
-    const open = (await api("/api/tasks")).filter((t) => t.status !== "done").length; $("#taskcount").textContent = open || "";
+    const open = (await api("/api/tasks")).filter((t) => !["done", "proposed"].includes(t.status)).length; $("#taskcount").textContent = open || "";
   } catch (e) { if (my === state.renderId) $("#main").innerHTML = `<div class="panel"><strong>Could not load:</strong> ${esc(e.message)}</div>`; }
 }
 document.querySelectorAll("#tabs button[data-tab]").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; try { localStorage.setItem("gc-tab", state.tab); } catch {} refresh(); });
@@ -370,15 +374,31 @@ async function loadChat() {
 }
 $("#chat-new").onclick = () => { state.conv = null; try { localStorage.removeItem("gc-conv"); } catch {} loadChat(); };
 $("#chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#chat-form").requestSubmit(); } });
+async function chatStream(message, onTool) {
+  const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation_id: state.conv, message }) });
+  if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || res.statusText); }
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = null;
+  for (;;) {
+    const { value, done: end } = await reader.read(); if (end) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
+      const ev = JSON.parse(line); if (ev.type === "tool") onTool(ev); else if (ev.type === "done") done = ev; }
+  }
+  if (!done) throw new Error("The analyst stopped before answering. Please try again.");
+  return done;
+}
 $("#chat-form").onsubmit = async (e) => {
   e.preventDefault();
   const msg = $("#chat-input").value.trim(); if (!msg) return;
   $("#chat-input").value = ""; addMsg("user", esc(msg));
-  const wait = addMsg("assistant", `<span class="muted">Analysing the current data…</span>`);
+  const wait = addMsg("assistant", `<div class="steps"><span class="muted">Thinking…</span></div>`);
   try {
-    const r = await api("/api/chat", { method: "POST", body: { conversation_id: state.conv, message: msg } });
+    const r = await chatStream(msg, (ev) => {  // live progress: one line per tool the analyst runs
+      const s = wait.querySelector(".steps"); if (s.querySelector(".muted:only-child")) s.innerHTML = "";
+      s.insertAdjacentHTML("beforeend", `<div class="step">${esc(ev.label)}…</div>`); $("#chat-log").scrollTop = 1e9;
+    });
     state.conv = r.conversation_id; try { localStorage.setItem("gc-conv", state.conv); } catch {}
-    wait.innerHTML = md(r.reply) + (r.tools?.length ? `<div class="tools">Checked: ${r.tools.map((t) => esc(t.name)).join(", ")}</div>` : "");
+    wait.innerHTML = md(r.reply) + (r.tools?.length ? `<div class="tools">Checked: ${r.tools.map((t) => esc(t.name)).join(", ")}${r.usage?.seconds ? ` · ${r.usage.seconds}s` : ""}</div>` : "");
     (r.proposals || []).forEach((p) => addMsg("assistant", propCard(p)));
     bindProps($("#chat-log"));
     if (r.tools?.some((t) => t.name === "confirm_proposal")) refresh();

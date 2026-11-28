@@ -73,9 +73,10 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--bg); }
 .chip.none { color: var(--muted); background: var(--bg); }
 .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px; }
 .count { font-size: 11px; background: var(--accent); color: #fff; border-radius: 8px; padding: 0 6px; }
-.row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.task .row-actions select { min-width: 0; max-width: 100%; }
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.kanban { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kanban { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .col { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-height: 120px; }
 .col h4 { margin: 2px 4px 8px; font-size: 13px; color: var(--muted); }
 .task { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 8px; background: var(--bg); font-size: 13px; }
@@ -100,3 +101,6 @@ canvas { max-height: 280px; }
   .two, .kanban { grid-template-columns: minmax(0, 1fr); }
 }
 .count:empty { display: none; }
+.task.proposed { border-style: dashed; opacity: .92; }
+.steps .step { font-size: 12px; color: var(--muted, #8a8f98); padding: 1px 0; }
+.steps .step::before { content: "• "; }

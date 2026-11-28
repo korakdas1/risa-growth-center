@@ -3,20 +3,31 @@
   assumptions  planning inputs (JSON), each with a note; always labelled 'assumption'
   workflow     tasks, pending AI proposals, chat history, change log
 """
+import contextlib
+import contextvars
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sqlite3
 import threading
+import urllib.parse
 
 import openpyxl
 
 import calc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("GC_DB_PATH", os.path.join(HERE, "data", "growth.db"))
-ORIGINAL = os.environ.get("GC_ORIGINAL_XLSX", os.path.join(HERE, "data", "original.xlsx"))
+DATA_DIR = os.environ.get("GC_DATA_DIR", os.path.join(HERE, "data"))  # on a host: the persistent disk / volume
+DB_PATH = os.environ.get("GC_DB_PATH", os.path.join(DATA_DIR, "growth.db"))  # single-workspace mode (GC_ISOLATE=0), scripts, tests
+ORIGINAL = os.environ.get("GC_ORIGINAL_XLSX", os.path.join(DATA_DIR, "original.xlsx"))
+ISOLATE = os.environ.get("GC_ISOLATE", "1") == "1"  # each browser gets its own copy of the data (cookie gc_vid)
+TEMPLATE = os.path.join(DATA_DIR, "template.db")  # pristine workspace, rebuilt from the seed at startup; read-only while serving
+VISITORS = os.path.join(DATA_DIR, "visitors")
+MAX_VISITORS = int(os.environ.get("GC_MAX_VISITORS", "300"))
+VID = re.compile(r"^[0-9a-f]{32}$")
+_CUR = contextvars.ContextVar("gc_db", default=None)  # (path, read_only) for the current request
 SEED = os.environ.get("GC_SEED_XLSX", os.path.join(HERE, "seed", "Attendee Dataset.xlsx"))
 
 SHEETS = {  # sheet -> (table, stable id or None)
@@ -41,10 +52,90 @@ LOCK = threading.RLock()
 
 
 def conn():
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    c = sqlite3.connect(DB_PATH, check_same_thread=False)
+    path, ro = _CUR.get() or (DB_PATH, False)
+    if ro:  # the shared template: a request that has not written anything yet reads it, and can never change it
+        c = sqlite3.connect(f"file:{urllib.parse.quote(path)}?mode=ro", uri=True, check_same_thread=False)
+    else:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        c = sqlite3.connect(path, check_same_thread=False)
     c.row_factory = sqlite3.Row
     return c
+
+
+@contextlib.contextmanager
+def use_db(path, read_only=False):
+    token = _CUR.set((path, read_only))
+    try:
+        yield
+    finally:
+        _CUR.reset(token)
+
+
+def current_db():
+    return (_CUR.get() or (DB_PATH, False))[0]
+
+
+# ---------------------------------------------------------------- per-visitor workspaces
+def build_template():
+    """Pristine workspace from the seed workbook (never from a working database), with the plan tasks. Atomic swap."""
+    os.makedirs(DATA_DIR, exist_ok=True)
+    tmp = TEMPLATE + ".building"
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    with use_db(tmp):
+        init()
+    os.replace(tmp, TEMPLATE)
+
+
+def visitor_db(vid, create=False):
+    """This visitor's database path, or None if they have not changed anything yet (copy on first write)."""
+    if not VID.match(vid or ""):
+        raise ValueError("bad visitor id")
+    path = os.path.join(VISITORS, vid + ".db")
+    if os.path.exists(path):
+        return path
+    if not create:
+        return None
+    os.makedirs(VISITORS, exist_ok=True)
+    tmp = path + ".tmp"
+    shutil.copyfile(TEMPLATE, tmp)
+    os.replace(tmp, path)
+    _prune()
+    return path
+
+
+def _prune():
+    """Keep disk use bounded: drop the least recently used workspaces beyond MAX_VISITORS."""
+    files = sorted((os.path.join(VISITORS, f) for f in os.listdir(VISITORS) if f.endswith(".db")), key=os.path.getmtime)
+    for f in files[:-MAX_VISITORS] if len(files) > MAX_VISITORS else []:
+        with contextlib.suppress(OSError):
+            os.remove(f)
+
+
+def migrate_visitors():
+    """Bring workspaces created by an older version up to the current schema (adds tables/columns only)."""
+    if os.path.isdir(VISITORS):
+        for f in os.listdir(VISITORS):
+            if f.endswith(".db"):
+                with use_db(os.path.join(VISITORS, f)):
+                    ensure_schema()
+
+
+def reset_workspace():
+    """Everything back to the start: data, assumptions, tasks (plan tasks re-seeded), chats."""
+    path = current_db()
+    if ISOLATE and os.path.dirname(path) == VISITORS:
+        tmp = path + ".tmp"
+        shutil.copyfile(TEMPLATE, tmp)
+        os.replace(tmp, path)
+        return dict(ok=True, scope="workspace")
+    with LOCK, conn() as c:
+        for t in ("tasks", "proposals", "chat"):
+            c.execute(f"DELETE FROM {t}")
+    reset_to_original()
+    reset_assumptions()
+    seed_plan_tasks()
+    return dict(ok=True, scope="workspace")
 
 
 def now():
@@ -76,6 +167,20 @@ def from_db(col, v):
 
 # ---------------------------------------------------------------- schema
 def init():
+    ensure_schema()
+    if not get_meta("data_loaded"):
+        if not os.path.exists(ORIGINAL) and os.path.exists(SEED):
+            os.makedirs(os.path.dirname(ORIGINAL), exist_ok=True)
+            shutil.copy(SEED, ORIGINAL)
+        if os.path.exists(ORIGINAL):
+            import_xlsx(ORIGINAL, note="initial load of the original dataset")
+    with LOCK, conn() as c:
+        for k, v in calc.DEFAULT_ASSUMPTIONS.items():
+            c.execute("INSERT OR IGNORE INTO assumptions VALUES (?,?,?,?)", (k, json.dumps(v), calc.ASSUMPTION_NOTES.get(k), now()))
+    seed_plan_tasks()
+
+
+def ensure_schema():
     with LOCK, conn() as c:
         c.executescript("""
         CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -90,15 +195,8 @@ def init():
             content TEXT, created_at TEXT);
         CREATE TABLE IF NOT EXISTS changes (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, kind TEXT, target TEXT, detail TEXT);
         """)
-    if not get_meta("data_loaded"):
-        if not os.path.exists(ORIGINAL) and os.path.exists(SEED):
-            os.makedirs(os.path.dirname(ORIGINAL), exist_ok=True)
-            shutil.copy(SEED, ORIGINAL)
-        if os.path.exists(ORIGINAL):
-            import_xlsx(ORIGINAL, note="initial load of the original dataset")
-    with LOCK, conn() as c:
-        for k, v in calc.DEFAULT_ASSUMPTIONS.items():
-            c.execute("INSERT OR IGNORE INTO assumptions VALUES (?,?,?,?)", (k, json.dumps(v), calc.ASSUMPTION_NOTES.get(k), now()))
+        if "data_mark" not in {r["name"] for r in c.execute("PRAGMA table_info(proposals)")}:
+            c.execute("ALTER TABLE proposals ADD COLUMN data_mark INTEGER")
 
 
 def get_meta(k, default=None):
@@ -308,12 +406,57 @@ def assumptions_full():
                 for r in c.execute("SELECT * FROM assumptions ORDER BY key")]
 
 
-def set_assumption(key, value):
+def _num(v, what, lo=None, hi=None, none_ok=False):
+    if v is None and none_ok:
+        return
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+        raise ValueError(f"{what} must be a number, got {v!r}")
+    if (lo is not None and v < lo) or (hi is not None and v > hi):
+        raise ValueError(f"{what} must be between {lo} and {hi}, got {v}")
+
+
+def validate_assumption(key, v):
+    """Type and range checks, so a bad value is refused instead of breaking every projection that reads it."""
     if key not in calc.DEFAULT_ASSUMPTIONS:
         raise ValueError(f"Unknown assumption {key!r}")
-    d = calc.DEFAULT_ASSUMPTIONS[key]
-    if type(d) is dict and not isinstance(value, dict) or type(d) is list and not isinstance(value, list):
-        raise ValueError(f"{key} must be a {type(d).__name__}")
+    camps = {c["campaign_id"] for c in load(["campaigns"])["campaigns"]}
+    need = lambda cond, msg: None if cond else (_ for _ in ()).throw(ValueError(f"{key}: {msg}"))
+    if key in ("allocation", "ceiling_mult"):
+        need(isinstance(v, dict), "must be an object of campaign_id -> number")
+        for cid, x in v.items():
+            _num(x, f"{key}.{cid}", 0 if key == "allocation" else 0.01, 1e8 if key == "allocation" else 100)
+    elif key in ("overflow_campaign", "referral_campaign"):
+        need(isinstance(v, str) and v in camps, f"must be an existing campaign id, one of {sorted(camps)}")
+    elif key == "show_cap":
+        _num(v, key, 0.01, 1)
+    elif key == "scenarios":
+        need(isinstance(v, dict) and {"base", "downside"} <= set(v), "needs 'base' and 'downside', each {\"e\": number}")
+        for name, s in v.items():
+            need(isinstance(s, dict), f"{name} must be an object")
+            _num(s.get("e"), f"scenarios.{name}.e", 0, 2)
+    elif key == "bets":
+        need(isinstance(v, list) and all(isinstance(b, dict) for b in v), "must be a list of bet objects")
+        for b in v:
+            _num(b.get("conf"), f"bet {b.get('id')} conf", 0, 1)
+            need(isinstance(b.get("counted"), bool) and isinstance(b.get("o", {}), dict), f"bet {b.get('id')} needs counted (true/false) and o (object)")
+    elif key == "venue":
+        need(isinstance(v, dict), "must be an object")
+        _num(v.get("day_capacity"), "venue.day_capacity", 1, 1e6, none_ok=True)
+        _num(v.get("lanes"), "venue.lanes", 1, 1000, none_ok=True)
+        _num(v.get("admits_per_lane_hour"), "venue.admits_per_lane_hour", 1, 1e5)
+    elif key == "verdict":
+        need(isinstance(v, dict), "must be an object")
+        _num(v.get("scale_max"), "verdict.scale_max", 0, 100)
+        _num(v.get("cut_min"), "verdict.cut_min", 0, 100)
+        need(v["scale_max"] <= v["cut_min"], "scale_max must not exceed cut_min")
+    elif key == "signals":
+        need(isinstance(v, dict), "must be an object")
+        _num(v.get("min_n"), "signals.min_n", 0, 1e6)
+        _num(v.get("reads_in_a_row"), "signals.reads_in_a_row", 1, 52)
+
+
+def set_assumption(key, value):
+    validate_assumption(key, value)
     with LOCK, conn() as c:
         old = c.execute("SELECT value FROM assumptions WHERE key=?", (key,)).fetchone()
         c.execute("UPDATE assumptions SET value=?, updated_at=? WHERE key=?", (json.dumps(value), now(), key))
@@ -328,7 +471,7 @@ def reset_assumptions():
 
 
 # ---------------------------------------------------------------- tasks
-STATUSES = ("todo", "in_progress", "blocked", "done")
+STATUSES = ("proposed", "todo", "in_progress", "blocked", "done")  # proposed = suggested by the strategy, not yet accepted
 PRIORITIES = ("low", "medium", "high")
 
 
@@ -378,6 +521,22 @@ def validate_task(t, partial=False):
     return out
 
 
+def seed_plan_tasks():
+    """Idempotent: adds the strategy's proposed tasks only if this workspace has none from the plan yet."""
+    import plan_tasks
+    team = owners()
+    with LOCK, conn() as c:
+        if c.execute("SELECT COUNT(*) FROM tasks WHERE source='plan'").fetchone()[0]:
+            return 0
+        for t in plan_tasks.PLAN_TASKS:
+            oid = t["owner_id"] if t["owner_id"] in team else None
+            c.execute("INSERT INTO tasks (title, description, campaign_id, owner_id, owner_name, due_date, status, priority, source, evidence, created_at, updated_at) "
+                      "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                      (t["title"], f"When: {t['when']}. {t['description']}", t["campaign_id"], oid, team.get(oid), None,
+                       "proposed", t["priority"], "plan", "From the original 2025 dataset and the plan's assumptions; re-check after data changes. " + t["evidence"], now(), now()))
+        return len(plan_tasks.PLAN_TASKS)
+
+
 def tasks(filters=None):
     q, args = "SELECT * FROM tasks", []
     f = {k: v for k, v in (filters or {}).items() if v and k in ("status", "owner_id", "campaign_id", "priority", "source")}
@@ -385,7 +544,7 @@ def tasks(filters=None):
         q += " WHERE " + " AND ".join(f"{k}=?" for k in f)
         args = list(f.values())
     with conn() as c:
-        return [dict(r) for r in c.execute(q + " ORDER BY (status='done'), due_date IS NULL, due_date, id", args)]
+        return [dict(r) for r in c.execute(q + " ORDER BY (status='done'), (status='proposed'), due_date IS NULL, due_date, id", args)]
 
 
 def create_task(t, source="manual"):
@@ -420,10 +579,25 @@ def delete_task(tid):
 
 
 # ---------------------------------------------------------------- AI proposals and chat
+DATA_KINDS = ("import", "edit", "insert", "delete", "assumption")  # changes that can make drafted evidence stale (not task edits)
+
+
+def data_mark():
+    with conn() as c:
+        return c.execute(f"SELECT COALESCE(MAX(id), 0) FROM changes WHERE kind IN ({','.join('?' * len(DATA_KINDS))})", DATA_KINDS).fetchone()[0]
+
+
+def data_changes_since(mark):
+    with conn() as c:
+        return [dict(r) for r in c.execute(f"SELECT id, at, kind, target FROM changes WHERE id > ? AND kind IN ({','.join('?' * len(DATA_KINDS))}) ORDER BY id",
+                                           (mark or 0, *DATA_KINDS))]
+
+
 def add_proposal(conversation_id, turn, kind, payload):
+    mark = data_mark()
     with LOCK, conn() as c:
-        cur = c.execute("INSERT INTO proposals (conversation_id, turn, kind, payload, created_at) VALUES (?,?,?,?,?)",
-                        (conversation_id, turn, kind, json.dumps(payload), now()))
+        cur = c.execute("INSERT INTO proposals (conversation_id, turn, kind, payload, created_at, data_mark) VALUES (?,?,?,?,?,?)",
+                        (conversation_id, turn, kind, json.dumps(payload), now(), mark))
         return cur.lastrowid
 
 

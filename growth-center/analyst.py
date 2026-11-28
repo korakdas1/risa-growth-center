@@ -6,6 +6,8 @@ import datetime as dt
 import json
 import operator
 import os
+import re
+import time
 
 import services
 import store
@@ -31,11 +33,11 @@ Rules:
 1. Every number you state must come from a tool result in this conversation. Never use outside knowledge for figures, and never guess. If you need arithmetic, use the calculate tool.
 2. Data can change between messages. For any new question, call the tools again; do not reuse numbers from earlier turns unless you re-check them.
 3. Label numbers by basis: (fact) = computed from the records; (assumption) = a planning input; (projection) = model output from facts x assumptions. Decision rules and thresholds (verdict multiples, signal bands, gates, budgets, ceilings) are (assumption), never (fact). Say "2026 numbers are projections; there are no 2026 actuals" when relevant.
-4. If the data cannot answer, say so plainly and name what is missing (check data_dictionary.not_in_data). Offer the closest thing the data does support. Do not fill gaps with generic marketing advice.
+4. If the data cannot answer, say so plainly and name what is missing. NOT in the data: {"; ".join(services.NOT_IN_DATA)}. Offer the closest thing the data does support. Do not fill gaps with generic marketing advice.
 5. Correlation is not causation: say so when a comparison is observational (e.g. email openers vs non-openers).
 6. Recommendations: say scale / change / stop, give the evidence (numbers + basis), and the rule or threshold used. Quote only rules and thresholds the tools return (e.g. a campaign's `reason`, signal bands, the assumptions); never invent a new cutoff, budget or success criterion, and if the user asks for one, call it "my suggestion (assumption)".
-7. Tasks: to create or change a task, call propose_task or propose_task_update. That only drafts it. Tell the user it is waiting for their confirmation (button under your message). Never say a task was created unless a tool result says status "created". If the user confirms in words in a later message, call confirm_proposal with that proposal id.
-8. Use campaign names (with ids) and Rs amounts. Be concise: lead with the answer, then the evidence, then caveats. Use short tables when comparing.
+7. Tasks: to create or change a task, call propose_task or propose_task_update. That only drafts it. Tell the user it is waiting for their confirmation (button under your message). Never say a task was created unless a tool result says status "created". If the user confirms in words in a later message, call confirm_proposal with that proposal id. If they decline, call cancel_proposal. If several drafts are open and the user's yes does not say which, ask which one. If they approve with changes, draft a new proposal instead.
+8. Use campaign names (with ids) and Rs amounts. Round for people: rupees to whole numbers (Rs 69, Rs 2,74,000), percentages to one decimal (93.2%), ratios to two decimals. Be concise: lead with the answer, then the evidence, then caveats. Use short tables when comparing.
 9. Default dates: as_of = the end of the records unless the user names a date. "Week N" of a campaign starts at its first spend day.
 10. Three lenses, say which you use: verdicts (get_overview/get_campaigns) = how campaigns performed historically (Rs per attendee vs blended);
     signals (get_signals) = in-flight rules vs the original 2025 records at the same campaign week (index 1.00 when data is unchanged);
@@ -62,7 +64,9 @@ TOOLS = [
     _f("run_what_if", "Recompute the 2026 projection with temporary assumption changes (NOT saved). Use for 'what if we move Rs X from A to B', budget changes, ceilings, cost escalation.", {
         "changes": {"type": "object", "description": "Any of: allocation {campaign_id: Rs total for that campaign}, ceiling_mult {campaign_id: multiple of 2025 identified}, e (number), budget_scale (number), show {campaign_id: added show-rate points as a fraction}, cpi_mult {campaign_id: multiplier}, ref_rate (number)."},
         "scenario": {"type": "string", "enum": ["base", "stretch", "downside", "downside+bets"]}}, ["changes"]),
-    _f("query_data", "Flexible count/sum/avg over CLEANED views (external people only, latest status, verified admits). Use for questions the other tools do not cover.", {
+    _f("query_data", "Flexible count/sum/avg over CLEANED views (external people only, latest status, verified admits). Use for questions the other tools do not cover. "
+       "The attendance and interactions views have one row per EVENT: count people with count_distinct of person_id (returned automatically), never row counts. "
+       "Headline totals (attendees, walk-ins, registrations) are in get_overview.", {
         "view": {"type": "string", "enum": list(services.VIEWS)},
         "filters": {"type": "array", "items": {"type": "object", "properties": {"field": {"type": "string"}, "op": {"type": "string", "enum": list(services.OPS)}, "value": {}}, "required": ["field", "value"]}},
         "group_by": {"type": "array", "items": {"type": "string"}, "description": "field names; dates may use field:day|week|month|hour"},
@@ -71,7 +75,8 @@ TOOLS = [
         "as_of": AS_OF}, ["view"]),
     _f("get_change_log", "Recent changes to the data, assumptions and tasks (edits, uploads, resets), newest first.", {"limit": {"type": "integer"}}),
     _f("calculate", "Exact arithmetic on numbers taken from tool results (no thousands separators). + - * / ** ( ) and round, min, max, abs.", {"expression": {"type": "string"}}, ["expression"]),
-    _f("list_tasks", "Tasks in the management tool, optionally filtered.", {"status": {"type": "string"}, "owner_id": {"type": "string"}, "campaign_id": {"type": "string"}}),
+    _f("list_tasks", "Tasks in the management tool, optionally filtered. status 'proposed' (source 'plan') = suggestions from the Slide 2-3 strategy, "
+       "not yet accepted and not counted as open work; their evidence quotes the ORIGINAL 2025 dataset, so re-check it against current data before relying on it.", {"status": {"type": "string"}, "owner_id": {"type": "string"}, "campaign_id": {"type": "string"}}),
     _f("propose_task", "Draft a task for the user to confirm. Does NOT create it.", {
         "title": {"type": "string"}, "description": {"type": "string"}, "campaign_id": CID,
         "owner_id": {"type": "string", "description": "owner id from the team list"}, "due_date": {"type": "string", "description": "YYYY-MM-DD"},
@@ -79,7 +84,9 @@ TOOLS = [
         "evidence": {"type": "string", "description": "the numbers and rule behind this task, with basis labels"}}, ["title", "evidence"]),
     _f("propose_task_update", "Draft a change to an existing task (status, owner, due date, priority...) for the user to confirm.", {
         "task_id": {"type": "integer"}, "changes": {"type": "object"}, "reason": {"type": "string"}}, ["task_id", "changes"]),
-    _f("confirm_proposal", "Execute a pending proposal ONLY after the user explicitly confirmed it in a message after the proposal was made.", {"proposal_id": {"type": "integer"}}, ["proposal_id"]),
+    _f("confirm_proposal", "Execute a pending proposal ONLY after the user explicitly confirmed it in a message after the proposal was made. "
+       "The server checks the user's latest message and refuses vague, conditional or ambiguous approvals; if refused, ask the user.", {"proposal_id": {"type": "integer"}}, ["proposal_id"]),
+    _f("cancel_proposal", "Withdraw a pending proposal when the user declines it.", {"proposal_id": {"type": "integer"}}, ["proposal_id"]),
 ]
 
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: operator.pow,
@@ -157,14 +164,71 @@ def run_tool(name, args, conversation_id, turn):
         store.validate_task(a["changes"], partial=True)
         pid = store.add_proposal(conversation_id, turn, "update_task", dict(task_id=tid, changes=a["changes"], reason=a.get("reason")))
         return dict(proposal_id=pid, status="pending_user_confirmation", task_id=tid, changes=a["changes"])
-    if name == "confirm_proposal":
+    if name in ("confirm_proposal", "cancel_proposal"):
         p = store.get_proposal(a["proposal_id"])
         if not p or p["conversation_id"] != conversation_id:
             raise ValueError("no such proposal in this conversation")
+        if p["status"] != "pending":
+            return dict(status=p["status"], note=f"proposal {p['id']} is already {p['status']}; nothing changed")
         if p["turn"] >= turn:
-            return dict(status="refused", reason="A proposal cannot be confirmed in the same turn it was made. Ask the user to confirm.")
+            return dict(status="refused", reason="A proposal cannot be confirmed or cancelled in the same turn it was made. Ask the user.")
+        why = decision_check(p, conversation_id, turn, cancel=name == "cancel_proposal")
+        if why:
+            return dict(status="refused", reason=why + " Ask the user to say clearly which draft and whether to create it.")
+        if name == "cancel_proposal":
+            store.decide_proposal(p["id"], "cancelled")
+            return dict(status="cancelled", proposal_id=p["id"])
         return execute_proposal(p["id"])
     raise ValueError(f"unknown tool {name}")
+
+
+YES = re.compile(r"\b(yes|yeah|yep|yup|sure|ok|okay|confirm(ed)?|approved?|go ahead|do it|create|add it|please do|sounds good|lgtm|proceed)\b")
+NO = re.compile(r"\b(no|nope|not|don'?t|do not|cancel|stop|wait|hold|maybe|unsure|never|decline|reject)\b")
+CHANGE = re.compile(r"\b(but|except|instead|change|however|edit|modify|different|rather|unless)\b")
+ORDINALS = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3}
+STOP = {"with", "from", "into", "that", "this", "task", "campaign", "the", "and", "for"}
+
+
+def _refs(msg, p, pending):
+    """Which pending proposal ids does the user's message point at? (by id, by ordinal, or by >=2 words of the title)"""
+    hits = {q["id"] for q in pending if re.search(rf"(#|proposal\s*|draft\s*|id\s*|task\s*)#?{q['id']}\b", msg)}
+    for w, i in ORDINALS.items():
+        if re.search(rf"\b{w}\b", msg) and i < len(pending):
+            hits.add(pending[i]["id"])
+    if re.search(r"\blast (one|draft|task)\b", msg):
+        hits.add(pending[-1]["id"])
+    for q in pending:
+        words = {w for w in re.findall(r"[a-z0-9]+", str(q["payload"].get("title") or "").lower()) if len(w) > 3 and w not in STOP}
+        if len([w for w in words if re.search(rf"\b{w}\b", msg)]) >= 2:
+            hits.add(q["id"])
+    return hits
+
+
+def decision_check(p, conversation_id, turn, cancel=False):
+    """Server-side check of the user's latest message before a proposal is executed or withdrawn. Fails closed:
+    returns a reason to refuse, or None. The UI's Confirm button is an explicit choice and does not pass through here."""
+    msg = next((h["content"] for h in reversed(store.chat_history(conversation_id)) if h["role"] == "user"), "").lower()
+    pending = [q for q in store.proposals(conversation_id) if q["status"] == "pending"]
+    refs = _refs(msg, p, pending)
+    if refs and p["id"] not in refs:
+        return f"The user's message points at proposal(s) {sorted(refs)}, not {p['id']}."
+    if cancel:
+        if not NO.search(msg):
+            return "The user's latest message does not decline the draft."
+    else:
+        if NO.search(msg):
+            return "The user's latest message does not clearly approve (it contains a no / not / cancel / maybe / wait)."
+        if CHANGE.search(msg):
+            return "The user approved with changes; draft a new proposal with those changes instead of confirming this one."
+        if not YES.search(msg):
+            return "The user's latest message is not an approval."
+    if p["id"] in refs or (cancel and len(pending) == 1):  # declining the only open draft is safe in either direction
+        return None
+    if len(pending) == 1 and (p["turn"] == turn - 1 or re.search(r"\b(task|draft|proposal)\b", msg)):  # not "it": "yes, do it" may answer a newer offer
+        return None
+    if len(pending) > 1:
+        return f"{len(pending)} drafts are open and the user did not say which one."
+    return "The draft was made before the analyst's last reply and the user's message does not refer to it."
 
 
 def execute_proposal(pid):
@@ -173,24 +237,82 @@ def execute_proposal(pid):
         raise KeyError("proposal not found")
     if p["status"] != "pending":
         return dict(status=p["status"], result=p["result"])
+    changed = store.data_changes_since(p.get("data_mark"))
+    payload = dict(p["payload"])
+    if changed and p["kind"] == "create_task":  # same rule for the chat and the Confirm button
+        kinds = ", ".join(sorted({c["kind"] for c in changed}))
+        payload["evidence"] = ((payload.get("evidence") or "") + f"\n\n[Warning: data changed after this evidence was gathered "
+                               f"({len(changed)} change(s): {kinds}). Re-check the numbers before acting.]")[:4000]
     if p["kind"] == "create_task":
-        t = store.create_task(p["payload"], source="ai")
+        t = store.create_task(payload, source="ai")
     else:
-        t = store.update_task(p["payload"]["task_id"], p["payload"]["changes"])
+        t = store.update_task(payload["task_id"], payload["changes"])
     store.decide_proposal(pid, "created" if p["kind"] == "create_task" else "applied", t)
-    return dict(status="created" if p["kind"] == "create_task" else "applied", task=t)
+    return dict(status="created" if p["kind"] == "create_task" else "applied", task=t, stale_evidence=bool(changed),
+                data_changes_since_draft=len(changed))
+
+
+LABELS = {"data_dictionary": "Checking what the data contains", "get_overview": "Reading headline totals and targets",
+          "get_campaigns": "Reading every campaign's funnel and costs", "get_campaign_detail": "Opening campaign {campaign_id}",
+          "get_trend": "Reading weekly trends", "get_diagnosis": "Looking for bottlenecks", "get_signals": "Checking the Slide 3 signals",
+          "get_plan": "Reading the 2026 plan", "run_what_if": "Running a what-if projection", "query_data": "Querying {view}",
+          "get_change_log": "Reading the change log", "calculate": "Calculating {expression}", "list_tasks": "Reading tasks",
+          "propose_task": "Drafting a task for your confirmation", "propose_task_update": "Drafting a task change for your confirmation",
+          "confirm_proposal": "Checking your confirmation", "cancel_proposal": "Withdrawing the draft"}
+
+
+def label(name, args):
+    try:
+        return LABELS.get(name, name).format(**{k: str(v)[:60] for k, v in (args or {}).items()})
+    except (KeyError, IndexError):
+        return LABELS.get(name, name).split(" {")[0]
 
 
 def chat(conversation_id, message):
+    """Non-streaming: run the same loop as chat_stream and return its final event."""
+    final = None
+    for ev in chat_stream(conversation_id, message):
+        final = ev
+    return final
+
+
+def chat_stream(conversation_id, message):
+    """Yields {"type": "tool", ...} progress events, then one {"type": "done", reply, proposals, tools, usage, error?}."""
+    t0 = time.time()
+    usage = dict(api_calls=0, retries=0, prompt_tokens=0, completion_tokens=0, reasoning_tokens=0, cached_tokens=0, seconds=0.0, model=MODEL)
+
+    def done(reply, error=None, props=(), used=()):
+        store.add_chat(conversation_id, "assistant", {"role": "assistant", "content": reply})
+        usage["seconds"] = round(time.time() - t0, 1)
+        return dict(type="done", reply=reply, proposals=[store.get_proposal(p) for p in props], tools=list(used), usage=usage) | ({"error": error} if error else {})
+
     store.add_chat(conversation_id, "user", {"role": "user", "content": message})
     turn = store.user_turns(conversation_id)
     if not os.environ.get("OPENAI_API_KEY"):
-        reply = ("The AI analyst is not connected: OPENAI_API_KEY is not set. Add it to growth-center/.env and restart. "
-                 "Every dashboard number still works without it.")
-        store.add_chat(conversation_id, "assistant", {"role": "assistant", "content": reply})
-        return dict(reply=reply, proposals=[], tools=[], error="no_api_key")
-    from openai import OpenAI
-    client = OpenAI(timeout=45, max_retries=1)  # a hung request must not freeze the chat for the SDK's default 10 minutes
+        yield done("The AI analyst is not connected: OPENAI_API_KEY is not set. Add it to growth-center/.env and restart. "
+                   "Every dashboard number still works without it.", "no_api_key")
+        return
+    import openai
+    client = openai.OpenAI(timeout=45, max_retries=0)  # retries counted below; a hung request must not freeze the chat
+
+    def call(**kw):
+        for attempt in range(2):
+            try:
+                r = client.chat.completions.create(model=MODEL, messages=msgs, tools=TOOLS, **EXTRA, **kw)
+                break
+            except (openai.APITimeoutError, openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError):
+                if attempt:
+                    raise
+                usage["retries"] += 1
+        usage["api_calls"] += 1
+        u = getattr(r, "usage", None)
+        if u:
+            usage["prompt_tokens"] += u.prompt_tokens or 0
+            usage["completion_tokens"] += u.completion_tokens or 0
+            usage["reasoning_tokens"] += getattr(getattr(u, "completion_tokens_details", None), "reasoning_tokens", 0) or 0
+            usage["cached_tokens"] += getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", 0) or 0
+        return r.choices[0].message
+
     history = store.chat_history(conversation_id)
     last_user = max(i for i, h in enumerate(history) if h["role"] == "user")
     history = [h | {"content": STALE} if h["role"] == "tool" and i < last_user else h for i, h in enumerate(history)]
@@ -203,29 +325,35 @@ def chat(conversation_id, message):
     used, new_props = [], []
     for _ in range(MAX_ROUNDS):
         try:
-            r = client.chat.completions.create(model=MODEL, messages=msgs, tools=TOOLS, **EXTRA)
+            m = call()
         except Exception as e:  # network, auth, quota, bad model name
-            reply = f"The AI analyst could not reach OpenAI ({type(e).__name__}: {str(e)[:300]}). Dashboard numbers are unaffected."
-            store.add_chat(conversation_id, "assistant", {"role": "assistant", "content": reply})
-            return dict(reply=reply, proposals=new_props, tools=used, error="openai_error")
-        m = r.choices[0].message
+            yield done(f"The AI analyst could not reach OpenAI ({type(e).__name__}: {str(e)[:300]}). Dashboard numbers are unaffected.",
+                       "openai_error", new_props, used)
+            return
         am = {"role": "assistant", "content": m.content or ""}
         if m.tool_calls:
             am["tool_calls"] = [{"id": t.id, "type": "function", "function": {"name": t.function.name, "arguments": t.function.arguments}} for t in m.tool_calls]
         msgs.append(am)
-        store.add_chat(conversation_id, "assistant", am)
         if not m.tool_calls:
-            return dict(reply=m.content or "", proposals=[store.get_proposal(p) for p in new_props], tools=used)
+            usage["seconds"] = round(time.time() - t0, 1)
+            store.add_chat(conversation_id, "assistant", am)
+            yield dict(type="done", reply=m.content or "", proposals=[store.get_proposal(p) for p in new_props], tools=used, usage=usage)
+            return
+        store.add_chat(conversation_id, "assistant", am)
         for t in m.tool_calls:
             args = {}
             try:
                 args = json.loads(t.function.arguments or "{}")
+            except ValueError:
+                pass
+            yield dict(type="tool", name=t.function.name, label=label(t.function.name, args))
+            try:
                 res = run_tool(t.function.name, args, conversation_id, turn)
                 if isinstance(res, dict) and res.get("status") == "pending_user_confirmation":
                     new_props.append(res["proposal_id"])
             except Exception as e:
                 res = dict(error=f"{type(e).__name__}: {e}")
-            used.append(dict(name=t.function.name, args=args, ok="error" not in res))
+            used.append(dict(name=t.function.name, args=args, ok="error" not in res and res.get("status") != "refused"))
             out = json.dumps(_slim(res), default=str)
             if len(out) > MAX_TOOL_CHARS:
                 out = json.dumps({"error": "result too large", "hint": "use query_data with filters/group_by, or a narrower tool"})
@@ -233,9 +361,7 @@ def chat(conversation_id, message):
             msgs.append(tm)
             store.add_chat(conversation_id, "tool", tm)
     try:  # round limit reached: answer from what was gathered, no more tools
-        reply = client.chat.completions.create(model=MODEL, messages=msgs, tools=TOOLS, tool_choice="none", **EXTRA).choices[0].message.content or ""
+        reply = call(tool_choice="none").content or ""
     except Exception:
         reply = ""
-    reply = reply or "I stopped after several tool calls without a final answer. Please ask a narrower question."
-    store.add_chat(conversation_id, "assistant", {"role": "assistant", "content": reply})
-    return dict(reply=reply, proposals=[store.get_proposal(p) for p in new_props], tools=used)
+    yield done(reply or "I stopped after several tool calls without a final answer. Please ask a narrower question.", None, new_props, used)

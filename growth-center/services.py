@@ -32,7 +32,7 @@ def meta():
 def overview(as_of=None):
     c = ctx(as_of)
     f = calc.funnel(c)
-    open_tasks = [t for t in store.tasks() if t["status"] != "done"]
+    open_tasks = [t for t in store.tasks() if t["status"] not in ("done", "proposed")]
     overdue = [t for t in open_tasks if t["due_date"] and t["due_date"] < str(dt.date.today())]
     return dict(basis="fact", as_of=str(c.as_of), event=dict(name=c.event.get("event_name"), starts=str(c.event_start), ends=str(c.event_end)),
                 totals=f["totals"], targets=calc.targets_vs_actuals(c), verdicts=calc.verdicts(c, store.assumptions()),
@@ -46,7 +46,7 @@ def campaigns(as_of=None):
     f = calc.funnel(c)
     v = {r["campaign_id"]: r for r in calc.verdicts(c, A)["rows"]}
     b = {r["campaign_id"]: r for r in calc.bottlenecks(c)["rows"]}
-    T = C.Counter(t["campaign_id"] for t in store.tasks() if t["status"] != "done")
+    T = C.Counter(t["campaign_id"] for t in store.tasks() if t["status"] not in ("done", "proposed"))
     rows = [r | dict(decision=v[r["campaign_id"]]["decision"], reason=v[r["campaign_id"]]["reason"],
                      bottleneck=b[r["campaign_id"]]["bottleneck"], open_tasks=T[r["campaign_id"]],
                      plan_allocation=A["allocation"].get(r["campaign_id"]), plan_allocation_basis="assumption",
@@ -138,6 +138,15 @@ def _views(c):
     }
 
 
+VIEW_FIELDS = {  # so an empty view (e.g. no check-ins yet) still knows its fields
+    "people": ["person_id", "first_campaign_id", "first_touch_source", "first_seen_at", "registered", "latest_status", "attended", "walk_in"],
+    "registrations": ["registration_id", "person_id", "campaign_id", "registered_at", "latest_status", "attended", "lead_days"],
+    "attendance": ["person_id", "campaign_id", "occurred_at", "source", "walk_in", "first_campaign_id"],
+    "interactions": ["person_id", "campaign_id", "event_type", "occurred_at"],
+    "daily_marketing": ["campaign_id", "activity_date", "impressions", "clicks", "reported_reach", "landing_page_sessions",
+                        "registration_starts", "marketing_spend_inr", "platform"],
+}
+
 OPS = {"=": lambda a, b: a == b, "!=": lambda a, b: a != b, ">": lambda a, b: a is not None and a > b,
        ">=": lambda a, b: a is not None and a >= b, "<": lambda a, b: a is not None and a < b,
        "<=": lambda a, b: a is not None and a <= b, "in": lambda a, b: a in b,
@@ -169,7 +178,7 @@ def query(view, filters=None, group_by=None, metrics=None, as_of=None, sort=None
     if view not in V:
         raise ValueError(f"unknown view {view!r}; views: {list(VIEWS)}")
     rows = V[view]
-    fields = set(rows[0]) if rows else set()
+    fields = set(rows[0]) if rows else set(VIEW_FIELDS.get(view) or store.columns(view))
     for f in filters or []:
         if f["field"] not in fields:
             raise ValueError(f"unknown field {f['field']!r} in {view}; fields: {sorted(fields)}")
@@ -178,7 +187,9 @@ def query(view, filters=None, group_by=None, metrics=None, as_of=None, sort=None
         sample = next((r[f["field"]] for r in rows if r[f["field"]] is not None), None)
         val = [_coerce(sample, x) for x in f["value"]] if isinstance(f["value"], list) else _coerce(sample, f["value"])
         rows = [r for r in rows if OPS[f.get("op", "=")](r[f["field"]], val)]
-    metrics = metrics or [{"agg": "count"}]
+    metrics = list(metrics or [{"agg": "count"}])
+    if view in EVENT_VIEWS and not any(m.get("agg") == "count_distinct" and m.get("field") == "person_id" for m in metrics):
+        metrics.append({"agg": "count_distinct", "field": "person_id"})  # rows are events: always say how many people they are
     groups = C.defaultdict(list)
     gspec = [(g.split(":") + [None])[:2] for g in (group_by or [])]
     for g, _ in gspec:
@@ -204,8 +215,28 @@ def query(view, filters=None, group_by=None, metrics=None, as_of=None, sort=None
         out.sort(key=lambda d: (d.get(k) is None, d.get(k) if not isinstance(d.get(k), dt.datetime) else d.get(k).isoformat()),
                  reverse=sort.startswith("-"))
     basis = "fact (anonymous platform counts, not people)" if view == "daily_marketing" else "fact"
-    return dict(basis=basis, view=view, as_of=str(c.as_of), matched_rows=len(rows), groups=len(out), rows=out[:limit],
-                truncated=len(out) > limit)
+    res = dict(basis=basis, view=view, as_of=str(c.as_of), matched_rows=len(rows), groups=len(out), rows=out[:limit], truncated=len(out) > limit)
+    if view in EVENT_VIEWS:
+        res["matched_people"] = len({r["person_id"] for r in rows})
+        res["note"] = EVENT_VIEWS[view]
+    return res
+
+
+EVENT_VIEWS = {
+    "attendance": "Rows are check-in EVENTS; one attendee can have several. 'count' and matched_rows are events. "
+                  "Attendees / walk-ins / people = count_distinct_person_id and matched_people. This view holds only verified, "
+                  "admitted check-ins of external people; ALL check-in records (incl. denied, unverified, staff/test) = "
+                  "data_dictionary.raw_table_rows.checkins.",
+    "interactions": "Rows are interaction events; one person can have many. People = count_distinct_person_id and matched_people. "
+                    "These are identified people who interacted, NOT everyone who saw an ad (ad reach is anonymous).",
+}
+
+
+NOT_IN_DATA = ["ticket price or revenue", "age, gender, college or city of people", "any 2026 actual results (2026 is projection only)",
+                     "venue capacity and entry lanes (placeholders)", "partner-college or ambassador counts",
+                     "cost of anything except marketing spend", "competitor events", "why someone did or did not attend",
+                     "how many unique people saw an ad: impressions and reported_reach are anonymous platform counts, and identified "
+                     "people are only those who interacted, not everyone reached"]
 
 
 def data_dictionary():
@@ -214,7 +245,7 @@ def data_dictionary():
         views={k: dict(description=v) for k, v in VIEWS.items()},
         raw_table_rows={t: store.page(t, limit=1)["total"] for t in ("people", "registrations", "registration_history", "checkins", "interest_engagement", "daily_marketing")},
         raw_vs_views="raw_table_rows are stored rows after de-duplication on stable IDs, before cleaning (denied, unverified, staff/test and repeat rows included). Views are cleaned.",
-        view_fields={k: sorted(v[0].keys()) if v else [] for k, v in _views(ctx()).items()},
+        view_fields={k: sorted(v[0].keys()) if v else VIEW_FIELDS.get(k, []) for k, v in _views(ctx()).items()},
         definitions={
             "attendee": "external person with an admitted + verified check-in (walk-ins included)",
             "walk-in": "attendee with no registration",
@@ -223,8 +254,6 @@ def data_dictionary():
             "campaign attendees": "attendees whose first campaign is this campaign (first-touch attribution)",
             "marketing counts": "impressions, clicks, reach, sessions, registration_starts are anonymous platform counts, not people",
             "spend": "net posted debits less credits (credits are negative rows)"},
-        not_in_data=["ticket price or revenue", "age, gender, college or city of people", "any 2026 actual results (2026 is projection only)",
-                     "venue capacity and entry lanes (placeholders)", "partner-college or ambassador counts",
-                     "cost of anything except marketing spend", "competitor events", "why someone did or did not attend"],
+        not_in_data=NOT_IN_DATA,
         readme=[r.get("description") for r in D["readme"]],
         field_guide=[{k: r.get(k) for k in ("source_table", "field", "meaning")} for r in D["field_guide"]])

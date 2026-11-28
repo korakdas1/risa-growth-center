@@ -124,27 +124,32 @@ Every bet has a gate, and each gate is checked for whether its test can detect t
 growth-center/
   calc.py       shared calculations: funnel, targets, diagnosis, verdicts, projection, bets, signals (pure functions)
   services.py   one service layer used by BOTH the dashboard API and the AI analyst's tools
-  store.py      SQLite: facts (imported, deduplicated, editable, audit-logged) | assumptions | tasks, proposals, chat
-  analyst.py    OpenAI tool-calling loop, 15 tools, server-side confirmation for any write
-  app.py        FastAPI routes + static UI (static/index.html, app.js, style.css)
-  tests/        golden numbers, data-mutation tests, API + analyst tests (OpenAI replaced by a scripted fake)
+  store.py      SQLite: facts (imported, deduplicated, editable, audit-logged) | assumptions | tasks, proposals, chat;
+                per-visitor workspaces (copy of a read-only template on first change)
+  analyst.py    OpenAI tool-calling loop, 17 tools, streamed progress, server-side checks on every confirmation
+  plan_tasks.py the Slide 2-3 action plan, seeded into every workspace as *proposed* tasks
+  app.py        FastAPI routes + visitor middleware + static UI (static/index.html, app.js, style.css)
+  Dockerfile, railway.json, ../render.yaml   deployment with the database on a persistent disk at /data
+  tests/        offline suite (OpenAI replaced by a scripted fake), independent oracle, live check and live evaluation
 ```
 
 **What it does (against the brief):**
 1. **Measure:** the full funnel, campaign KPIs, targets against actuals (the target version effective on the chosen date), budget against spend, and 2026 projections. An **as-of date** replays any day: no later outcome leaks into an earlier date.
 2. **Diagnose:** the bottleneck stage per campaign against the portfolio, show rate by campaign × lead time, the email effect, guardrails, and the weekly cost curve.
 3. **Decide:** scale / change / stop per campaign (historical rule) and the Slide 3 signals with their actions; bets, sensitivity, and a what-if that isn't saved.
-4. **Execute:** a task board with owners, campaigns, due dates, priority and evidence; campaign create and edit; "+ Task" from any verdict or signal.
+4. **Execute:** a task board with owners, campaigns, due dates, priority and evidence; campaign create and edit; "+ Task" from any verdict or signal. Every workspace starts with the Slide 2–3 action plan as 13 **proposed** tasks (labelled "Strategy", owners from the dataset, timing relative to the festival, evidence tagged [D]/[A]/[P]); **Accept** moves one to To do.
 5. **Change the data:**
    - Edit any record, add or delete rows, or upload a new workbook (validated before it replaces anything).
    - Edit assumptions.
-   - Every change is logged, and "Reset to original data" restores the workbook.
+   - Every change is logged, and "Reset to original data" restores the workbook. "Start a fresh workspace" also restores assumptions, the plan tasks and empty chats.
    - Nothing is cached, so the next page load or chat answer uses the new data.
+   - **Each browser gets its own workspace** (cookie `gc_vid`). Reads come from a read-only template until the visitor first changes something; then they get a private copy that survives refreshes, restarts and redeploys. One grader's edits never show up for another.
 6. **AI analyst:**
    - Its tools call the same functions as the dashboard, including a generic count/sum/average query over *cleaned* views, so unfamiliar questions get the dashboard's definitions.
    - Every number is labelled fact, assumption or projection.
    - A data dictionary lists what the data **doesn't** contain (ticket price, demographics, 2026 actuals, venue capacity, etc.), so it can say "the data can't answer that".
-   - Tasks: the model can only draft a proposal. A person confirms it with the button, or in words in a **later** message. The server refuses a confirmation in the same turn and validates owner, campaign and date.
+   - Tasks: the model can only draft a proposal. A person confirms it with the button, or in words in a **later** message. The server checks every chat confirmation against the user's latest message and refuses it if it came in the same turn, says no / maybe / wait, approves "with changes", or is a bare "yes" while two drafts are open or after the analyst offered something else. The model can also cancel a draft the user declines. If the data changed between the draft and the confirmation, the saved task's evidence carries a warning.
+   - Progress is streamed: while it works, the chat shows one line per tool ("Reading every campaign's funnel and costs…").
 
 ### Setup
 
@@ -155,11 +160,26 @@ cp .env.example .env        # then put your OpenAI API key in .env
 .venv/bin/uvicorn app:app --port 8000
 ```
 
-Open http://localhost:8000. On first start it loads `../dataset/Attendee Dataset.xlsx` into `data/growth.db` and keeps an untouched copy as `data/original.xlsx`. The dashboard works without a key; the chat panel says it isn't connected.
+Open http://localhost:8000. At start it builds `data/template.db` from `seed/Attendee Dataset.xlsx` (plus the plan tasks) and keeps an untouched copy as `data/original.xlsx`; visitors' workspaces go to `data/visitors/`. The dashboard works without a key; the chat panel says it isn't connected.
 
-**Tests:** run `.venv/bin/python -m pytest -q tests`. All 21 run offline (OpenAI replaced by a scripted fake).
+Settings (environment or `.env`): `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-5-mini`), `OPENAI_REASONING_EFFORT` (default `low`), `GC_DATA_DIR` (where databases live; `/data` in the container), `GC_ISOLATE` (`1` = a workspace per browser, `0` = one shared database), `GC_MAX_VISITORS` (default 300; the least recently used workspaces beyond this are deleted).
 
-**Live analyst check:** `.venv/bin/python tests/live_check.py` talks to the real OpenAI API on a scratch copy of the data (a few cents). It asks a question, edits the data, asks again, checks definitions and the age-group refusal, then drafts a task, sends an unrelated message, and confirms. Every number is compared with the dashboard API. Latest run and transcript: [growth-center/tests/live_check_output.md](growth-center/tests/live_check_output.md).
+### Testing
+
+Full results, failures and limitations: **[growth-center/tests/TEST_REPORT.md](growth-center/tests/TEST_REPORT.md)**.
+
+- **Offline suite** (`.venv/bin/python -m pytest -q tests`, about 10 minutes, no API calls): golden slide numbers; Codex's audited findings as regression tests; 9 changed workbooks (new campaign, campaign removed from the sheet only, overflow and referral campaigns removed, dates shifted a year, zero spend, no check-ins, new targets, 10× volume) each compared with an **independent oracle** that reads the raw workbook with plain openpyxl; every assumption changed; zero denominators; strict JSON (no NaN); confirmations (no, maybe, yes-with-changes, stale yes, two drafts, the second one, cancel, cross-conversation); stale evidence; per-visitor isolation, refresh and restart persistence.
+- **Live check** (`tests/live_check.py`): one scripted conversation against the real API: answer, edit, re-answer, definitions, refusal, draft → unrelated message → confirm.
+- **Live evaluation** (`tests/live_eval.py --runs 3`): 22 scenarios, 21 written for the evaluation, each run 3 times in fresh conversations; expected numbers from the oracle; latency, OpenAI calls, retries and tokens reported. The first run on new questions is the unbiased score (56/60); three of them then exposed bugs that were fixed, so later scores are after fixes.
+
+### Deployment
+
+The container keeps every database under `/data`, so **a persistent disk must be mounted there** (a host that wipes the disk restarts everyone from the seed). One process only.
+
+- **Railway:** new project → deploy from the GitHub repo → set the service's root directory to `growth-center` (it reads `railway.json` and the `Dockerfile`) → add a volume mounted at `/data` → set `OPENAI_API_KEY` in Variables → generate a domain. Health check: `/api/health`.
+- **Render:** New → Blueprint → pick the repo; `render.yaml` defines a Starter web service with a 1 GB disk at `/data`. Paste `OPENAI_API_KEY` when asked.
+- Verified locally with Docker: an edit and a new task survived `docker restart` and a fresh container on the same volume; a second browser kept the original numbers; the plan tasks were not duplicated.
+- No login: anyone with the link can use the analyst, so keep a spending limit on the OpenAI project.
 
 ### Demo workflow (one complete insight → action loop)
 
@@ -180,9 +200,7 @@ Open http://localhost:8000. On first start it loads `../dataset/Attendee Dataset
 
 **Reused:** the dataset and the public sources above. **Written for this project:** everything else.
 
-**Verified:**
-- The golden test ties the app to the slide scripts.
-- Mutation tests cover doubled spend, a new campaign, a deleted campaign, a staff check-in and as-of dates.
+**Verified:** see [Testing](#testing) and the [test report](growth-center/tests/TEST_REPORT.md). Codex's findings in [`debate/`](debate/) (row counts after dedup, the 3,310 → 3,290 → 2,090 → 2,050 attendance chain, spend before and after post-event credits, 1,925 of 2,800 registered attendees, cost per attendee by campaign) are regression tests.
 
 ## 9. Known limitations
 
@@ -191,6 +209,9 @@ Open http://localhost:8000. On first start it loads `../dataset/Attendee Dataset
 - **Historical replay only:** signals compare the loaded records with the original 2025 records. There are no 2026 actuals, so pace lines are projections only.
 - **Attribution** is first touch (the campaign that first identified a person), as in the dataset.
 - **Bet 3's test** ignores clustering by ambassador, so its true detectable gap is larger than stated.
-- **No login or roles.** Anyone with the link can edit; it's suited to a demo.
-- **Hosting:** SQLite needs a persistent disk when hosted. On hosts that wipe the disk, the app reloads the original dataset at start.
-- **The AI analyst's answers depend on the OpenAI model.** Numbers come from tools, but phrasing and choice of tool can vary. The tests check the plumbing, not the model's judgement.
+- **No login or roles.** Each browser has a private workspace, but anyone with the link can use it (and the analyst). Clearing cookies starts a new workspace.
+- **Hosting:** SQLite needs a persistent disk and a single process. On hosts that wipe the disk, everyone restarts from the seed.
+- **The AI analyst's answers depend on the OpenAI model.** Numbers come from tools, but tool choice varies run to run; the live evaluation measures a pass rate, not a guarantee (see the test report).
+- **`gpt-5-mini` is marked deprecated by OpenAI** (still served and listed at $0.25 / $2.00 per million input / output tokens). Switching `OPENAI_MODEL` to a newer mini model should be re-checked with `tests/live_eval.py`.
+- **Confirmation checks are English keyword and structure rules.** They fail closed: an unusual phrasing of "yes" may be refused, and the analyst then asks again; the Confirm button always works.
+- **Workspaces are pruned** beyond `GC_MAX_VISITORS` (least recently used first).

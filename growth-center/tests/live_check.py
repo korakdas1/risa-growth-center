@@ -15,6 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.mkdtemp()
 os.environ["GC_DB_PATH"] = os.path.join(TMP, "live.db")
 os.environ["GC_ORIGINAL_XLSX"] = os.path.join(TMP, "orig.xlsx")
+os.environ["GC_DATA_DIR"] = TMP
+os.environ["GC_ISOLATE"] = "0"
 sys.path.insert(0, os.path.join(HERE, ".."))
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -23,6 +25,7 @@ import app as appmod  # noqa: E402  (loads .env)
 c = TestClient(appmod.app)
 CID = "live-check"
 log, results, times = [], [], []
+USAGE = {}
 
 
 def say(msg):
@@ -30,6 +33,9 @@ def say(msg):
     r = c.post("/api/chat", json={"conversation_id": CID, "message": msg}).json()
     secs = time.time() - t0
     times.append(secs)
+    for k, v in (r.get("usage") or {}).items():
+        if isinstance(v, (int, float)):
+            USAGE[k] = USAGE.get(k, 0) + v
     tools = ", ".join(t["name"] for t in r.get("tools", [])) or "none"
     props = [p["id"] for p in r.get("proposals", [])]
     log.append(f"**You:** {msg}\n\n**Analyst** _({secs:.0f}s; tools: {tools}; new proposals: {props or 'none'})_:\n\n{r['reply']}\n")
@@ -85,11 +91,11 @@ check("says age is not in the data", any(w in r["reply"].lower().replace("\u2019
 # 4. task creation needs confirmation, and an unrelated message must not confirm it
 r = say("Create a task for Arjun Verma to cut Paid Social to a test budget, due 2025-03-20, high priority.")
 check("task drafted as a pending proposal", len(r["proposals"]) == 1 and r["proposals"][0]["status"] == "pending")
-check("no task created yet", c.get("/api/tasks").json() == [])
+check("no task created yet", [t for t in c.get("/api/tasks").json() if t["source"] == "ai"] == [])
 r = say("Before that, what is the show rate for Referrals?")
-check("unrelated message does not create the task", c.get("/api/tasks").json() == [])
+check("unrelated message does not create the task", [t for t in c.get("/api/tasks").json() if t["source"] == "ai"] == [])
 r = say("Yes, create the task.")
-tasks = c.get("/api/tasks").json()
+tasks = [t for t in c.get("/api/tasks").json() if t["source"] == "ai"]
 check("task created after a yes", len(tasks) == 1 and tasks[0]["owner_id"] == "T04" and tasks[0]["campaign_id"] == "C02")
 bad = re.findall(r"[^.;]*(?:decision|signal|1\.5x|threshold)[^.;]*\(fact\)", tasks[0]["evidence"] if tasks else "", re.I)
 check("saved evidence does not label rules or verdicts as fact", not bad)
@@ -99,7 +105,10 @@ passed = sum(ok for _, ok in results)
 out = os.path.join(HERE, "live_check_output.md")
 with open(out, "w") as f:
     f.write(f"# Live analyst check ({os.environ.get('OPENAI_MODEL', 'gpt-5-mini')})\n\n{passed}/{len(results)} checks passed. "
-            f"Median turn {sorted(times)[len(times) // 2]:.0f}s, slowest {max(times):.0f}s.\n\n")
+            f"Median turn {sorted(times)[len(times) // 2]:.0f}s, slowest {max(times):.0f}s. "
+            f"OpenAI usage: {USAGE.get('api_calls', 0)} calls, {USAGE.get('retries', 0)} retries, {USAGE.get('prompt_tokens', 0):,} input tokens "
+            f"({USAGE.get('cached_tokens', 0):,} cached), {USAGE.get('completion_tokens', 0):,} output tokens; about "
+            f"${((USAGE.get('prompt_tokens', 0) - USAGE.get('cached_tokens', 0)) * 0.25 + USAGE.get('cached_tokens', 0) * 0.025 + USAGE.get('completion_tokens', 0) * 2.0) / 1e6:.3f} at gpt-5-mini list price.\n\n")
     f.write("\n".join(f"- {'PASS' if ok else 'FAIL'}: {n}" for n, ok in results) + "\n\n## Transcript\n\n" + "\n---\n\n".join(log))
 print(f"\n{passed}/{len(results)} passed -> {out}")
 sys.exit(0 if passed == len(results) else 1)

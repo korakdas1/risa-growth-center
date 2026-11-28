@@ -1,22 +1,12 @@
 """API + analyst tests on a scratch database. The OpenAI client is replaced by a scripted fake, so these run offline."""
 import json
-import os
-import sys
-import tempfile
-import types
 
 import pytest
+from fastapi.testclient import TestClient
 
-HERE = os.path.dirname(__file__)
-TMP = tempfile.mkdtemp()
-os.environ["GC_DB_PATH"] = os.path.join(TMP, "t.db")
-os.environ["GC_ORIGINAL_XLSX"] = os.path.join(TMP, "orig.xlsx")
-sys.path.insert(0, os.path.join(HERE, ".."))
-from fastapi.testclient import TestClient  # noqa: E402
-
-import analyst  # noqa: E402
-import app as appmod  # noqa: E402
-import services  # noqa: E402
+import analyst
+import app as appmod
+import services
 
 c = TestClient(appmod.app)
 
@@ -75,36 +65,14 @@ def test_assumption_change_moves_projection():
     assert abs(c.get("/api/plan").json()["scenarios"]["base"]["total_attendees"] - p0) < 1e-6
 
 
-class FakeOpenAI:
-    """Replays a script: each create() returns the next message."""
-    script = []
-
-    def __init__(self, *a, **k):
-        self.chat = types.SimpleNamespace(completions=types.SimpleNamespace(create=self.create))
-
-    def create(self, **kw):
-        FakeOpenAI.seen.append(kw["messages"])
-        step = FakeOpenAI.script.pop(0)
-        calls = [types.SimpleNamespace(id=f"call{i}", function=types.SimpleNamespace(name=n, arguments=json.dumps(a)))
-                 for i, (n, a) in enumerate(step.get("tools", []))] or None
-        msg = types.SimpleNamespace(content=step.get("text"), tool_calls=calls)
-        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)])
-
-
-@pytest.fixture
-def fake(monkeypatch):
-    import openai
-    monkeypatch.setattr(openai, "OpenAI", FakeOpenAI)
-    monkeypatch.setenv("OPENAI_API_KEY", "test")
-    FakeOpenAI.seen = []
-    return FakeOpenAI
-
-
 def test_task_needs_confirmation(fake):
+    import store
     n0 = len(c.get("/api/tasks").json())
+    with store.conn() as db:
+        next_id = (db.execute("SELECT COALESCE(MAX(id), 0) FROM proposals").fetchone()[0]) + 1
     fake.script = [{"tools": [("propose_task", {"title": "Cut Creators to Rs 0", "campaign_id": "C03", "owner_id": "T05",
                                                  "due_date": "2026-12-05", "evidence": "Rs 337/attendee (fact)"}),
-                              ("confirm_proposal", {"proposal_id": 1})]},
+                              ("confirm_proposal", {"proposal_id": next_id})]},
                    {"text": "Drafted; please confirm."}]
     r = c.post("/api/chat", json={"message": "create a task to cut creators"}).json()
     conv, prop = r["conversation_id"], r["proposals"][0]

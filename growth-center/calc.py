@@ -59,6 +59,9 @@ class Ctx:
         self.walkins = self.att - self.registered
         tg = sorted(before(D.get("targets", []), "effective_at"), key=lambda t: t["effective_at"])
         self.targets = tg
+        seen = {r.get("campaign_id") for r in self.dm} | {p.get("first_campaign_id") for p in self.people} | {r.get("campaign_id") for r in self.regs}
+        for cid in sorted(x for x in seen if x and x not in self.campaigns):  # removed from the sheet, but its records remain
+            self.campaigns[cid] = dict(campaign_id=cid, campaign_name=f"{cid} (not in Campaigns sheet)", orphan=True)
         self.start = {}
         for r in self.dm:
             cid = r["campaign_id"]
@@ -347,6 +350,8 @@ def project(ctx, A, sc, B=None):
     e, over = sc["e"], A["overflow_campaign"]
     skipped = [dict(campaign_id=c, campaign=ctx.name(c), allocation=v, reason="no usable 2025 cost basis (spend, identified, registered or confirmed is zero)")
                for c, v in alloc.items() if c not in B or not usable(B[c])]
+    skipped += [dict(campaign_id=c, campaign=ctx.name(c), allocation=0, reason="no 2026 allocation in the assumptions (not in the plan)")
+                for c in B if c not in alloc]
     spill = -sc.get("fixed_cost", 0.0) + sum(s["allocation"] for s in skipped)
     rows = {}
 
