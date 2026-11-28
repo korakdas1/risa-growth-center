@@ -214,7 +214,9 @@ def set_meta(c, k, v):
 
 def bump(c, kind, target, detail):
     c.execute("INSERT INTO changes (at, kind, target, detail) VALUES (?,?,?,?)", (now(), kind, target, json.dumps(detail, default=str)))
-    set_meta(c, "data_version", int(get_meta("data_version", 0) or 0) + 1)
+    # read on the SAME connection: a second connection would wait out the write lock (5 s) and then silently read 0
+    row = c.execute("SELECT value FROM meta WHERE key='data_version'").fetchone()
+    set_meta(c, "data_version", int((row[0] if row else 0) or 0) + 1)
 
 
 # ---------------------------------------------------------------- import

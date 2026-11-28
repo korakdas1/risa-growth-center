@@ -11,6 +11,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from starlette.concurrency import run_in_threadpool  # noqa: E402
 
 import analyst  # noqa: E402
 import services  # noqa: E402
@@ -209,8 +210,9 @@ async def import_file(file: UploadFile = File(...)):
         raise ValueError("Upload an .xlsx workbook with the same sheets as the original dataset.")
     with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as f:
         f.write(await file.read())
-    try:
-        return J({"ok": True, "report": store.import_xlsx(f.name, note=f"upload: {file.filename}")})
+    try:  # on a worker thread: a slow import must not freeze every other request (one process serves everyone)
+        report = await run_in_threadpool(store.import_xlsx, f.name, note=f"upload: {file.filename}")
+        return J({"ok": True, "report": report})
     finally:
         os.unlink(f.name)
 

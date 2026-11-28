@@ -302,3 +302,17 @@ def test_timings_report():
     """Not a check: prints how long uploads and endpoints took, for the report."""
     slow = sorted(TIMINGS.items(), key=lambda kv: -kv[1])[:12]
     print("\nSLOWEST:", json.dumps(slow, indent=0))
+
+
+def test_import_is_fast_and_moves_the_data_version(built):
+    """Live-deploy finding: bump() read the version on a second connection, which waited out the import's write lock
+    (5 s) and then silently read 0, so every upload reset the data version to 1."""
+    path = built["targets"]  # build the workbook before timing
+    v0 = int(strict(c.get("/api/meta"))["data_version"])
+    t = time.time()
+    assert upload(path).status_code == 200
+    took = time.time() - t
+    v1 = int(strict(c.get("/api/meta"))["data_version"])
+    c.post("/api/reset")
+    assert v1 == v0 + 1, (v0, v1)
+    assert took < 5, f"import took {took:.1f}s"
