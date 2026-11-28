@@ -367,6 +367,12 @@ def chat_stream(conversation_id, message):
             + json.dumps([dict(proposal_id=p["id"], kind=p["kind"], payload=p["payload"]) for p in pending], default=str)
             + "\nIf the user's latest message clearly approves one, call confirm_proposal with that id. Do not draft it again."
             if pending else "")
+    changed = store.data_changes_since_previous_turn(conversation_id)
+    if changed:  # without this the model "corrects" its earlier, then-correct answer instead of saying the data moved
+        kinds = ", ".join(sorted({f"{c['kind']} ({c['target']})" for c in changed}))
+        note += (f"\n\nDATA CHANGED since the user's previous message: {len(changed)} change(s): {kinds}. Numbers from earlier answers were "
+                 "correct for the data at that time. If a number now differs, say the data changed (call get_change_log for details); "
+                 "never describe an earlier answer as a mistake because of this.")
     instructions = system_prompt() + note
     items = list(history)
     used, new_props = [], []

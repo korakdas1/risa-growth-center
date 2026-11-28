@@ -184,3 +184,18 @@ def test_plain_approvals_right_after_the_draft_still_work(fake, msg):
     conv, [pid] = propose(fake, "Plain yes Q")
     say(fake, msg, [{"tools": [("confirm_proposal", {"proposal_id": pid})]}, {"text": "Created."}], conv)
     assert status(pid) == "created", msg
+
+
+def test_analyst_is_told_when_data_changed_between_turns(fake):
+    """Live demo finding: after a data edit the model 'corrected' its earlier, then-correct Rs 274 as a mistake."""
+    r = say(fake, "Paid Social cost per attendee?", [{"tools": [("get_campaigns", {})]}, {"text": "Rs 274."}])
+    say(fake, "And Referrals?", [{"text": "Rs 69."}], r["conversation_id"])
+    assert "DATA CHANGED" not in fake.seen[-1][0]["content"]
+    row = c.get("/api/tables/daily_marketing?campaign_id=C02&limit=1").json()["rows"][0]
+    c.patch(f"/api/tables/daily_marketing/{row['_rowid']}", json={"marketing_spend_inr": row["marketing_spend_inr"] + 93000})
+    try:
+        say(fake, "Paid Social now?", [{"text": "Rs 547."}], r["conversation_id"])
+        system = fake.seen[-1][0]["content"]
+        assert "DATA CHANGED" in system and "edit (daily_marketing)" in system and "never describe an earlier answer as a mistake" in system
+    finally:
+        c.post("/api/reset")

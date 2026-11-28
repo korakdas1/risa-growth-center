@@ -29,7 +29,9 @@ def check(name, ok, detail=""):
 
 
 def client(vid=None):
-    return httpx.Client(base_url=URL, timeout=120, follow_redirects=True, cookies={"gc_vid": vid} if vid else None)
+    # retries apply to failed CONNECTIONS only (nothing was sent), so they are safe even for uploads
+    return httpx.Client(base_url=URL, timeout=httpx.Timeout(180, connect=15), follow_redirects=True,
+                        transport=httpx.HTTPTransport(retries=4), cookies={"gc_vid": vid} if vid else None)
 
 
 if PHASE == "before":

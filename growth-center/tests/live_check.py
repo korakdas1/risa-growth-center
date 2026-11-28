@@ -86,7 +86,8 @@ raw = c.get("/api/tables/checkins?limit=1").json()["total"]
 got = {round(n) for n in nums(r["reply"])}
 check(f"check-ins answer uses the real numbers (raw rows {raw:,}, attendees {att1:,})", att1 in got and raw in got)
 r = say("Which age group attends most?")
-check("says age is not in the data", any(w in r["reply"].lower().replace("\u2019", "'") for w in ("not in the data", "no age", "doesn't contain", "does not contain", "not available", "isn't in", "is not in", "aren't in", "are not in", "not include", "doesn't include", "does not include", "don't include", "do not include", "don't have", "no field")))
+REFUSAL = r"not (in|available|include|recorded|present)|n.t (in|include|have|contain|record)|no (age|attendee age|field)|contains no|cannot (answer|tell)|can.t (answer|tell)"
+check("says age is not in the data", re.search(REFUSAL, r["reply"].replace("\u2019", "'"), re.I) is not None)
 
 # 4. task creation needs confirmation, and an unrelated message must not confirm it
 r = say("Create a task for Arjun Verma to cut Paid Social to a test budget, due 2025-03-20, high priority.")

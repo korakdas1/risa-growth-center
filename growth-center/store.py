@@ -633,6 +633,17 @@ def chat_history(conversation_id):
         return [json.loads(r["content"]) for r in c.execute("SELECT content FROM chat WHERE conversation_id=? ORDER BY id", (conversation_id,))]
 
 
+def data_changes_since_previous_turn(conversation_id):
+    """Data/assumption changes made after the user's previous message in this chat (the current message is the latest)."""
+    with conn() as c:
+        prev = c.execute("SELECT created_at FROM chat WHERE conversation_id=? AND role='user' ORDER BY id DESC LIMIT 1 OFFSET 1",
+                         (conversation_id,)).fetchone()
+        if not prev:
+            return []
+        return [dict(r) for r in c.execute(f"SELECT at, kind, target FROM changes WHERE at >= ? AND kind IN ({','.join('?' * len(DATA_KINDS))}) ORDER BY id",
+                                           (prev[0], *DATA_KINDS))]
+
+
 def user_turns(conversation_id):
     with conn() as c:
         return c.execute("SELECT COUNT(*) FROM chat WHERE conversation_id=? AND role='user'", (conversation_id,)).fetchone()[0]
