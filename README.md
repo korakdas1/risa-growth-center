@@ -1,0 +1,196 @@
+# CampusFest Growth Plan + Growth Center
+
+**Challenge A: Attendee Growth · Chennai** · Korak Das (EP22B031, IIT Madras, ep22b031@smail.iitm.ac.in) · RISA Labs Growth APM assignment
+
+| Deliverable | Where |
+|---|---|
+| Three-slide PDF | [`slides/Growth-Strategy.pdf`](slides/Growth-Strategy.pdf) |
+| Working product | [`growth-center/`](growth-center/): dashboard, campaign and task manager, and an embedded AI analyst. Setup is below. |
+| Slide content with full backup | [`model/SLIDE1.md`](model/SLIDE1.md), [`model/SLIDE2.md`](model/SLIDE2.md), [`model/SLIDE3.md`](model/SLIDE3.md) |
+| Calculations | [`model/`](model/) scripts and their saved outputs, plus [`growth-center/calc.py`](growth-center/calc.py), the shared library |
+
+Tags used throughout: **[D]** fact from the dataset · **[S]** external source · **[A]** assumption · **projection** = facts × assumptions.
+
+---
+
+## 1. The plan in one paragraph
+
+CampusFest 2025 drew **2,050** unique verified attendees on ₹2.74L of marketing spend [D]. The 2026 target is **4,175 base and 4,733 stretch** (downside 3,344), on a placeholder ₹6L budget [A].
+
+- **The binding constraint is warm-channel capacity, not money.** Partner colleges, referrals, ambassadors, search and community groups bring people who show up (81–92%) at ₹69–108 per attendee. Cold paid audiences show up at 59–60% and cost ₹274–337 per attendee [D].
+- **The first move is reallocation.** At 2025's own ₹3L, moving money from Paid Social and Creators to the warm channels projects **2,719 attendees (+33%)**.
+- **Four bets lift the base to the stretch.** Each is costed and ranked by its value inside the full plan × confidence. A fifth, a cash referral reward, is deprioritised because it's negative inside the plan.
+- **Slide 3 turns this into signals.** Expected attendees to date decide which scenario we're in. Each channel's cost per registration against 2025 at the same campaign week decides where the next rupee goes.
+
+## 2. Research and data
+
+**Dataset rules applied** (from the workbook's Read me):
+- Deduplicate on stable IDs: 2 daily-marketing, 4 history and 20 check-in rows removed.
+- Use the latest status version per registration.
+- External people only: staff, internal and test records are removed.
+- Attendee = verified, admitted check-in.
+- Marketing counts are anonymous platform counts, not people.
+- Spend is net of credits.
+
+**Findings that drive the plan [D]:**
+
+| Finding | Number |
+|---|---|
+| Show rate by channel holds in every lead-time bucket, so it's the channel, not the timing | Paid 57–62%, Creators 58–63%, College 90–94% |
+| Nurture email doesn't change attendance | Among confirmed registrants who were sent one: openers 77% (n = 416), non-openers 77% (n = 210) |
+| Cost per registration falls with time in warm channels and rises in Paid | College ₹197 in week 2 → ₹69 by the end; Paid ₹108 → ₹137 |
+| Paid Social drives the opt-outs | 12.2% of its identified people opted out, against 3–4% for warm channels |
+| Waitlist demand was lost | 88 waitlisted, 0 attended |
+| 2025 missed its targets | 2,800 of 3,200 registrations (88%), 2,050 of 2,200 visitors (93%) |
+
+**External sources [S]:**
+- AISHE 2021-22 (enrolment 4.33 crore, GER 28.4%).
+- Tamil Nadu GER 47% (Lok Sabha answer and Economic Survey).
+- Census 2011 (Chennai UA 8.65M).
+- Saarang (~80k footfall, 500+ colleges).
+
+Links are in [`model/SLIDE1.md`](model/SLIDE1.md#sources-s). Chennai has about **5 lakh** students (top-down; a bottom-up figure is only a sanity check), so the base plan is 0.8% of them.
+
+## 3. Assumptions (all editable in the app under *Decide & plan*)
+
+| Assumption | Value | Why / how we'd replace it |
+|---|---|---|
+| 2026 budget | ₹6L, allocated by campaign | Placeholder: 2× 2025's revised ₹3L. The headline scales with it |
+| Warm-channel ceilings | College and Ambassadors 3×, Community 2×, Organic 1.5× of 2025's identified people | Placeholder. This is the biggest open input: replace with units signed × people per unit |
+| Cost escalation e | 0.25 base, 0.50 downside | Cost per identified person × (spend / 2025 spend)^e. No direct evidence; read live from the cost index |
+| Overflow channel | Paid Social | The only channel without an audience ceiling |
+| Referral ceiling | 0.17 referred people per non-referral registrant | 2025 rate [D] |
+| Show-rate cap | 92% | 2025's best channel |
+| Bet effects | See §5 | Each one is tested (Slide 3) |
+| Verdict thresholds | Scale if ₹/attendee ≤ 1.0× blended; cut if ≥ 1.5× | Rule for the historical scale / change / stop view |
+| Signal gates | ≥ 30 registrations and 2 weekly reads in a row | Avoids acting on noise. 2025's week-2 cells sat on 35–91 registrations |
+
+## 4. Calculations
+
+**Funnel per channel.** 2026 identified people = spend ÷ (2025 cost per identified person × (spend / 2025 spend)^e), capped at the ceiling. Budget a capped channel can't use spills to Paid Social. Registered, confirmed and attended people follow at each channel's 2025 conversion rates. Walk-ins are added at 2025's 6.1% share.
+
+| | 2025 [D] | Base | Stretch |
+|---|---|---|---|
+| Identified people | 3,500 | 6,560 | 6,830 |
+| Registered | 2,800 | 5,400 | 5,700 |
+| Confirmed | 2,500 | 4,890 | 5,190 |
+| Attended + walk-ins | 2,050 | 4,175 | 4,733 |
+| ₹ per attendee | ₹134 | ₹144 | ₹127 |
+
+**Capacity at stretch:** about 3,300 people on day 1 and about 920 admits in the peak hour, so 4 entry lanes at 250 per lane-hour [A].
+
+**What moves the stretch most** (one change at a time):
+
+| Change | Attendees |
+|---|---|
+| e = 0.50 | −1,148 |
+| Budget −20% | −698 |
+| Ceilings × ⅔ | −522 |
+| No show-rate lifts | −195 |
+| No retargeting saving | −109 |
+| Referral rate 0.12 | −84 |
+| Ceilings × 4⁄3 | +74 |
+
+Reproduce with `model/slide1_model.py`, `slide2_ideas.py` and `slide3_triggers.py`. `growth-center/tests/test_golden.py` asserts the app's library returns the same numbers.
+
+## 5. Prioritisation framework (Slide 2)
+
+**In-plan value** is what a bet adds given the others: remove it from the full plan and measure the loss. **EV** = in-plan value × confidence. Confidence is 0.7 if the bet copies something that worked in 2025, and 0.4 if it's a new mechanism. Every bet carries its own cost and is re-run under the downside case.
+
+| Rank | Bet | In plan (base / downside) | EV | Decision |
+|---|---|---|---|---|
+| 1 | Club Captains: partner-college groups | +205 / 0 | 143 | Double down, gated by a 5-college pilot |
+| 2 | Paid Social retargeting only | +109 / +106 | 44 | Do by default |
+| 3 | Pay ambassadors per check-in | +98 / +70 | 39 | Split test; stop if recruiting falls ≥ 15% |
+| 4 | Commit-to-come (plus-one + reconfirm) | +62 / +75 | 25 | 80/20 A/B |
+| 5 | Squad Referral with a cash reward | −27 / −77 | — | Deprioritise; test a non-cash version only |
+
+We reject more creator spend (cut to a ₹30k test with a kill rule), nurture email as a way to raise attendance, broad paid awareness, and an on-ground walk-in drive.
+
+## 6. Experiments and thresholds (Slide 3)
+
+**Two signals:**
+- **Pace:** expected attendees to date against stretch and downside lines. Readable from 8 weeks to go.
+- **Channel cost index:** ₹ per registration ÷ 2025's at the same campaign week.
+  - 🟢 Scale: at or below the plan index.
+  - 🔴 Stop: an expected attendee costs at least the next rupee in Paid Social (₹251).
+  - 🟡 Change: in between.
+
+Every bet has a gate, and each gate is checked for whether its test can detect the effect in time. For example, Bet 3's 7.2% break-even can't be detected before the event, so the stop line is 85% and the roll-out uses hybrid pay. Details: [`model/SLIDE3.md`](model/SLIDE3.md).
+
+## 7. The Growth Center
+
+```
+growth-center/
+  calc.py       shared calculations: funnel, targets, diagnosis, verdicts, projection, bets, signals (pure functions)
+  services.py   one service layer used by BOTH the dashboard API and the AI analyst's tools
+  store.py      SQLite: facts (imported, deduplicated, editable, audit-logged) | assumptions | tasks, proposals, chat
+  analyst.py    OpenAI tool-calling loop, 15 tools, server-side confirmation for any write
+  app.py        FastAPI routes + static UI (static/index.html, app.js, style.css)
+  tests/        golden numbers, data-mutation tests, API + analyst tests (OpenAI replaced by a scripted fake)
+```
+
+**What it does (against the brief):**
+1. **Measure:** the full funnel, campaign KPIs, targets against actuals (the target version effective on the chosen date), budget against spend, and 2026 projections. An **as-of date** replays any day: no later outcome leaks into an earlier date.
+2. **Diagnose:** the bottleneck stage per campaign against the portfolio, show rate by campaign × lead time, the email effect, guardrails, and the weekly cost curve.
+3. **Decide:** scale / change / stop per campaign (historical rule) and the Slide 3 signals with their actions; bets, sensitivity, and a what-if that isn't saved.
+4. **Execute:** a task board with owners, campaigns, due dates, priority and evidence; campaign create and edit; "+ Task" from any verdict or signal.
+5. **Change the data:**
+   - Edit any record, add or delete rows, or upload a new workbook (validated before it replaces anything).
+   - Edit assumptions.
+   - Every change is logged, and "Reset to original data" restores the workbook.
+   - Nothing is cached, so the next page load or chat answer uses the new data.
+6. **AI analyst:**
+   - Its tools call the same functions as the dashboard, including a generic count/sum/average query over *cleaned* views, so unfamiliar questions get the dashboard's definitions.
+   - Every number is labelled fact, assumption or projection.
+   - A data dictionary lists what the data **doesn't** contain (ticket price, demographics, 2026 actuals, venue capacity, etc.), so it can say "the data can't answer that".
+   - Tasks: the model can only draft a proposal. A person confirms it with the button, or in words in a **later** message. The server refuses a confirmation in the same turn and validates owner, campaign and date.
+
+### Setup
+
+```bash
+cd growth-center
+uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt   # or: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env        # then put your OpenAI API key in .env
+.venv/bin/uvicorn app:app --port 8000
+```
+
+Open http://localhost:8000. On first start it loads `../dataset/Attendee Dataset.xlsx` into `data/growth.db` and keeps an untouched copy as `data/original.xlsx`. The dashboard works without a key; the chat panel says it isn't connected.
+
+**Tests:** run `.venv/bin/python -m pytest -q tests`. All 21 run offline (OpenAI replaced by a scripted fake).
+
+**Live analyst check:** `.venv/bin/python tests/live_check.py` talks to the real OpenAI API on a scratch copy of the data (a few cents). It asks a question, edits the data, asks again, checks definitions and the age-group refusal, then drafts a task, sends an unrelated message, and confirms. Every number is compared with the dashboard API. Latest run and transcript: [growth-center/tests/live_check_output.md](growth-center/tests/live_check_output.md).
+
+### Demo workflow (one complete insight → action loop)
+
+1. **"Which campaigns should we scale or cut, and why?"** The analyst calls the verdict and funnel tools. It names Paid Social and Creators as cut candidates (₹274 and ₹337 per attendee, 2.0× and 2.5× the blended ₹134, fact) and says the threshold is an assumption.
+2. **"Is Paid Social's low show rate about timing?"** This is a follow-up. It answers from the lead-time table: 57–62% in every bucket, so it's the channel.
+3. **"Which age group attends most?"** It answers that the data has no age field, and offers what exists.
+4. **"Create a task for Arjun to move Paid Social to retargeting only, due next Friday."** It drafts a proposal and a card appears with the evidence.
+5. **Click Confirm.** The task appears on the Tasks board as AI-sourced.
+6. **Data → daily_marketing:** double a Paid Social spend row. Then ask again: the answer and the signals change.
+
+## 8. Tools used
+
+- **Claude Code** (Anthropic, Claude Opus 5.5): analysis, model code, app code, tests, slide drafting. ⟨plan⟩
+- **Codex** (OpenAI): an independent review of the A vs B choice (see [`debate/`](debate/)). ⟨plan⟩
+- **OpenAI API:** the model behind the embedded analyst, set by `OPENAI_MODEL`. Pay-as-you-go.
+- **Python 3.13:** openpyxl, FastAPI, Uvicorn, SQLite, pytest.
+- **Front end:** Chart.js 4.4.1, marked 12, DOMPurify 3.1 (CDN).
+
+**Reused:** the dataset and the public sources above. **Written for this project:** everything else.
+
+**Verified:**
+- The golden test ties the app to the slide scripts.
+- Mutation tests cover doubled spend, a new campaign, a deleted campaign, a staff check-in and as-of dates.
+
+## 9. Known limitations
+
+- **Placeholders:** the budget, channel ceilings and venue inputs are placeholders. The ceilings move the stretch the most after cost escalation.
+- **Cost escalation (e)** isn't evidenced. The downside case covers it, and the cost index reads it live.
+- **Historical replay only:** signals compare the loaded records with the original 2025 records. There are no 2026 actuals, so pace lines are projections only.
+- **Attribution** is first touch (the campaign that first identified a person), as in the dataset.
+- **Bet 3's test** ignores clustering by ambassador, so its true detectable gap is larger than stated.
+- **No login or roles.** Anyone with the link can edit; it's suited to a demo.
+- **Hosting:** SQLite needs a persistent disk when hosted. On hosts that wipe the disk, the app reloads the original dataset at start.
+- **The AI analyst's answers depend on the OpenAI model.** Numbers come from tools, but phrasing and choice of tool can vary. The tests check the plumbing, not the model's judgement.

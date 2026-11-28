@@ -1,0 +1,58 @@
+== 2025 baseline [D]
+channel                  spend  ident   reg  conf   att  reg/id   show  Rs/att
+Student Referrals        19000    410   350   320   275     85%    86%      69
+Organic Search           14000    290   250   225   195     86%    87%      72
+College Partnerships     31000    500   450   420   385     90%    92%      81
+Community Groups         16000    250   200   185   165     80%    89%      97
+Campus Ambassadors       42000    600   520   480   390     87%    81%     108
+Paid Social              93000    960   680   580   340     71%    59%     274
+Creator Partners         59000    490   350   290   175     71%    60%     337
+TOTAL campaigns         274000   3500  2800  2500  1925     80%    77%     142
+walk-ins 125 | total 2050 | blended Rs/att 134
+day1 1430 (70%)  day2 1345 (66%)  both 725  peak-hour share of day 28%
+
+== Market sizing
+18-23 pop Chennai UA ~1,089,608; students top-down ~512,116; bottom-up ~498,000
+email (confirmed & sent, n=626): opened 77% (n=416) vs not opened 77% (n=210) | never sent 77% (n=1874)
+referral rate 2025: 0.167 referred people per non-referral registrant
+
+== 2026 DOWNSIDE  (budget Rs 600,000, e=0.5, show_lift=0.0, ref_rate=0.17, walk-in 6.1%)
+channel                  spend     impr  ident   reg  conf   att  Rs/att
+Student Referrals        30772    92186    522   445   407   350      88  CAPPED
+Organic Search           31500   102603    435   375   338   292     108  CAPPED
+Community Groups         45000   110152    419   335   310   277     163
+College Partnerships    200000   381521   1270  1143  1067   978     205
+Campus Ambassadors      160000   267258   1171  1015   937   761     210
+Creator Partners         30000   149507    349   250   207   125     240
+Paid Social             102728   342304   1009   715   610   357     287
+TOTALS  impr 1,445,532 ident 5,175 reg 4,278 conf 3,875 | spill to Paid Social: Rs 52,728
+campaign attendees 3140 + walk-ins 204 = TOTAL 3,344 | x1.63 vs 2025 | blended Rs/att 179 | penetration 0.65%
+capacity: day1 ~2,333, day2 ~2,194, peak-hour admits ~653
+
+== 2026 BASE  (budget Rs 600,000, e=0.25, show_lift=0.0, ref_rate=0.17, walk-in 6.1%)
+channel                  spend     impr  ident   reg  conf   att  Rs/att
+Student Referrals        33559   110983    628   536   490   421      80  CAPPED
+Organic Search           24039   102603    435   375   338   292      82  CAPPED
+College Partnerships    134129   450615   1500  1350  1260  1155     116  CAPPED
+Community Groups         40317   131364    500   400   370   330     122  CAPPED
+Campus Ambassadors      160000   373378   1636  1418  1309  1063     150
+Creator Partners         30000   126250    295   211   175   105     285
+Paid Social             177955   529882   1562  1106   944   553     322
+TOTALS  impr 1,825,075 ident 6,556 reg 5,396 conf 4,885 | spill to Paid Social: Rs 127,955
+campaign attendees 3921 + walk-ins 255 = TOTAL 4,175 | x2.04 vs 2025 | blended Rs/att 144 | penetration 0.82%
+capacity: day1 ~2,913, day2 ~2,739, peak-hour admits ~815
+
+== 2026 STRETCH  (budget Rs 600,000, e=0.25, show_lift=0.0, ref_rate=0.17, walk-in 6.1%)
+channel                  spend     impr  ident   reg  conf   att  Rs/att
+Organic Search           24039   102603    435   375   338   292      82  CAPPED
+Student Referrals        39296   124928    707   604   552   474      83  CAPPED
+Community Groups         40317   131364    500   400   370   330     122  CAPPED
+College Partnerships    200000   608045   2024  1822  1700  1559     128
+Campus Ambassadors      160000   373378   1636  1418  1309  1155     139
+Paid Social              96348   418059   1232   873   744   511     189
+Creator Partners         30000   126250    295   211   175   123     244
+TOTALS  impr 1,884,626 ident 6,830 reg 5,702 conf 5,188 | spill to Paid Social: Rs 46,348
+campaign attendees 4444 + walk-ins 289 = TOTAL 4,733 | x2.31 vs 2025 | blended Rs/att 127 | penetration 0.92%
+capacity: day1 ~3,301, day2 ~3,105, peak-hour admits ~923
+
+(Base -> stretch breakdown by idea: see slide2_ideas.py)

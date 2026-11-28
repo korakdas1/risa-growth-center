@@ -1,0 +1,464 @@
+COUNTS {
+  "A": {
+    "Read me": {
+      "raw": 8,
+      "deduped": 8,
+      "removed": 0
+    },
+    "Field guide": {
+      "raw": 86,
+      "deduped": 86,
+      "removed": 0
+    },
+    "Event": {
+      "raw": 1,
+      "deduped": 1,
+      "removed": 0
+    },
+    "Targets": {
+      "raw": 2,
+      "deduped": 2,
+      "removed": 0
+    },
+    "Campaigns": {
+      "raw": 7,
+      "deduped": 7,
+      "removed": 0
+    },
+    "Daily Marketing": {
+      "raw": 483,
+      "deduped": 481,
+      "removed": 2
+    },
+    "People": {
+      "raw": 3685,
+      "deduped": 3685,
+      "removed": 0
+    },
+    "Interest and Engagement": {
+      "raw": 11650,
+      "deduped": 11650,
+      "removed": 0
+    },
+    "Registrations": {
+      "raw": 2840,
+      "deduped": 2840,
+      "removed": 0
+    },
+    "Registration History": {
+      "raw": 5911,
+      "deduped": 5907,
+      "removed": 4
+    },
+    "Check-ins": {
+      "raw": 3390,
+      "deduped": 3370,
+      "removed": 20
+    }
+  },
+  "B": {
+    "Read me": {
+      "raw": 8,
+      "deduped": 8,
+      "removed": 0
+    },
+    "Field guide": {
+      "raw": 87,
+      "deduped": 87,
+      "removed": 0
+    },
+    "Event": {
+      "raw": 1,
+      "deduped": 1,
+      "removed": 0
+    },
+    "Targets": {
+      "raw": 2,
+      "deduped": 2,
+      "removed": 0
+    },
+    "Brands": {
+      "raw": 180,
+      "deduped": 180,
+      "removed": 0
+    },
+    "Sponsor contacts": {
+      "raw": 270,
+      "deduped": 270,
+      "removed": 0
+    },
+    "Sponsor campaigns": {
+      "raw": 6,
+      "deduped": 6,
+      "removed": 0
+    },
+    "Sponsor interactions": {
+      "raw": 953,
+      "deduped": 950,
+      "removed": 3
+    },
+    "Brand qualification": {
+      "raw": 434,
+      "deduped": 433,
+      "removed": 1
+    },
+    "Partner opportunities": {
+      "raw": 58,
+      "deduped": 58,
+      "removed": 0
+    },
+    "Opportunity history": {
+      "raw": 230,
+      "deduped": 228,
+      "removed": 2
+    },
+    "Sponsor activations": {
+      "raw": 3,
+      "deduped": 3,
+      "removed": 0
+    }
+  }
+}
+TOTALS {
+  "A_data": 27943,
+  "B_data": 2131
+}
+A_headline {
+  "person_types": {
+    "external": 3625,
+    "internal": 40,
+    "staff": 10,
+    "test": 10
+  },
+  "checkin_result_verification": "{('admitted', 'verified', 'external'): 3250, ('admitted', 'verified', 'internal'): 20, ('admitted', 'verified', 'staff'): 10, ('admitted', 'verified', 'test'): 10, ('denied', 'verified', 'external'): 50, ('pending', 'unverified', 'external'): 30}",
+  "admitted_events": 3290,
+  "admitted_unique_people": 2090,
+  "verified_external_events": 3250,
+  "verified_external_people": 2050,
+  "verified_external_no_registration": 125,
+  "registered_external_people": 2800,
+  "registered_external_rows": 2800,
+  "registered_external_attended": 1925,
+  "latest_targets": {
+    "effective_at": "2025-03-15 09:00:00",
+    "identified_external_people_goal": 3600.0,
+    "registration_goal": 3200.0,
+    "unique_external_visitors_goal": 2200.0,
+    "marketing_budget_inr": 300000.0,
+    "target_version": "Attendee revised plan"
+  },
+  "marketing_spend": 274000.0,
+  "marketing_by_campaign": {
+    "C01": 42000.0,
+    "C02": 93000.0,
+    "C03": 59000.0,
+    "C04": 31000.0,
+    "C05": 19000.0,
+    "C06": 14000.0,
+    "C07": 16000.0
+  },
+  "negative_spend_rows": 4
+}
+A_dates {
+  "Event": {},
+  "Targets": {
+    "effective_at": [
+      "2025-01-15 09:00:00",
+      "2025-03-15 09:00:00"
+    ]
+  },
+  "Campaigns": {},
+  "Daily Marketing": {
+    "activity_date": [
+      "2025-01-20 00:00:00",
+      "2025-04-18 00:00:00"
+    ]
+  },
+  "People": {},
+  "Interest and Engagement": {
+    "occurred_at": [
+      "2025-01-20 09:00:00",
+      "2025-04-12 13:00:00"
+    ]
+  },
+  "Registrations": {
+    "registered_at": [
+      "2025-01-20 10:00:00",
+      "2025-04-10 10:00:00"
+    ]
+  },
+  "Registration History": {
+    "effective_at": [
+      "2025-01-20 10:00:00",
+      "2025-04-11 15:00:00"
+    ]
+  },
+  "Check-ins": {
+    "occurred_at": [
+      "2025-04-12 10:00:00",
+      "2025-04-13 17:59:43"
+    ]
+  }
+}
+B_snapshot {
+  "cutoff": "2025-04-11 23:59:59",
+  "opportunities": 58,
+  "stages": {
+    "partner_confirmed": 24,
+    "negotiating": 8,
+    "lost": 7,
+    "contacted": 6,
+    "prospecting": 6,
+    "proposal_sent": 6,
+    "withdrawn": 1
+  },
+  "confirmed_count": 24,
+  "confirmed_brands": 24,
+  "confirmed_value": 2240000.0,
+  "by_support": {
+    "count": {
+      "cash": 20,
+      "in_kind": 4
+    },
+    "value": {
+      "cash": 2000000.0,
+      "in_kind": 240000.0
+    }
+  },
+  "qualified_brands": 60,
+  "targets": {
+    "effective_at": "2025-03-15 09:00:00",
+    "qualified_brands_goal": 55.0,
+    "confirmed_partnerships_goal": 28.0,
+    "target_version": "Sponsor revised plan"
+  }
+}
+B_snapshot {
+  "cutoff": "2025-04-12 09:59:59",
+  "opportunities": 58,
+  "stages": {
+    "partner_confirmed": 24,
+    "negotiating": 8,
+    "lost": 7,
+    "contacted": 6,
+    "prospecting": 6,
+    "proposal_sent": 6,
+    "withdrawn": 1
+  },
+  "confirmed_count": 24,
+  "confirmed_brands": 24,
+  "confirmed_value": 2240000.0,
+  "by_support": {
+    "count": {
+      "cash": 20,
+      "in_kind": 4
+    },
+    "value": {
+      "cash": 2000000.0,
+      "in_kind": 240000.0
+    }
+  },
+  "qualified_brands": 60,
+  "targets": {
+    "effective_at": "2025-03-15 09:00:00",
+    "qualified_brands_goal": 55.0,
+    "confirmed_partnerships_goal": 28.0,
+    "target_version": "Sponsor revised plan"
+  }
+}
+B_snapshot {
+  "cutoff": "2025-04-13 20:00:00",
+  "opportunities": 58,
+  "stages": {
+    "partner_confirmed": 24,
+    "negotiating": 8,
+    "lost": 7,
+    "contacted": 6,
+    "prospecting": 6,
+    "proposal_sent": 6,
+    "withdrawn": 1
+  },
+  "confirmed_count": 24,
+  "confirmed_brands": 24,
+  "confirmed_value": 2240000.0,
+  "by_support": {
+    "count": {
+      "cash": 20,
+      "in_kind": 4
+    },
+    "value": {
+      "cash": 2000000.0,
+      "in_kind": 240000.0
+    }
+  },
+  "qualified_brands": 60,
+  "targets": {
+    "effective_at": "2025-03-15 09:00:00",
+    "qualified_brands_goal": 55.0,
+    "confirmed_partnerships_goal": 28.0,
+    "target_version": "Sponsor revised plan"
+  }
+}
+B_snapshot {
+  "cutoff": "2025-04-20 23:59:59",
+  "opportunities": 58,
+  "stages": {
+    "partner_confirmed": 24,
+    "negotiating": 8,
+    "lost": 7,
+    "contacted": 6,
+    "prospecting": 6,
+    "proposal_sent": 6,
+    "withdrawn": 1
+  },
+  "confirmed_count": 24,
+  "confirmed_brands": 24,
+  "confirmed_value": 2240000.0,
+  "by_support": {
+    "count": {
+      "cash": 20,
+      "in_kind": 4
+    },
+    "value": {
+      "cash": 2000000.0,
+      "in_kind": 240000.0
+    }
+  },
+  "qualified_brands": 60,
+  "targets": {
+    "effective_at": "2025-03-15 09:00:00",
+    "qualified_brands_goal": 55.0,
+    "confirmed_partnerships_goal": 28.0,
+    "target_version": "Sponsor revised plan"
+  }
+}
+B_detail {
+  "opportunity_brands": 57,
+  "support_type": {
+    "cash": 54,
+    "in_kind": 4
+  },
+  "interaction_events": {
+    "outreach_sent": 322,
+    "delivered": 322,
+    "replied": 131,
+    "meeting_held": 60,
+    "meeting_booked": 60,
+    "introduction_received": 30,
+    "web_inbound": 18,
+    "opt_out": 7
+  },
+  "interaction_attempts": 370,
+  "contacted_brands": 180,
+  "interaction_contacts": 202,
+  "responding_brands": 109,
+  "campaigns": [
+    {
+      "campaign_name": "Brand Discovery Email",
+      "channel": "email",
+      "objective": "Start conversations with relevant consumer brands",
+      "audience": "Uncontacted consumer-brand marketing teams",
+      "owner_name": "Kabir Shah",
+      "planned_start_at": "2025-01-20 09:00:00",
+      "planned_end_at": "2025-04-10 18:00:00",
+      "created_at": "2025-01-15 08:00:00",
+      "sponsor_campaign_id": "SC01",
+      "owner_id": "T02"
+    },
+    {
+      "campaign_name": "Warm Partner Introductions",
+      "channel": "introduction",
+      "objective": "Convert trusted introductions into qualified sponsor conversations",
+      "audience": "Brands introduced by alumni and existing partners",
+      "owner_name": "Riya Kapoor",
+      "planned_start_at": "2025-01-20 09:00:00",
+      "planned_end_at": "2025-04-10 18:00:00",
+      "created_at": "2025-01-15 08:00:00",
+      "sponsor_campaign_id": "SC02",
+      "owner_id": "T01"
+    },
+    {
+      "campaign_name": "Brand Leader LinkedIn",
+      "channel": "linkedin",
+      "objective": "Reach partnership decision makers and validate interest",
+      "audience": "Marketing and partnerships leaders",
+      "owner_name": "Riya Kapoor",
+      "planned_start_at": "2025-01-20 09:00:00",
+      "planned_end_at": "2025-04-10 18:00:00",
+      "created_at": "2025-01-15 08:00:00",
+      "sponsor_campaign_id": "SC03",
+      "owner_id": "T01"
+    },
+    {
+      "campaign_name": "Partner Interest Form",
+      "channel": "web_inbound",
+      "objective": "Qualify inbound sponsorship requests",
+      "audience": "Brands submitting the festival partner form",
+      "owner_name": "Kabir Shah",
+      "planned_start_at": "2025-01-20 09:00:00",
+      "planned_end_at": "2025-04-10 18:00:00",
+      "created_at": "2025-01-15 08:00:00",
+      "sponsor_campaign_id": "SC04",
+      "owner_id": "T02"
+    },
+    {
+      "campaign_name": "Creator Network Referrals",
+      "channel": "introduction",
+      "objective": "Find relevant brands through creator relationships",
+      "audience": "Brands referred by creators and community partners",
+      "owner_name": "Nisha Rao",
+      "planned_start_at": "2025-01-20 09:00:00",
+      "planned_end_at": "2025-04-10 18:00:00",
+      "created_at": "2025-01-15 08:00:00",
+      "sponsor_campaign_id": "SC05",
+      "owner_id": "T05"
+    },
+    {
+      "campaign_name": "Past Conversation Revival",
+      "channel": "email",
+      "objective": "Restart dormant sponsor conversations",
+      "audience": "Previously researched brands without a current response",
+      "owner_name": "Kabir Shah",
+      "planned_start_at": "2025-01-20 09:00:00",
+      "planned_end_at": "2025-04-10 18:00:00",
+      "created_at": "2025-01-15 08:00:00",
+      "sponsor_campaign_id": "SC06",
+      "owner_id": "T02"
+    }
+  ],
+  "activations": [
+    {
+      "brand_name": "Beardo",
+      "opportunity_name": "Beardo festival partnership",
+      "attendee_campaign_name": "Creator Partners",
+      "activation_note": "Sponsor-supported attendee campaign activation. This link records an association; it does not establish incremental visitor impact.",
+      "linked_at": "2025-03-10 12:00:00",
+      "activation_id": "L001",
+      "brand_id": "A001",
+      "opportunity_id": "O001",
+      "attendee_campaign_id": "C03"
+    },
+    {
+      "brand_name": "Mosaic Mobility",
+      "opportunity_name": "Mosaic Mobility festival partnership",
+      "attendee_campaign_name": "College Partnerships",
+      "activation_note": "Sponsor-supported attendee campaign activation. This link records an association; it does not establish incremental visitor impact.",
+      "linked_at": "2025-04-03 12:00:00",
+      "activation_id": "L002",
+      "brand_id": "A003",
+      "opportunity_id": "O004",
+      "attendee_campaign_id": "C04"
+    },
+    {
+      "brand_name": "Maple Devices",
+      "opportunity_name": "Maple Devices festival partnership",
+      "attendee_campaign_name": "Community Groups",
+      "activation_note": "Sponsor-supported attendee campaign activation. This link records an association; it does not establish incremental visitor impact.",
+      "linked_at": "2025-03-02 12:00:00",
+      "activation_id": "L003",
+      "brand_id": "A006",
+      "opportunity_id": "O007",
+      "attendee_campaign_id": "C07"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# secrets and local state
+.env
+**/.env
+*.db
+growth-center/data/
+.claude/
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+# third-party documents (not ours to publish)
+jd/
+IIT Madras - RISA Labs Growth APM Assignment.pdf
+dataset/Sponsor Dataset.xlsx

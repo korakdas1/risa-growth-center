@@ -1,0 +1,24 @@
+engagement event types Counter({'page_visit': 3500, 'registration_start': 3075, 'brochure_download': 1818, 'nurture_email_sent': 1400, 'nurture_email_opened': 992, 'nurture_email_clicked': 409, 'opted_out': 229, 'event_question_submitted': 227})
+first_touch_source Counter({('campaign', 'C02'): 960, ('campaign', 'C01'): 600, ('campaign', 'C04'): 500, ('campaign', 'C03'): 490, ('campaign', 'C05'): 410, ('campaign', 'C06'): 290, ('campaign', 'C07'): 250, ('walk_in', None): 125})
+Campus Ambassadors     spend   42000 imp  136929 clk  4862 ses  3685 rstart   968 | ident  600 eng  600 reg  520 {'confirmed': 480, 'cancelled': 23, 'waitlisted': 13, 'interested': 4} att  390 | reg/ident 0.87 att/reg 0.75 ₹/att 108
+Paid Social            spend   93000 imp  325693 clk  6867 ses  5282 rstart  1145 | ident  960 eng  960 reg  680 {'confirmed': 580, 'cancelled': 60, 'waitlisted': 30, 'interested': 10} att  340 | reg/ident 0.71 att/reg 0.50 ₹/att 274
+Creator Partners       spend   59000 imp  209666 clk  5274 ses  4066 rstart   720 | ident  490 eng  490 reg  350 {'confirmed': 290, 'waitlisted': 18, 'cancelled': 36, 'interested': 6} att  175 | reg/ident 0.71 att/reg 0.50 ₹/att 337
+College Partnerships   spend   31000 imp  150205 clk  6736 ses  5246 rstart   841 | ident  500 eng  500 reg  450 {'confirmed': 420, 'cancelled': 18, 'waitlisted': 9, 'interested': 3} att  385 | reg/ident 0.90 att/reg 0.86 ₹/att 81
+Student Referrals      spend   19000 imp   72438 clk  3453 ses  2575 rstart   679 | ident  410 eng  410 reg  350 {'confirmed': 320, 'cancelled': 18, 'waitlisted': 9, 'interested': 3} att  275 | reg/ident 0.85 att/reg 0.79 ₹/att 69
+Organic Search         spend   14000 imp   68402 clk  2404 ses  1893 rstart   714 | ident  290 eng  290 reg  250 {'confirmed': 225, 'cancelled': 17, 'interested': 2, 'waitlisted': 6} att  195 | reg/ident 0.86 att/reg 0.78 ₹/att 72
+Community Groups       spend   16000 imp   65682 clk  2474 ses  1898 rstart   481 | ident  250 eng  250 reg  200 {'confirmed': 185, 'cancelled': 11, 'interested': 1, 'waitlisted': 3} att  165 | reg/ident 0.80 att/reg 0.82 ₹/att 97
+(no campaign)          spend       0 imp       0 clk     0 ses     0 rstart     0 | ident  125 eng    0 reg    0 {} att  125 | reg/ident 0.00 att/reg 125.00 ₹/att 0
+regs by ISO week [(4, 36), (5, 110), (6, 200), (7, 279), (8, 300), (9, 249), (10, 174), (11, 258), (12, 324), (13, 354), (14, 346), (15, 170)]
+show by lead days {'22-45': (813, 0.7), '0-7': (328, 0.72), '46+': (965, 0.64), '8-21': (694, 0.73)}
+show by status {'confirmed': (2500, 1925), 'cancelled': (183, 0), 'interested': (29, 0), 'waitlisted': (88, 0)}
+distinct admitted per day (all types) {'2025-04-12': 1470, '2025-04-13': 1345}
+peak hourly admits [((datetime.date(2025, 4, 12), 18), 400), ((datetime.date(2025, 4, 12), 11), 253), ((datetime.date(2025, 4, 13), 11), 205), ((datetime.date(2025, 4, 12), 12), 185)]
+Campus Ambassadors     {'0-21': (149, 0.8), '22-45': (141, 0.8), '46+': (190, 0.83)}
+Paid Social            {'0-21': (95, 0.58), '22-45': (148, 0.62), '46+': (337, 0.57)}
+Creator Partners       {'0-21': (122, 0.61), '22-45': (101, 0.58), '46+': (67, 0.63)}
+College Partnerships   {'0-21': (231, 0.91), '22-45': (108, 0.94), '46+': (81, 0.9)}
+Student Referrals      {'0-21': (181, 0.86), '22-45': (106, 0.89), '46+': (33, 0.76)}
+Organic Search         {'0-21': (65, 0.82), '22-45': (50, 0.9), '46+': (110, 0.88)}
+Community Groups       {'0-21': (78, 0.92), '22-45': (72, 0.85), '46+': (35, 0.91)}
+clicked 209 0.77 | not 2291 0.77
+opened 416 0.77 | not 2084 0.77

@@ -1,0 +1,121 @@
+{
+  "A": {
+    "Read me": {
+      "raw": 8,
+      "deduped": 8,
+      "removed": 0
+    },
+    "Field guide": {
+      "raw": 86,
+      "deduped": 86,
+      "removed": 0
+    },
+    "Event": {
+      "raw": 1,
+      "deduped": 1,
+      "removed": 0
+    },
+    "Targets": {
+      "raw": 2,
+      "deduped": 2,
+      "removed": 0
+    },
+    "Campaigns": {
+      "raw": 7,
+      "deduped": 7,
+      "removed": 0
+    },
+    "Daily Marketing": {
+      "raw": 483,
+      "deduped": 481,
+      "removed": 2
+    },
+    "People": {
+      "raw": 3685,
+      "deduped": 3685,
+      "removed": 0
+    },
+    "Interest and Engagement": {
+      "raw": 11650,
+      "deduped": 11650,
+      "removed": 0
+    },
+    "Registrations": {
+      "raw": 2840,
+      "deduped": 2840,
+      "removed": 0
+    },
+    "Registration History": {
+      "raw": 5911,
+      "deduped": 5907,
+      "removed": 4
+    },
+    "Check-ins": {
+      "raw": 3390,
+      "deduped": 3370,
+      "removed": 20
+    }
+  },
+  "B": {
+    "Read me": {
+      "raw": 8,
+      "deduped": 8,
+      "removed": 0
+    },
+    "Field guide": {
+      "raw": 87,
+      "deduped": 87,
+      "removed": 0
+    },
+    "Event": {
+      "raw": 1,
+      "deduped": 1,
+      "removed": 0
+    },
+    "Targets": {
+      "raw": 2,
+      "deduped": 2,
+      "removed": 0
+    },
+    "Brands": {
+      "raw": 180,
+      "deduped": 180,
+      "removed": 0
+    },
+    "Sponsor contacts": {
+      "raw": 270,
+      "deduped": 270,
+      "removed": 0
+    },
+    "Sponsor campaigns": {
+      "raw": 6,
+      "deduped": 6,
+      "removed": 0
+    },
+    "Sponsor interactions": {
+      "raw": 953,
+      "deduped": 950,
+      "removed": 3
+    },
+    "Brand qualification": {
+      "raw": 434,
+      "deduped": 433,
+      "removed": 1
+    },
+    "Partner opportunities": {
+      "raw": 58,
+      "deduped": 58,
+      "removed": 0
+    },
+    "Opportunity history": {
+      "raw": 230,
+      "deduped": 228,
+      "removed": 2
+    },
+    "Sponsor activations": {
+      "raw": 3,
+      "deduped": 3,
+      "removed": 0
+    }
+  }
+}
