@@ -1,6 +1,6 @@
 # Growth Center: 2-minute demo script
 
-Use it as a voice-over for a screen recording, or follow it live. The silent captioned video next to this file (`growth-center-demo.mp4`) shows the same steps on the live app.
+Use it as a voice-over for a screen recording, or follow it live. The silent captioned video next to this file (`growth-center-demo.mp4`, 93 s) shows the same steps on the live app. It was captured with `capture.py` (headless Chrome, a fresh private workspace, reset at the end) and assembled with `build_video.py` (ffmpeg).
 
 | Time | Do this | Say this |
 |---|---|---|
@@ -9,8 +9,8 @@ Use it as a voice-over for a screen recording, or follow it live. The silent cap
 | 0:35 | Follow-up: *"Is Paid Social's low show rate about timing?"* | "It remembers the conversation. Show rate is 57–62% in every lead-time bucket, so timing doesn't explain it, and it says that's an association, not proof of cause." |
 | 0:50 | *"Which age group attends most?"* | "When the data can't answer, it says so: there's no age field. It offers what the data does support." |
 | 1:00 | *"Draft a task for Arjun to switch Paid Social to retargeting only."* | "It drafts a task card with the evidence. Nothing is created yet." |
-| 1:08 | *"What happens if I confirm it?"* | "A question isn't a yes. The server refuses to create anything until I confirm plainly or press the button." |
+| 1:08 | *"What happens if I confirm it?"* | "A question isn't a yes, so nothing is created. Even if the model tried, the server would refuse anything but a plain confirmation or the button." |
 | 1:15 | Press **Confirm** on the card, then open **Tasks** | "Now it's on the board, marked AI. The dashed cards are the Slide 2–3 plan, proposed but not accepted. I accept one and it moves to To do." |
 | 1:30 | **Data** → daily_marketing → double a Paid Social spend row | "Graders can change the data. I double one Paid Social spend row…" |
-| 1:40 | Chat: *"What is Paid Social's cost per attendee now?"* | "…and the dashboard and the chatbot both use the new number. Nothing is cached." |
+| 1:40 | Chat: *"What is Paid Social's cost per attendee now?"* | "…and the dashboard and the chatbot both use the new number, nothing is cached. It says the data changed and the earlier ₹274 was right for the data at the time, instead of calling it a mistake." |
 | 1:50 | **Data** → **Start a fresh workspace** | "Each browser has its own copy of the data, saved across refreshes and restarts, and I can reset mine at any time. That's the loop: measure, diagnose, decide, act, and re-check when the data changes." |

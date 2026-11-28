@@ -5,7 +5,9 @@
 | Deliverable | Where |
 |---|---|
 | Three-slide PDF | [`slides/Growth-Strategy.pdf`](slides/Growth-Strategy.pdf) |
-| Working product | [`growth-center/`](growth-center/): dashboard, campaign and task manager, and an embedded AI analyst. Setup is below. |
+| **Live app** | **https://campusfest-growth-center-production.up.railway.app** (each browser gets its own private copy of the data; nothing you change affects other visitors) |
+| Backup demo | [`demo/growth-center-demo.mp4`](demo/growth-center-demo.mp4) (93 s, silent, captioned, recorded on the live app) and the 2-minute script [`demo/DEMO.md`](demo/DEMO.md) |
+| Working product (code) | [`growth-center/`](growth-center/): dashboard, campaign and task manager, and an embedded AI analyst. Setup is below. |
 | Slide content with full backup | [`model/SLIDE1.md`](model/SLIDE1.md), [`model/SLIDE2.md`](model/SLIDE2.md), [`model/SLIDE3.md`](model/SLIDE3.md) |
 | Calculations | [`model/`](model/) scripts and their saved outputs, plus [`growth-center/calc.py`](growth-center/calc.py), the shared library |
 
@@ -190,7 +192,7 @@ The container keeps every database under `/data`, so **a persistent disk must be
 6. `python deploy_check.py https://<app> chat`: one streamed question (about 1 cent). Progress lines must arrive before the answer (otherwise the host's proxy is buffering), and the turn must finish without a proxy timeout.
 7. In a browser: Overview, Tasks (Accept a proposed task), Data (edit a value, then "Start a fresh workspace"), and one chat with a task draft confirmed by the button.
 
-Steps 4–5 passed against a local Docker container built from the final code with a volume (no key there, so only the key check failed, as expected), and steps 4–6 against the local server. Steps 1–3 and 7 happen on the host.
+All of steps 4–7 passed on the live Railway deployment (29 Nov 2026), including a restart between `before` and `after`; see the [test report](growth-center/tests/TEST_REPORT.md#live-deployment-railway). They also passed against the local server and a local Docker container.
 
 ### Demo workflow (one complete insight → action loop)
 

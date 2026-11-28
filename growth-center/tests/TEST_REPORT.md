@@ -29,13 +29,36 @@ Everything below was run on this code. Offline tests use a scripted stand-in for
 
 **Live check on gpt-6.1-terra:** 10 / 10, twice (median 5 s, about $0.04 each); the second run was on the allowlist guard. The two-drafts scenario (q21) also passed 3/3 on the allowlist guard. Two earlier runs scored 8/10 and 9/10 only because of checker false negatives ("ages aren't in the data", "don't include people's ages", and a correctly labelled sentence flagged for containing the word "signal"); the checkers were fixed and the saved answers re-scored.
 
-**Offline suite:** **101 / 101 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, and 1 for old saved chats).
+**Offline suite:** **103 / 103 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, 1 for old saved chats, and 2 from the live deployment below).
 
 **API usage since the Phase 1 report (measured):** gpt-5.4-mini evaluation $0.344, gpt-6.1-terra evaluation $0.413, four gpt-6.1-terra live checks $0.167, q21 rerun $0.059. About $0.98, so about **$1.62 measured for the day** in total (plus a few unmetered streamed test questions, well under $0.05).
 
 **Test-data bug found and fixed:** the "new campaign" workbook used person IDs N0000–N0029, but the dataset already has internal people N0001–N0040, so 29 of the 30 new people were dropped as duplicate IDs. App and oracle still agreed (both deduplicate the same way), so no check was wrong, but the scenario was thinner than described (C08 had 1 attendee, Rs 20,000 per attendee). IDs are now collision-free (C08P…): C08 has 30 identified, 20 confirmed, 15 attended, Rs 1,333 per attendee. The earlier q17 results used the thin version.
 
 **Deployment checks:** `deploy_check.py` before → restart → after passed against a local Docker container built from the final code with a volume and no key (so only the key check failed, as expected). before / after / chat passed against the local server: health, key, isolation, cookie flags, page revalidation, original numbers, 13 plan tasks, a change surviving a restart, and streamed progress arriving before the answer (first tool line at 2.0 s, answer at 5.6 s).
+
+## Live deployment (Railway)
+
+**URL:** https://campusfest-growth-center-production.up.railway.app. Railway Hobby, one instance, 5 GB volume at `/data`, gpt-6.1-terra, deployed from `main`.
+
+| Check (`deploy_check.py`) | Result |
+|---|---|
+| `before`: health, key, model, isolated workspaces, cookie `HttpOnly; SameSite=Lax; Secure`, page revalidation, original numbers (2,050 / ₹2,74,000), 13 proposed plan tasks, a change hidden from a second visitor | 12/12 pass |
+| Restart in Railway's dashboard, then `after` | The change survived; plan tasks not duplicated |
+| `chat`: one streamed question | Grounded answer (Student Referrals, ₹69); first progress line at 3.1 s, answer at 4.8 s (no proxy buffering, no timeout) |
+| `full`: changed workbook vs the oracle, chatbot, confirmation, reset | 11/11 pass on the fixed build: spend ₹3,87,000 and 2,065 attendees match; Paid Social ₹547 and C08 ₹1,333 match; the chatbot quotes ₹547 and refuses the age question; "What happens if I confirm proposal 1?" creates nothing; "Yes, create the task." creates exactly one; reset restores everything. The whole phase took 37 s |
+| Browser walkthrough (headless Chrome on the live URL, 15 steps) | Overview, streamed progress, verdicts, follow-up, refusal, draft, question, Confirm button, Tasks (Accept), data edit, Campaigns recompute, re-asked number, fresh workspace. All behaved as captioned in `demo/growth-center-demo.mp4` |
+
+**Bugs the live deployment exposed, both fixed and redeployed:**
+
+| Bug | Cause | Fix | Test |
+|---|---|---|---|
+| **Uploading a workbook froze the whole app** (502 after more than 2 minutes; even health checks hung) | `bump()` read the data version on a second connection, which waited out the import's write lock (5 s) and then silently read 0, resetting the version after every upload. The async upload ran the import on the event loop, blocking the single worker, and Railway's slower CPU made it far worse | Read on the same connection; run the import on a worker thread. Local import 7.5 s → 2.4 s; on Railway the full phase now takes 37 s in total | `test_import_is_fast_and_moves_the_data_version` |
+| **After a data edit, the analyst called its earlier, then-correct answer a mistake** ("Correction: I previously said Rs 274…") | Earlier tool results are stubbed, so the model only saw two different numbers and invented a reason | The prompt now lists data changes since the user's previous message and says to report them as data changes. Live: "The data changed since my earlier answer: a marketing-spend record was edited from Rs 9,600 to Rs 1,02,600. The earlier Rs 274 figure was correct for the data at that time." | `test_analyst_is_told_when_data_changed_between_turns`; live check re-answer |
+
+**API usage for live verification and the demo:** each `full` deploy check is about $0.02 (measured: 45,665 input tokens, 27,374 cached, 698 output), plus four more live checks at about $0.04 each, the q21 rerun ($0.06) and three demo captures (not metered, about 7 questions each). Roughly $0.4 more, so **about $2 for the whole day** at list price. The OpenAI usage dashboard is the authoritative total.
+
+**Network note:** about 1 in 8 connections from this machine to Railway's US East edge hung at the connection step (the request never reached the app). The deploy check now retries failed connections only. Graders in India may see an occasional slow first load; moving the service to Railway's Singapore region would help.
 
 ---
 
