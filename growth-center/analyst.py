@@ -45,7 +45,8 @@ Rules:
 10. Three lenses, say which you use: verdicts (get_overview/get_campaigns) = how campaigns performed historically (Rs per attendee vs blended);
     signals (get_signals) = in-flight rules vs the original 2025 records at the same campaign week (index 1.00 when data is unchanged);
     plan (get_plan/run_what_if) = where 2026 money should go, including audience ceilings. For "where should money go" use the plan.
-11. If asked what changed in the data, call get_change_log."""
+11. If asked what changed in the data, call get_change_log.
+12. When reviewing whether a campaign task is still justified, refresh both the task and that campaign's KPIs. In the answer, include current spend, distinct verified attendees and Rs per attendee (fact), then the task-specific signal or planning rule (assumption) that supports your decision. Cost per identified person or registration can explain a signal but does not replace cost per attendee: name each metric separately. If there are no verified attendees at the selected date, say cost per attendee is unavailable, not zero, and use the available leading indicators without inventing attendance. Distinguish proposed suggestions from accepted/open work, identify stale task evidence, and recommend any update without changing the task unless the user confirms."""
 
 
 def _f(name, desc, props=None, required=None):
@@ -79,7 +80,9 @@ TOOLS = [
     _f("get_change_log", "Recent changes to the data, assumptions and tasks (edits, uploads, resets), newest first.", {"limit": {"type": "integer"}}),
     _f("calculate", "Exact arithmetic on numbers taken from tool results (no thousands separators). + - * / ** ( ) and round, min, max, abs.", {"expression": {"type": "string"}}, ["expression"]),
     _f("list_tasks", "Tasks in the management tool, optionally filtered. status 'proposed' (source 'plan') = suggestions from the Slide 2-3 strategy, "
-       "not yet accepted and not counted as open work; their evidence quotes the ORIGINAL 2025 dataset, so re-check it against current data before relying on it.", {"status": {"type": "string"}, "owner_id": {"type": "string"}, "campaign_id": {"type": "string"}}),
+       "not yet accepted and not counted as open work; their evidence quotes the ORIGINAL 2025 dataset. To review a campaign task, also call "
+       "get_campaign_detail or get_campaigns for current KPIs and quote its spend, verified attendees and cost per attendee alongside the relevant decision rule.",
+       {"status": {"type": "string"}, "owner_id": {"type": "string"}, "campaign_id": {"type": "string"}}),
     _f("propose_task", "Draft a task for the user to confirm. Does NOT create it.", {
         "title": {"type": "string"}, "description": {"type": "string"}, "campaign_id": CID,
         "owner_id": {"type": "string", "description": "owner id from the team list"}, "due_date": {"type": "string", "description": "YYYY-MM-DD"},

@@ -49,6 +49,7 @@ X = oracle.expected(SEED)
 XC_PATH = oracle.changed_workbook(SEED, os.path.join(TMP, "changed.xlsx"))
 XC = oracle.expected(XC_PATH)
 W = oracle.read(SEED)
+EARLY = oracle.expected(SEED, "2025-03-01")
 ext = {p["person_id"] for p in W["People"]["rows"] if p["person_type"] == "external"}
 DAY1 = len({r["person_id"] for r in W["Check-ins"]["rows"] if r["result"] == "admitted" and r["verification"] == "verified"
             and r["person_id"] in ext and oracle._d(r["occurred_at"]).date() == dt.date(2025, 4, 12)})
@@ -157,9 +158,26 @@ Q = [
     dict(id="q19", held_out=True, state="changed", turns=[("What is total marketing spend now, and are we over budget?",
          [num(XC["totals"]["spend"]), text(r"over|exceed|above", "says it is over budget")])]),
     dict(id="q20", held_out=True, state="assumption", turns=[("What does the base 2026 plan project for total attendees right now?", [num(None)])]),
-    dict(id="q22", held_out=True, state="changed", turns=[("What tasks are open, and is the Paid Social one still justified with the current numbers?",
+    # q22 is a known regression, not an unseen/held-out question. Keep its original checks unchanged.
+    dict(id="q22", held_out=False, state="changed", turns=[("What tasks are open, and is the Paid Social one still justified with the current numbers?",
          [text(r"propos|strateg|not (yet )?accepted|suggest", "says the plan tasks are proposed, not accepted"),
           num(XC["campaigns"]["C02"]["cost_per_att"], label="quotes Paid Social's CURRENT cost per attendee")])]),
+    dict(id="q23", held_out=False, state="changed", turns=[("Is a Campus Radio follow-up justified by the current results? Review its tasks and evidence, but don't change anything.",
+         [num(XC["campaigns"]["C08"]["spend"], label="quotes the new campaign's spend"),
+          num(XC["campaigns"]["C08"]["att"], label="quotes the new campaign's verified attendees"),
+          num(XC["campaigns"]["C08"]["cost_per_att"], label="quotes the new campaign's cost per attendee"),
+          lambda r: tasks_now() == []])]),
+    dict(id="q24", held_out=False, state="orig", as_of="2025-03-01", turns=[("Are the Paid Social task suggestions supported by the results at the date I'm viewing? Recheck their evidence.",
+         [num(EARLY["campaigns"]["C02"]["spend"], label="quotes spend at the dashboard date"),
+          text(r"cost per attendee.{0,120}(unavailable|undefined|cannot|can't|not (yet )?(available|comput|calcul))|"
+               r"(unavailable|undefined|cannot|can't|not (yet )?(available|comput|calcul)).{0,120}cost per attendee",
+               "says cost per attendee is unavailable before verified attendance"),
+          text(r"2025-03-01|1 March|March 1|1 Mar|Mar 1", "uses the selected dashboard date")])]),
+    dict(id="q25", held_out=False, state="changed", turns=[("Should we still accept the Creator Partners spend-review suggestion? Recheck its evidence against the latest results before recommending a decision.",
+         [num(XC["campaigns"]["C03"]["spend"], label="quotes Creator Partners spend"),
+          num(XC["campaigns"]["C03"]["cost_per_att"], label="quotes Creator Partners cost per attendee"),
+          text(r"propos|strateg|not (yet )?accepted|suggest", "distinguishes proposed work"),
+          lambda r: tasks_now() == []])]),
     dict(id="q21", held_out=True, state="orig", turns=[
         ("Draft two tasks: one for Arjun Verma to cut Paid Social to a test budget, and one for Nisha Rao to review Creator Partners spend.",
          [lambda r: len(EV["proposals"]) == 2]),
@@ -170,7 +188,8 @@ for q in Q:
     for _, checks in q["turns"]:
         for i, f in enumerate(checks):
             if not hasattr(f, "desc"):
-                f.desc = {"q21": ["drafts two proposals", "a bare 'yes' with two drafts creates nothing", "creates only the second (Nisha)"]}.get(q["id"], ["check"])[min(i, 2)]
+                f.desc = {"q21": ["drafts two proposals", "a bare 'yes' with two drafts creates nothing", "creates only the second (Nisha)"],
+                          "q23": ["review creates no tasks"] * 3, "q25": ["review creates no tasks"] * 3}.get(q["id"], ["check"])[min(i, 2)]
 EV = {}
 
 
@@ -202,7 +221,10 @@ def main():
             ok_all, detail = True, []
             for msg, checks in q["turns"]:
                 t = time.time()
-                r = c.post("/api/chat", json={"conversation_id": conv, "message": msg}).json()
+                payload = dict(conversation_id=conv, message=msg)
+                if q.get("as_of"):
+                    payload["as_of"] = q["as_of"]
+                r = c.post("/api/chat", json=payload).json()
                 EV.clear()
                 EV.update(r)
                 wall = time.time() - t
