@@ -190,7 +190,7 @@ Live evaluation runs, in order:
 - **Codex findings:** the dataset review (`debate/`) and the code review (release update above) are both covered.
 - **Upload speed:** the 10× workbook was accepted and every endpoint answered, but upload and endpoint times were not separately benchmarked.
 
-## UI update (not yet deployed)
+## UI update (deployed as c8952b5 and verified live)
 
 | Check | Result |
 |---|---|
@@ -202,4 +202,6 @@ Live evaluation runs, in order:
 | Widths and themes | 1366×768 and 1440×900 in light and dark, and 375 px phone width with no sideways scroll |
 | Offline suite | 104 / 104 |
 
-The demo video and the live-URL walkthrough above still show the previous layout. Re-record after the next deploy.
+| Live, after the redeploy (Railway) | `deploy_check.py` before 12/12, after 2/2, chat 5/5 (first progress line at 3.3 s, answer at 6.6 s), full 11/11 (changed workbook vs the oracle, chatbot answers, the refusal, a question creates nothing, a plain yes creates one task, reset). OpenAI: 9 calls, 0 retries |
+| Live upload through the file input and a modal edit (headless Chrome) | All 4 checks passed |
+| Live walkthrough, 15 steps on the new layout | Every frame checked against its caption; `demo/growth-center-demo.mp4` rebuilt from these frames (93 s) |
