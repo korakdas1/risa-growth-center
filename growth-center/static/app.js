@@ -34,10 +34,10 @@ function modal(title, fields, values = {}, okLabel = "Save") {
     $("#modal-body").innerHTML = `<h3>${esc(title)}</h3><div class="form">` + fields.map((f) => {
       const v = values[f.k] ?? f.v ?? "";
       const inp = f.type === "select"
-        ? `<select name="${f.k}">${f.options.map(([o, l]) => `<option value="${esc(o)}" ${String(o) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`
-        : f.type === "textarea" ? `<textarea name="${f.k}">${esc(v)}</textarea>`
-        : `<input name="${f.k}" type="${f.type || "text"}" value="${esc(v)}" ${f.req ? "required" : ""}>`;
-      return `<label for="${f.k}">${esc(f.l)}</label>${inp}`;
+        ? `<select id="field-${f.k}" name="${f.k}">${f.options.map(([o, l]) => `<option value="${esc(o)}" ${String(o) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`
+        : f.type === "textarea" ? `<textarea id="field-${f.k}" name="${f.k}">${esc(v)}</textarea>`
+        : `<input id="field-${f.k}" name="${f.k}" type="${f.type || "text"}" value="${esc(v)}" ${f.req ? "required" : ""}>`;
+      return `<label for="field-${f.k}">${esc(f.l)}</label>${inp}`;
     }).join("") + `</div>`;
     $("#modal-ok").textContent = okLabel;
     const d = $("#modal");
@@ -75,11 +75,13 @@ function hero(o) {  // the actual attendance result against its goal: short of i
   return `<div class="card hero"><div class="eyebrow">${esc(o.event.name || "Festival")}: actual attendees${state.asof ? `, as of ${esc(o.as_of)}` : ""} ${tag("fact")}</div>
     <div class="big">${n0(T.attendees)}${gap != null ? ` <small>of ${n0(g.target)}</small>` : ""}</div>${status}
     ${gap != null ? `<div class="bar"><i style="width:${Math.min(100, (g.pct_of_target || 0) * 100)}%"></i></div><div class="muted small-text">${pct(g.pct_of_target, 1)} of the goal</div>` : ""}
+    <button class="link explain-link" data-explain="attendees">Explain this number</button>
     <div class="s">Unique verified people, including ${n0(T.walkins)} walk-ins. These are recorded results; 2026 projections are under <button class="link" data-go="decide">Decide &amp; plan</button>.</div></div>`;
 }
 V.overview = async () => {
   const o = (state.ov = await api(q("/api/overview"))), T = o.totals, tg = Object.fromEntries((o.targets.rows || []).map((r) => [r.metric, r]));
-  const card = (k, v, s, p) => `<div class="card"><div class="k">${k} ${tag("fact")}</div><div class="v">${v}</div><div class="s">${s}</div>${p != null ? `<div class="bar"><i style="width:${Math.min(100, p * 100)}%"></i></div>` : ""}</div>`;
+  const metric = { Registrations: 'registrations', 'Identified people': 'identified', 'Marketing spend': 'spend', '₹ per attendee': 'cost_per_att', 'Show rate': 'show_rate' };
+  const card = (k, v, s, p) => `<div class="card"><div class="k">${k} ${tag("fact")}</div><div class="v">${v}</div><div class="s">${s}</div>${p != null ? `<div class="bar"><i style="width:${Math.min(100, p * 100)}%"></i></div>` : ""}<button class="link explain-link" data-explain="${metric[k]}">Explain calculation</button></div>`;
   const vs = (m) => tg[m] ? `${pct(tg[m].pct_of_target)} of the ${n0(tg[m].target)} goal` : "no goal on this date";
   return `<h2>Overview</h2><p class="sub">${esc(o.event.name || "")}, records as of ${esc(o.as_of)}. Attendees are verified, admitted external people: staff, internal and test records are excluded and duplicates removed.</p>
   ${intro()}
@@ -215,6 +217,7 @@ async function campaignDetail(cid) {
   $("#camp-detail").innerHTML = `<div class="panel" style="margin-top:12px"><h3>${esc(k.campaign)} <span class="muted">${esc(cid)} · ${esc(k.channel || "")} · owner ${esc(k.owner || "–")}</span>
     <button class="ghost small" id="edit-camp">Edit campaign</button><button class="ghost small" id="task-camp">+ Task</button></h3>
     <p class="muted">${esc(d.record.objective || "")}</p>
+    <button class="link explain-link" data-explain="cost_per_att" data-explain-campaign="${esc(cid)}">Explain ${rs(k.cost_per_att)} per attendee</button>
     <div class="two"><div><h4 class="ch">Spend and registrations per week ${tag("fact")}</h4><canvas id="c-camp"></canvas>
       <h4 class="ch">Cost per registration so far (cumulative) ${tag("fact")}</h4><canvas id="c-camp2"></canvas></div><div class="scroll">
       <table><tr><th class="l">Stage</th><th>This campaign</th><th>All campaigns</th><th>Gap</th></tr>${d.bottleneck.stages.map((s) => `<tr><td class="l">${esc(STAGE_LONG[s.stage] || s.stage)}</td><td>${pct(s.rate)}</td><td>${pct(s.portfolio)}</td><td>${s.gap_pp == null ? "–" : (s.gap_pp > 0 ? "+" : "") + s.gap_pp.toFixed(0) + " pts"}</td></tr>`).join("")}</table>
@@ -273,7 +276,7 @@ V.diagnose.after = async () => {
 };
 
 V.decide = async () => {
-  const [s, p] = await Promise.all([api(q("/api/signals")), api("/api/plan")]); state.plan = p;
+  const [s, p, saved] = await Promise.all([api(q("/api/signals")), api("/api/plan"), api('/api/plans')]); state.plan = p; state.savedPlans = saved;
   const sc = p.scenarios;
   const scard = (k, label) => `<div class="card"><div class="k">${label} ${tag("projection")}</div><div class="v">${n0(sc[k].total_attendees)}</div>
     <div class="s">${rs(sc[k].cost_per_att)} per attendee · ${pct(sc[k].total_attendees / p.actual_attendees - 1)} vs actual ${n0(p.actual_attendees)}<br>busiest day ~${n0(sc[k].capacity.busiest_day_people)} · peak hour ~${n0(sc[k].capacity.peak_hour_admits)} admits · ${sc[k].capacity.lanes_needed ?? "–"} lanes
@@ -294,9 +297,10 @@ V.decide = async () => {
   <div class="panel"><h3>What moves the stretch most ${tag("projection")}</h3><canvas id="c-tornado"></canvas></div></div>
   <div class="two" style="margin-top:12px"><div class="panel"><h3>2026 pace lines ${tag("projection")}</h3><p class="muted" style="font-size:12px">Expected campaign attendees needed with N weeks to go (registrations × each campaign's registration-to-attendance rate). There are no 2026 actuals yet.</p>
     <table><tr><th>Weeks to go</th><th>History share</th><th>Downside line</th><th>Stretch line</th></tr>${s.pace.rows.map((r) => `<tr><td>${r.weeks_to_go}</td><td>${pct(r.history_share)}</td><td>${n0(r.downside_line)}</td><td>${n0(r.stretch_line)}</td></tr>`).join("")}</table></div>
-  <div class="panel"><h3>What if… ${tag("projection")} <span class="muted">(not saved)</span></h3><div id="whatif">
+  <div class="panel"><h3>Build a comparison ${tag("projection")}</h3><p class="muted small-text">Preview an allocation, then save a named snapshot. Your active planning assumptions stay unchanged.</p><div id="whatif">
     <div class="scroll"><table><tr><th class="l">Campaign</th><th>2026 allocation ₹</th></tr>${state.meta.campaigns.map((c) => `<tr><td class="l">${esc(c.campaign_name)}</td><td><input type="number" step="1000" data-wi="${esc(c.campaign_id)}" value="${p.assumptions.find((a) => a.key === "allocation").value[c.campaign_id] ?? 0}" style="width:110px"></td></tr>`).join("")}</table></div>
-    <div class="toolbar" style="margin-top:8px"><label title="Cost per identified person rises with (spend ÷ 2025 spend) to this power">How fast costs rise with spend (e) <input type="number" step="0.05" id="wi-e" value="${p.assumptions.find((a) => a.key === "scenarios").value.base?.e ?? ""}" style="width:70px"></label><button id="wi-run">Run</button></div><div id="wi-out"></div></div></div></div>
+    <div class="toolbar" style="margin-top:8px"><label>Plan <select id="wi-scenario"><option value="stretch">Funded bets</option><option value="base">Base allocation only</option></select></label><label title="Cost per identified person rises with (spend ÷ 2025 spend) to this power">Cost escalation (e) <input type="number" min="0" max="2" step="0.05" id="wi-e" value="${p.assumptions.find((a) => a.key === "scenarios").value.base?.e ?? ""}" style="width:70px"></label><button id="wi-run">Preview plan</button></div><div id="wi-out" aria-live="polite"></div></div></div></div>
+  ${savedPlansPanel(saved)}
   <details class="panel adv" style="margin-top:12px"><summary><strong>Planning assumptions</strong> ${tag("assumption")} <span class="muted">the inputs behind every projection and rule: open to edit</span></summary>
   <p class="toolbar" style="margin-top:10px"><button class="ghost small" id="as-reset">Reset to defaults</button></p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
     ${p.assumptions.map((a) => `<div class="card"><div class="k"><strong>${esc(a.key)}</strong>${tag("assumption")}</div><div class="s">${esc(a.note || "")}</div>
@@ -309,10 +313,14 @@ V.decide.after = async () => {
   $("#wi-run").onclick = async () => {
     const allocation = {}; document.querySelectorAll("[data-wi]").forEach((i) => allocation[i.dataset.wi] = Number(i.value) || 0);
     const changes = { allocation }; const e = $("#wi-e").value; if (e !== "") changes.e = Number(e);
-    const r = await api("/api/whatif", { method: "POST", body: { changes, scenario: "stretch" } });
-    $("#wi-out").innerHTML = `<p><strong>${n0(r.before.total_attendees)} → ${n0(r.after.total_attendees)}</strong> attendees (${r.delta_attendees >= 0 ? "+" : ""}${n0(r.delta_attendees)}) · budget ${rs(r.before.budget)} → ${rs(r.after.budget)} · ${rs(r.after.cost_per_att)} per attendee
-      ${r.skipped.length ? `<br><span class="overdue">Not projected: ${r.skipped.map((x) => esc(x.campaign)).join(", ")}</span>` : ""}</p>`;
+    try {
+      const scenario = $('#wi-scenario').value;
+      const r = await api('/api/plans/preview', { method: 'POST', body: { changes, scenario } });
+      state.planPreview = { changes, scenario, data_mark: r.data_mark };
+      $('#wi-out').innerHTML = planPreviewHTML(r.result);
+    } catch (e) { toast(e.message); }
   };
+  $('#whatif').oninput = () => { state.planPreview = null; $('#wi-out').innerHTML = '<p class="muted">Inputs changed. Preview again before saving.</p>'; };
   document.querySelectorAll("[data-as-save]").forEach((b) => b.onclick = async () => {
     const k = b.dataset.asSave;
     try { await api(`/api/assumptions/${k}`, { method: "PUT", body: { value: JSON.parse($(`[data-as="${k}"]`).value) } }); toast(`${k} saved`); refresh(); }
@@ -327,12 +335,14 @@ function taskCard(t) {
   return `<div class="task ${t.status === "proposed" ? "proposed" : ""}"><div class="t">${esc(t.title)} ${badge}</div>
     <div class="m">${esc(t.owner_name || "Unassigned")} · ${esc(t.campaign_id || "no campaign")} · <span class="${late ? "overdue" : ""}">${t.due_date ? "due " + esc(t.due_date) : "no due date"}</span> · ${esc(t.priority)}</div>
     ${t.description ? `<div class="ev clamp">${esc(t.description)}</div>` : ""}${t.evidence ? `<details class="ev"><summary>Evidence</summary><div class="muted">${esc(t.evidence)}</div></details>` : ""}
-    <div class="row-actions" style="margin-top:6px">${t.status === "proposed" ? `<button class="small" data-accept="${t.id}">Accept</button>` : ""}<select data-status="${t.id}">${[["proposed", "Proposed"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]].map(([k, l]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${l}</option>`).join("")}</select>
+    ${taskReviewBadge(t.id)}
+    <div class="row-actions" style="margin-top:6px">${t.status === "proposed" ? `<button class="small" data-accept="${t.id}">Accept</button>` : ""}<select aria-label="Status for ${esc(t.title)}" data-status="${t.id}">${[["proposed", "Proposed"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]].map(([k, l]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${l}</option>`).join("")}</select>
     <button class="ghost small" data-edit="${t.id}">Edit</button><button class="ghost small" data-del="${t.id}">Delete</button></div></div>`;
 }
 V.tasks = async () => {
   const f = state.taskFilter || {};
-  const t = await api(`/api/tasks?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`);
+  const [t, reviews] = await Promise.all([api(`/api/tasks?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`), api('/api/task-reviews')]);
+  state.taskReviews = Object.fromEntries(reviews.map(r => [r.task_id, r]));
   state.tasks = t;
   const cols = [["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]], prop = t.filter((x) => x.status === "proposed");
   return `<h2>Tasks</h2><p class="sub">Who does what, by when. Tasks the AI analyst drafts appear here only after you confirm them.</p>
@@ -452,6 +462,7 @@ function movedBanner() {
 }
 
 async function refresh(top = false) {
+  state.taskReviews = null; state.planPreview = null;
   state.charts.forEach((c) => c.destroy()); state.charts = [];
   $("#main").classList.add("busy");
   document.querySelectorAll("#tabs button[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
@@ -545,4 +556,4 @@ $("#chat-form").onsubmit = async (e) => {
   } catch (err) { wait.innerHTML = `<span class="overdue">${esc(err.message)}</span>`; }
 };
 
-(async () => { state.isolated = (await api("/api/health").catch(() => ({}))).isolated === true; await loadMeta(); if (innerWidth < 1440) openChat(false); /* laptops: the dashboard gets the full width; the analyst opens on demand */ await refresh(); await loadChat(); })();
+async function startApp() { state.isolated = (await api("/api/health").catch(() => ({}))).isolated === true; await loadMeta(); if (innerWidth < 1440) openChat(false); /* laptops: the dashboard gets the full width; the analyst opens on demand */ await refresh(); await loadChat(); }

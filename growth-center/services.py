@@ -245,7 +245,7 @@ EVENT_VIEWS = {
 }
 
 
-NOT_IN_DATA = ["ticket price or revenue", "age, gender, college or city of people", "any 2026 actual results (2026 is projection only)",
+NOT_IN_DATA = ["ticket price or revenue", "age, gender, college or city of people", "2026 actual results in the supplied historical workbook (forecast outputs are projections; separate experiment scorecards may contain labelled user observations)",
                      "venue capacity and entry lanes (placeholders)", "partner-college or ambassador counts",
                      "cost of anything except marketing spend", "competitor events", "why someone did or did not attend",
                      "how many unique people saw an ad: impressions and reported_reach are anonymous platform counts, and identified "

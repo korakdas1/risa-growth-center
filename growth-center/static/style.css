@@ -190,5 +190,39 @@ body:has(#chat.open) #chat-fab { display: none; }
 .moved li { margin: 2px 0; }
 h4.ch { font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 0 6px; display: flex; gap: 6px; align-items: center; }
 tr.total td { font-weight: 600; border-top: 1.5px solid var(--line); border-bottom: 0; }
+.strategy-link { font-size: 13px; color: var(--accent); padding: 5px 2px; }
+.explain-link { align-self: flex-start; display: block; font-size: 12px; margin-top: 8px; text-align: left; }
+#evidence-dialog { width: min(700px, calc(100vw - 32px)); max-height: 88vh; overflow: auto; }
+#evidence-dialog h2 { font-size: 24px; margin-top: 0; }
+#evidence-dialog textarea { display: block; width: 100%; min-height: 140px; margin-top: 6px; }
+#evidence-dialog form { margin-top: 16px; }
+#evidence-dialog li { margin: 6px 0; }
+.calculation { padding: 16px 20px; border-left: 3px solid var(--accent); background: var(--fact-bg); }
+.calculation strong { font-size: 30px; font-weight: 600; }
+.calculation p { margin: 6px 0 0; }
+.formula { font-size: 20px; font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--muted); padding: 10px 0; }
+.review-link { display: block; color: var(--accent); background: transparent; border: 0; padding: 5px 0; font-size: 12px; text-align: left; }
+.review-link.needs-review { color: var(--amber); font-weight: 600; }
+.review-warning { color: var(--amber); font-size: 13px; }
+#review-error { color: var(--red); }
+.saved-plans { margin-top: 16px; }
+.plan-preview { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.plan-preview > strong { font-size: 20px; }
+.plan-choices { display: flex; gap: 8px 20px; flex-wrap: wrap; padding: 8px 0 16px; }
+.plan-choices > div { display: flex; align-items: center; gap: 10px; }
+.plan-choices label { cursor: pointer; }
+.plan-choices input { width: auto; }
+.saved-plans th { min-width: 160px; }
+.saved-inputs { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 240px; overflow-y: auto; }
+.experiment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+.experiment-head { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.experiment-head h3 { margin: 0; }
+.experiment-card .hypothesis { font-size: 15px; line-height: 1.55; }
+.experiment-card dt { font-weight: 600; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.experiment-card dd { margin: 2px 0 0; }
+.experiment-results { padding: 12px 0; border-block: 1px solid var(--line); margin: 16px 0 8px; }
+.experiment-results p { margin: 6px 0; }
+@media (max-width: 1100px) { .experiment-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) { main { padding: 16px 16px 80px; } h2 { font-size: 22px; } .hero .big { font-size: 40px; }
   .panel { overflow-x: auto; } td.wrap { min-width: 160px; } }  /* wide tables scroll inside their panel, never the page */

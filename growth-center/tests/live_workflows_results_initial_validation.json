@@ -1,0 +1,174 @@
+[
+  {
+    "name": "task_review",
+    "message": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+    "reply": "**There are no accepted open tasks.** The task list contains 13 proposed plan suggestions, which are not yet open work.\n\n| Proposed work | Owner |\n|---|---|\n| College Partnerships (C04): Attendance Cup pilot, pilot gate and college field | Meera Iyer |\n| Paid Social (C02): commit-to-come split and reminder, retargeting pilot, weekly cost check | Arjun Verma |\n| Student Referrals (C05): Show-Up League pilot | Dev Malhotra |\n| Creator Partners (C03): cut-to-test decision | Nisha Rao |\n| Gate dry run, weekly signal review, opt-out guardrail and venue capacity check | Unassigned |\n\n**Paid Social cost check: keep it, but update its evidence.** Using the in-flight **signal lens**, current records show spend of **Rs 1,86,000**, **340 distinct verified attendees**, and **Rs 547 per attendee** (fact). Cost per identified person is **Rs 194** (fact), a separate leading metric.\n\nThe signal is red: its rule calls for cutting to the **Rs 28,000 floor** when cost per identified person reaches **Rs 97** for two consecutive weekly reads (assumption). The signal reports that the two-read condition is met. The task\u2019s quoted **Rs 97** historical cost is stale; its checkpoint had **Rs 93,000** spend and **Rs 274 per attendee** (fact). I recommend changing the proposal\u2019s evidence, not discarding the check.\n\nThe other Paid Social proposals also have changed-input checkpoints and need review; a changed checkpoint alone does not invalidate them. No task has been changed.\n\nThese are historical records through the end of the supplied workbook. The workbook contains no 2026 actuals; its 2026 forecasts are projections.",
+    "checks": {
+      "current_cpa": true,
+      "spend": true,
+      "attendees": true,
+      "proposed": true,
+      "no_error": true,
+      "tasks_unchanged": true
+    },
+    "seconds": 15.3,
+    "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_task_evidence",
+      "get_task_evidence",
+      "get_task_evidence",
+      "get_task_evidence"
+    ],
+    "usage": {
+      "api_calls": 3,
+      "retries": 0,
+      "prompt_tokens": 25914,
+      "completion_tokens": 564,
+      "reasoning_tokens": 34,
+      "cached_tokens": 12923,
+      "seconds": 15.3,
+      "model": "gpt-6.1-terra"
+    }
+  },
+  {
+    "name": "before_attendance",
+    "message": "Are the Paid Social task suggestions supported by the results at the date I am viewing? Recheck their evidence.",
+    "reply": "**As of 2025-03-01, keep the Paid Social (C02) cost-check suggestion; change the evidence on the other suggestions before relying on them.** The cost check is supported by the in-flight **signals** lens. The attendance and retargeting suggestions remain hypotheses, not demonstrated results at the date you\u2019re viewing.\n\nPaid Social had spent **Rs 52,800**, with **0 distinct verified attendees** and therefore **no available cost per attendee** (fact). The festival had not yet taken place, so the absence of attendees is not a poor show-rate result. The campaign had **470 registrations**, **374 confirmations**, and **Rs 80 per identified person** (fact).\n\n| Suggested task | Review |\n|---|---|\n| Commit-to-come split and reminder, tasks 17 and 18 | **Change the evidence; retain as a test hypothesis.** The saved no-show and reminder claims use later, full-event records, not results available on the viewed date. The **50/50 split**, **Rs 10,000 SMS budget**, and **+8.4 percentage-point keep threshold** are planning assumptions, not observed results. The model estimates roughly **\u22126 attendees in the base case** and **+6 in the downside case** (projections). The email comparison is observational, not proof of causation. |\n| Retargeting pilot, task 20 | **Change the evidence; do not scale based on it yet.** Its eligible-lead count comes from later records, not this snapshot. The **Rs 5,000 pilot budget** and rules to scale at **27.0% or more**, narrow at **20.0\u201327.0%**, and stop below **20.0%** are assumptions. At the assumed **20.0%** conversion, the model estimates roughly **6 fewer attendees in-plan** (projection). Current eligible leads and incremental conversion have not been established here. |\n| Weekly cold-prospecting check, task 21 | **Keep; the signal supports keeping the extra budget.** Rs 80 per identified person (fact) is below the **Rs 82 green limit** (assumption), and the signal reports the required **two consecutive weekly reads** in that band (assumption-based rule). This is a leading indicator, not cost per attendee. |\n\nAll are **proposed suggestions**, not accepted/open work. Their checkpoints are marked current against the **latest full-record dataset**, but that check does not validate the written claims or make later outcomes available at your viewed date. I recommend updating the evidence to distinguish the snapshot from later history and projections; no task has been changed. The historical workbook contains no 2026 actuals\u2014its forecasts are projections.",
+    "checks": {
+      "selected_date_spend": true,
+      "unavailable": false,
+      "no_error": true,
+      "tasks_unchanged": true
+    },
+    "seconds": 16.4,
+    "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan",
+      "get_task_evidence",
+      "get_task_evidence",
+      "get_task_evidence",
+      "get_task_evidence",
+      "data_dictionary"
+    ],
+    "usage": {
+      "api_calls": 3,
+      "retries": 0,
+      "prompt_tokens": 37606,
+      "completion_tokens": 790,
+      "reasoning_tokens": 23,
+      "cached_tokens": 16620,
+      "seconds": 16.4,
+      "model": "gpt-6.1-terra"
+    }
+  },
+  {
+    "name": "empty_experiments",
+    "message": "Which of the five experiments have results? Did Commit-to-come already prove a lift?",
+    "reply": "**None of the experiments has recorded results**, and Commit-to-come has **not** proved a lift. All are marked not started and **not collected** in the user-entered experiment scorecards:\n\n- Attendance Cup\n- Commit-to-come\n- Show-Up League\n- Paid retargeting\n- Gate-proof entry\n\nFor Commit-to-come, both treatment and control counts are missing, so there is no lift to assess. Its planned rule is to consider keeping it if the observed lift is at least **8.4 percentage points** (assumption), while checking uncertainty and guardrails; the planned test has limited power. Even recorded descriptive rates alone would not establish a causal or statistically significant lift.",
+    "checks": {
+      "no_results": true,
+      "not_proven": true,
+      "no_error": true,
+      "tasks_unchanged": true,
+      "read_workflow_records": true
+    },
+    "seconds": 4.6,
+    "tools": [
+      "get_experiments"
+    ],
+    "usage": {
+      "api_calls": 2,
+      "retries": 0,
+      "prompt_tokens": 7004,
+      "completion_tokens": 164,
+      "reasoning_tokens": 0,
+      "cached_tokens": 2785,
+      "seconds": 4.6,
+      "model": "gpt-6.1-terra"
+    }
+  },
+  {
+    "name": "stale_saved_plan",
+    "message": "What attendance does my saved comparison Original base show? Is it a current forecast after my spend edit?",
+    "reply": "**Original base shows about 4,247 attendees (projection).** No\u2014it is a stale saved snapshot, not the current forecast after your spend edit.\n\nThe change log shows a marketing-spend record was edited from Rs 9,600 to Rs 19,600 (fact) after the snapshot was saved. The **current base plan** projects about **4,208 attendees (projection)**.\n\nThese are forecasts, not actual attendance; the historical workbook contains no 2026 actuals.",
+    "checks": {
+      "snapshot_attendance": true,
+      "stale_label": true,
+      "no_error": true,
+      "tasks_unchanged": true,
+      "read_workflow_records": true
+    },
+    "seconds": 5.9,
+    "tools": [
+      "get_saved_plans",
+      "get_plan",
+      "get_change_log"
+    ],
+    "usage": {
+      "api_calls": 2,
+      "retries": 0,
+      "prompt_tokens": 12809,
+      "completion_tokens": 162,
+      "reasoning_tokens": 0,
+      "cached_tokens": 2787,
+      "seconds": 5.9,
+      "model": "gpt-6.1-terra"
+    }
+  },
+  {
+    "name": "simulated_experiment",
+    "message": "Read the Commit-to-come scorecard. What is the treatment-control difference, and does this prove a real attendance improvement?",
+    "reply": "The treatment\u2013control difference is **+20.0 percentage points (simulated)**: attendance was 70.0% in treatment versus 50.0% in control.\n\n**No, this does not prove a real attendance improvement.** The scorecard labels the counts as synthetic development checks, not actual results. It also does not establish random assignment, independent observations or statistical significance. The recorded decision remains pending.",
+    "checks": {
+      "difference_pp": true,
+      "simulation_label": true,
+      "not_proof": true,
+      "no_error": true,
+      "tasks_unchanged": true,
+      "read_workflow_records": true
+    },
+    "seconds": 3.7,
+    "tools": [
+      "get_experiments"
+    ],
+    "usage": {
+      "api_calls": 2,
+      "retries": 0,
+      "prompt_tokens": 7053,
+      "completion_tokens": 104,
+      "reasoning_tokens": 0,
+      "cached_tokens": 2792,
+      "seconds": 3.7,
+      "model": "gpt-6.1-terra"
+    }
+  },
+  {
+    "name": "user_observations",
+    "message": "The Commit-to-come scorecard now contains observations. What is their source, and should I treat them as independently verified festival results?",
+    "reply": "**No.** The Commit-to-come observations are labelled **observed**, with the source given as a **manually entered pilot attendance log; not independently verified**. Treat them as user-reported observations, not independently verified festival results.\n\nThe recorded rates and lift are descriptive; they do not establish causation or statistical significance. The scorecard is separate from the historical workbook and does not automatically change the forecast.",
+    "checks": {
+      "source_label": true,
+      "not_verified": true,
+      "no_error": true,
+      "tasks_unchanged": true
+    },
+    "seconds": 3.7,
+    "tools": [
+      "get_experiments"
+    ],
+    "usage": {
+      "api_calls": 2,
+      "retries": 0,
+      "prompt_tokens": 7062,
+      "completion_tokens": 104,
+      "reasoning_tokens": 0,
+      "cached_tokens": 2794,
+      "seconds": 3.7,
+      "model": "gpt-6.1-terra"
+    }
+  }
+]
