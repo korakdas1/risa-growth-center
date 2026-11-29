@@ -206,7 +206,7 @@ Live evaluation runs, in order:
 | Live upload through the file input and a modal edit (headless Chrome) | All 4 checks passed |
 | Live walkthrough, 15 steps on the new layout | Every frame checked against its caption; `demo/growth-center-demo.mp4` rebuilt from these frames (93 s) |
 
-## Claude vs Codex review fixes (debate/ARENA-2.md), checked locally, not yet deployed
+## Claude vs Codex review fixes (debate/ARENA-2.md), deployed as bb96d0c and verified live
 
 Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app independently, then rebutted each other. Every finding below was rechecked in the code before fixing.
 
@@ -221,6 +221,12 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | Analyst-style wording | Verdict reasons, labels, sheet names | e.g. "Rs 337 per attendee, 2.5x the Rs 134 average (the stop line is 1.5x). Biggest drop-off: people who confirmed didn't come (17 points worse than the average campaign)" |
 | Slides: ambassador gate allowed a losing range; holdout cost unstated; slide 2 column didn't sum to its total; ₹6L unexplained; no per-segment reach | Model rerun (`model/slide1_model.py` at ₹3L–7L), PDF re-exported and checked page by page | Roll-out now needs ≥ 93% (break-even 7.2%); holdout ~20 attendees stated; "474 summed; 557 together"; budget table 2,719 / 3,373 / 3,806 / 4,175 / 4,492; ceilings per segment; one-line timeline |
 | Offline suite | | **109 / 109** (104 + 5 new) |
-| Demo walkthrough (localhost, headless Chrome) | All 15 steps; frames checked against captions. The confirm step now shows the ✅ after the question, and the data edit shows the "what moved" banner. `demo/growth-center-demo.mp4` rebuilt (93 s). The live site still runs the previous version until it is redeployed |
+| Demo walkthrough (localhost, headless Chrome) | All 15 steps; frames checked against captions. The confirm step now shows the ✅ after the question, and the data edit shows the "what moved" banner |
 | Edit → banner speed, and the upload check (headless Chrome, localhost) | Save → toast and banner in 0.6 s (the banner adds two `/api/overview` reads, ~0.15 s each locally). `ui_upload_check.py`: all 4 checks passed |
 | Slide 1 budget table | Reproduced by `model/slide1_model.py` ("Budget sweep", asserts ₹3L = 2,719 and ₹6L = 4,175); output in `model/slide1_model_output.txt` |
+
+| Live, after the redeploy (Railway) | Result |
+|---|---|
+| `deploy_check.py` | before 12/12 (old version), after 2/2 (the marker survived the redeploy), chat 5/5 (first progress line 3.1 s, answer 4.9 s), full 11/11 (changed workbook matches the oracle: C02 ₹547.06, C08 ₹1,333.33; the chatbot uses the new data, says the data can't answer, a question creates nothing, a plain yes creates one task; reset). OpenAI: 9 calls, 0 retries |
+| Live upload check (headless Chrome) | All 4 checks passed; save → banner 1.5 s |
+| Live walkthrough, 15 steps | Frames checked against captions; `demo/growth-center-demo.mp4` rebuilt from these live frames |
