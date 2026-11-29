@@ -1,11 +1,11 @@
 # Live evaluation: gpt-6.1-terra
 
-66/66 question-runs passed (3 run(s) of 22 questions). Held-out questions: 63/63.
+65/66 question-runs passed (3 run(s) of 22 questions). Held-out questions: 62/63.
 
-- Turns: 78; median 4.7s, p90 10.4s, slowest 50.4s
-- OpenAI calls: 179; retries after timeout/connection errors: 0; turns ending in an error: 0
-- Tokens: 983,920 input (655,712 cached), 10,433 output (305 of them reasoning)
-- Estimated cost at list price: $0.413
+- Turns: 78; median 5.0s, p90 9.5s, slowest 50.7s
+- OpenAI calls: 177; retries after timeout/connection errors: 0; turns ending in an error: 0
+- Tokens: 954,653 input (422,722 cached), 9,906 output (300 of them reasoning)
+- Estimated cost at list price: $0.603
 
 | Question | Held out | Pass rate | Failed checks (any run) |
 |---|---|---|---|
@@ -29,7 +29,23 @@
 | q18: What is Paid Social's cost per attendee now? | yes | 3/3 |  |
 | q19: What is total marketing spend now, and are we over budget? | yes | 3/3 |  |
 | q20: What does the base 2026 plan project for total attendees right now? | yes | 3/3 |  |
-| q22: What tasks are open, and is the Paid Social one still justified with t | yes | 3/3 |  |
+| q22: What tasks are open, and is the Paid Social one still justified with t | yes | 2/3 | quotes Paid Social's CURRENT cost per attendee |
 | q21: Draft two tasks: one for Arjun Verma to cut Paid Social to a test budg | yes | 3/3 |  |
 
 ## Failed runs, verbatim
+
+**q22 run 1** · 7.7s · tools: list_tasks, get_campaign_detail, get_signals · checks: [('says the plan tasks are proposed, not accepted', True), ("quotes Paid Social's CURRENT cost per attendee", False)]
+
+> What tasks are open, and is the Paid Social one still justified with the current numbers?
+
+**There are no open tasks.** All tasks in the management tool are unaccepted plan suggestions, not open work.
+
+For **Paid Social (C02)**, four suggestions are assigned to Arjun Verma: a commit-to-come split, its reminder send, a retargeting pilot, and the weekly cold-prospecting cost check.
+
+**The weekly cost check is still justified, but its evidence needs updating.** Using the *signals lens*:
+
+- Current cost per identified person is **Rs 194 (fact)**, versus **Rs 97 (fact)** in the task’s original evidence.
+- The signal is **red** and says **cut to the floor allocation**: the red threshold is Rs 97 (assumption), and the rule requires two consecutive weekly reads in the band (assumption). The tool reports that condition is met.
+- **Change the task’s evidence** before accepting it; don’t treat its old baseline as the current cost. The proposed floor of **Rs 28,000 is an assumption**, not an actual allocation.
+
+The other Paid Social suggestions would also need their original evidence rechecked before acceptance. **2026 numbers are projections; there are no 2026 actuals.**

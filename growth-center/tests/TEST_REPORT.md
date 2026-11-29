@@ -264,3 +264,10 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | Old workspaces | Saved pre-revision bets (scalar fixed cost, no role) still compute 4,175 / 4,733 |
 | Offline suite | **124 / 124** (109 + 15 new) |
 | Not run | `live_eval.py` (paid API) after the revision; the live site still runs the previous plan until redeployed |
+
+| Live, after deploying ddb6451 (Railway) | Result |
+|---|---|
+| `deploy_check.py` | before 12/12, after 2/2 (a marker saved before the redeploy survived: existing visitors' data is preserved), chat 5/5 (first progress line 4.7 s, answer 6.7 s), full 11/11 (changed workbook vs the oracle, chatbot answers, refusal, a question creates nothing, a plain yes creates one task, reset). A fresh visitor's plan: base 4,247, stretch 4,451, downside 3,360 |
+| Upload, layout and analyst checks (headless Chrome) | All passed; save → banner 1.2 s |
+| Paid chatbot evaluation (`live_eval.py`, gpt-6.1-terra, 22 questions × 3 runs) | **65 / 66**; held-out 62 / 63; 177 calls, 0 retries, 0 errors; about $0.60; median 5.0 s, p90 9.5 s, slowest 50.7 s. **Failure:** q22 run 1 (held out) named the open tasks and called the right tools but did not quote Paid Social's current cost per attendee; it passed runs 2 and 3. This is the known weak spot listed under remaining limitations |
+| Demo | Re-recorded on the live site from a fresh workspace (the new strategy tasks are visible); every frame checked against its caption |
