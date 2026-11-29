@@ -164,3 +164,9 @@ details.menu > summary::-webkit-details-marker { display: none; }
 @media (max-width: 1100px) { #chat-close { display: inline-block; } }
 @media (max-width: 700px) { header { position: static; } aside#chat { inset: 0; width: 100vw; } }
 #verdict { scroll-margin-top: 66px; }
+
+/* what a data change moved */
+.moved { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; background: var(--amber-bg, #fff6e0); border: 1px solid var(--amber, #d99a00);
+  border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; color: var(--ink, inherit); }
+.moved ul { margin: 6px 0; padding-left: 18px; }
+.moved li { margin: 2px 0; }

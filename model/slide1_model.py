@@ -202,4 +202,18 @@ if __name__ == "__main__":
               f"| x{total/total25:.2f} vs 2025 | blended Rs/att {BUDGET/total:.0f} | penetration {total/students_topdown:.2%}")
         print(f"capacity: day1 ~{total*day1_share:,.0f}, day2 ~{total*day2_share:,.0f}, peak-hour admits ~{total*day1_share*peak_hour_share:,.0f}")
 
+    # Slide 1 "Why a Rs 6L budget": the base plan at other budgets (allocation scaled pro rata)
+    print("\n== Budget sweep, base case [P]")
+    prev = None
+    for lakh in (3, 4, 5, 6, 7):
+        rows, tot, total, spill = project(dict(SCENARIOS["base"], budget_scale=lakh / 6))
+        full = sum(1 for r in rows if r["capped"])
+        print(f"Rs {lakh}L: {total:,.0f} attendees | Rs/att {lakh * 1e5 / total:.0f} | spill to {OVERFLOW} Rs {spill:,.0f} | full channels {full}"
+              + (f" | that lakh: +{total - prev:,.0f} attendees = Rs {1e5 / (total - prev):.0f} per extra attendee" if prev else ""))
+        if lakh == 3:
+            assert round(total) == 2719
+        if lakh == 6:
+            assert round(total) == 4175
+        prev = total
+
     print("\n(Base -> stretch breakdown by idea: see slide2_ideas.py)")

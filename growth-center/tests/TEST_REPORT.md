@@ -29,7 +29,7 @@ Everything below was run on this code. Offline tests use a scripted stand-in for
 
 **Live check on gpt-6.1-terra:** 10 / 10, twice (median 5 s, about $0.04 each); the second run was on the allowlist guard. The two-drafts scenario (q21) also passed 3/3 on the allowlist guard. Two earlier runs scored 8/10 and 9/10 only because of checker false negatives ("ages aren't in the data", "don't include people's ages", and a correctly labelled sentence flagged for containing the word "signal"); the checkers were fixed and the saved answers re-scored.
 
-**Offline suite:** **104 / 104 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, 1 for old saved chats, 2 from the live deployment below, and 1 for the single-call campaign trend added in the UI update).
+**Offline suite:** **109 / 109 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, 1 for old saved chats, 2 from the live deployment below, 1 for the single-call campaign trend added in the UI update, and 5 for the review fixes at the end of this report).
 
 **API usage since the Phase 1 report (measured):** gpt-5.4-mini evaluation $0.344, gpt-6.1-terra evaluation $0.413, four gpt-6.1-terra live checks $0.167, q21 rerun $0.059. About $0.98, so about **$1.62 measured for the day** in total (plus a few unmetered streamed test questions, well under $0.05).
 
@@ -205,3 +205,22 @@ Live evaluation runs, in order:
 | Live, after the redeploy (Railway) | `deploy_check.py` before 12/12, after 2/2, chat 5/5 (first progress line at 3.3 s, answer at 6.6 s), full 11/11 (changed workbook vs the oracle, chatbot answers, the refusal, a question creates nothing, a plain yes creates one task, reset). OpenAI: 9 calls, 0 retries |
 | Live upload through the file input and a modal edit (headless Chrome) | All 4 checks passed |
 | Live walkthrough, 15 steps on the new layout | Every frame checked against its caption; `demo/growth-center-demo.mp4` rebuilt from these frames (93 s) |
+
+## Claude vs Codex review fixes (debate/ARENA-2.md), checked locally, not yet deployed
+
+Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app independently, then rebutted each other. Every finding below was rechecked in the code before fixing.
+
+| Fix | Check | Result |
+|---|---|---|
+| What-if ignored a saved cost-rise rate (`e` was hard-coded to 0.25) | Saved `e` = 0.4, opened Decide & plan | The what-if field shows 0.4 |
+| The analyst ignored the dashboard date | `test_dashboard_date_reaches_the_analysts_tools`; live: date set to 15 Mar 2025, asked "how many registered so far?" | Tools get `as_of` from the dashboard unless the user names a date; the live answer was 1,562 "as of 2025-03-15", matching `/api/overview?as_of=2025-03-15` |
+| The Paid Social task said "stop above ₹78"; slide 3 and the signal say ₹78–97 narrow, ≥ ₹97 stop | `test_paid_social_task_matches_the_slide_bands` | Task text now matches |
+| "2 weekly reads in a row" setting was never read; Paid Social had no read gate | `test_reads_in_a_row_setting_gates_every_channel_including_paid` | With 1 read no channel is on "watch"; with 52 every channel, Paid Social included, waits |
+| A Confirm/Cancel button press wasn't in the chat, and the ✅ showed above later messages | `test_confirm_button_is_recorded_in_the_chat_in_time_order`, `test_cancel_button_is_recorded_in_the_chat`; live: draft → Confirm → "Is that task saved now?" | The ✅ line appears at the bottom in time order; the analyst's next turn sees it and answered "Yes … saved" |
+| Nothing showed what a data change moved | Live (localhost): one Paid Social day +₹93,000 through the Edit data dialog | Banner: total spend ₹2,74,000 → ₹3,67,000, average ₹134 → ₹179 per attendee, Paid Social ₹274 → ₹547 per attendee |
+| Analyst-style wording | Verdict reasons, labels, sheet names | e.g. "Rs 337 per attendee, 2.5x the Rs 134 average (the stop line is 1.5x). Biggest drop-off: people who confirmed didn't come (17 points worse than the average campaign)" |
+| Slides: ambassador gate allowed a losing range; holdout cost unstated; slide 2 column didn't sum to its total; ₹6L unexplained; no per-segment reach | Model rerun (`model/slide1_model.py` at ₹3L–7L), PDF re-exported and checked page by page | Roll-out now needs ≥ 93% (break-even 7.2%); holdout ~20 attendees stated; "474 summed; 557 together"; budget table 2,719 / 3,373 / 3,806 / 4,175 / 4,492; ceilings per segment; one-line timeline |
+| Offline suite | | **109 / 109** (104 + 5 new) |
+| Demo walkthrough (localhost, headless Chrome) | All 15 steps; frames checked against captions. The confirm step now shows the ✅ after the question, and the data edit shows the "what moved" banner. `demo/growth-center-demo.mp4` rebuilt (93 s). The live site still runs the previous version until it is redeployed |
+| Edit → banner speed, and the upload check (headless Chrome, localhost) | Save → toast and banner in 0.6 s (the banner adds two `/api/overview` reads, ~0.15 s each locally). `ui_upload_check.py`: all 4 checks passed |
+| Slide 1 budget table | Reproduced by `model/slide1_model.py` ("Budget sweep", asserts ₹3L = 2,719 and ₹6L = 4,175); output in `model/slide1_model_output.txt` |

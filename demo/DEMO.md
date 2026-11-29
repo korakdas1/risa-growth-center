@@ -11,6 +11,6 @@ Use it as a voice-over for a screen recording, or follow it live. The silent cap
 | 1:00 | *"Draft a task for Arjun to switch Paid Social to retargeting only."* | "It drafts a task card with the evidence. Nothing is created yet." |
 | 1:08 | *"What happens if I confirm it?"* | "A question isn't a yes, so nothing is created. Even if the model tried, the server would refuse anything but a plain confirmation or the button." |
 | 1:15 | Press **Confirm** on the card, then open **Tasks** | "Now it's on the board, marked AI. Below the board, "Suggested by the strategy" holds the Slide 2–3 plan, not yet accepted. I accept one and it moves to To do." |
-| 1:30 | **Edit data** → daily_marketing → double a Paid Social spend row | "Graders can change the data. I double one Paid Social spend row…" |
+| 1:30 | **Edit data** → Daily Marketing → double a Paid Social spend row (a banner lists what moved) | "Graders can change the data. I double one Paid Social spend row…" |
 | 1:40 | Chat: *"What is Paid Social's cost per attendee now?"* | "…and the dashboard and the chatbot both use the new number, nothing is cached. It says the data changed and the earlier ₹274 was right for the data at the time, instead of calling it a mistake." |
 | 1:50 | **Edit data** → **Start over** → **Start a fresh workspace** | "Each browser has its own copy of the data, saved across refreshes and restarts, and I can reset mine at any time. That's the loop: measure, diagnose, decide, act, and re-check when the data changes." |

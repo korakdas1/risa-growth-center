@@ -23,7 +23,7 @@
 | **3** | **Pay ambassadors per check-in** | 19% of ambassadors' confirmed registrants didn't come | **+98 / +70** | 39 | Same ₹1.6L · 1 people-week · at onboarding, T-12 | Randomised split by pay scheme → **registrations per ambassador, new pay arm vs old**: stop if ≤ 85% of the control arm; show rate on the day |
 | 4 | **Commit-to-come**: plus-one sign-up + "tap to confirm" 3 days before | 40% of confirmed Paid / Creator registrants didn't come. Openers of reminder emails attended no more often than non-openers (0pp; observational) | +62 / +75 | 25 | ₹10k SMS · 2 people-weeks · 80/20 A/B from T-8 | Reconfirm rate (an untested proxy); show rate on the day: keep if the lift is ≥ +7.9pp |
 | 5 | **Squad Referral**: double-sided reward | Referrals are the cheapest channel (₹69, 86% show) | **−27 / −77** with a cash reward | −19 | ₹80k referral budget · 2 people-weeks | **Test only a non-cash reward** (cost ≤ 1.1× 2025: +141 alone). Not counted in the stretch |
-| | **Bets 1–4 together** | Overlap 75 | **+557 → 4,733** | | **₹6.0L total** | |
+| | **Bets 1–4 together** | Run as one plan: the in-plan column sums to 474, alone to 632 | **+557 → 4,733** | | **₹6.0L total** | |
 
 ### The bets
 - **Double down on #1, but behind a gate.** It's the biggest bet, but it's worth 0 in the downside case and its size depends on the placeholder college ceiling. We scale it only if at least 4 of the 5 pilot colleges sign a captain who lists 30+ names (Slide 3).
@@ -108,6 +108,6 @@ Attendance only exists on festival day, so **channel triggers use ₹ per regist
 | T-11 | Pilot | — | Recruiting read, weekly | — | Live with registration (A/B) |
 | T-10 | **Scale or stop** on the pilot gate (≥ 4 of 5 colleges) | On, with holdout | — | — | — |
 | T-8 | Scale | Weekly cost check | — | A/B starts | Read: rate ≥ 0.25 at cost ≤ 1.1×? |
-| T-6 | College cost index | — | **Roll out (hybrid) or stop**: new arm > 85% of old? | — | — |
+| T-6 | College cost index | — | **Roll out (hybrid) or stop**: new arm ≥ 93% of old (break-even)? 85–93%: 2 more weeks | — | — |
 | T-3 days | — | — | — | "Tap to confirm" sent | — |
 | T | Check-in by group | — | Pay out per check-in | Show rate read | — |

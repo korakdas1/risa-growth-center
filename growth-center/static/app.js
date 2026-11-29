@@ -136,7 +136,7 @@ function verdictPanel(o) {
         return `<p class="vi-note">${how ? `<strong>${esc(how[0].toUpperCase() + how.slice(1))}:</strong> ` : ""}${esc(n)}</p>`; }).join("")}</div>`;
   };
   return `<section class="panel verdict" id="verdict"><h3>What to scale, change or stop ${tag("fact")} ${tag("assumption")}</h3>
-    <p class="muted small-text">Blended cost is ${rs(V_.blended_cost_per_att)} per attendee. The rule is an editable assumption: scale at ${esc(th.scale_if_cost_per_att_at_most || "–")} or less, cut at ${esc(th.cut_if_at_least || "–")} or more.</p>
+    <p class="muted small-text">Across all campaigns an attendee costs ${rs(V_.blended_cost_per_att)} on average. The rule (an editable assumption): scale at ${esc((th.scale_if_cost_per_att_at_most || "–").replace("blended", "the average"))} or less, stop at ${esc((th.cut_if_at_least || "–").replace("blended", "the average"))} or more.</p>
     <div class="vcols">${cols.map(col).join("")}</div>
     ${rest.length ? `<p class="muted small-text">Not rated: ${rest.map((r) => `${esc(r.campaign)} (${esc(r.decision || "no cost history")})`).join(", ")}.</p>` : ""}</section>`;
 }
@@ -156,15 +156,16 @@ function changeText(c) {
   return `${c.kind} ${c.target}`;
 }
 
+const STAGE = { "identified -> registered": "Registering", "registered -> confirmed": "Confirming", "confirmed -> attended": "Showing up" };
 V.campaigns = async () => {
   const c = await api(q("/api/campaigns"));
   return `<h2>Campaigns</h2><p class="sub">Funnel and unit costs per campaign, as of ${esc(c.as_of)}. Attendees are credited to the campaign that first identified the person. The 2026 allocation is an assumption (edit it under Decide &amp; plan).</p>
   <div class="toolbar"><button id="add-camp">+ New campaign</button></div>
   <div class="panel scroll"><table><tr><th class="l">Campaign</th><th class="l">Owner</th><th>Spend</th><th>Identified</th><th>Registered</th><th>Confirmed</th><th>Attended</th>
-  <th>Reg/ident</th><th>Show</th><th>₹/reg</th><th>₹/attendee</th><th class="l">Bottleneck</th><th class="l">Decision</th><th>Tasks</th><th>2026 plan ${tag("assumption")}</th></tr>
+  <th title="Registered ÷ identified">Sign-up</th><th title="Attended ÷ confirmed">Show rate</th><th title="₹ per registration">₹/reg.</th><th title="₹ per attendee">₹/attendee</th><th class="l">Biggest drop-off</th><th class="l">Decision</th><th>Tasks</th><th>2026 plan ${tag("assumption")}</th></tr>
   ${c.rows.map((r) => `<tr class="click" data-camp="${esc(r.campaign_id)}"><td class="l"><strong>${esc(r.campaign)}</strong> <span class="muted">${esc(r.campaign_id)}</span></td><td class="l">${esc(r.owner)}</td>
     <td>${rs(r.spend)}</td><td>${n0(r.ident)}</td><td>${n0(r.reg)}</td><td>${n0(r.conf)}</td><td>${n0(r.att)}</td><td>${pct(r.reg_per_ident)}</td><td>${pct(r.show_rate)}</td>
-    <td>${rs(r.cost_per_reg)}</td><td>${rs(r.cost_per_att)}</td><td class="l">${esc(r.bottleneck || "–")}</td><td class="l">${chip(r.decision)}</td><td>${r.open_tasks}</td><td>${rs(r.plan_allocation)}</td></tr>`).join("")}
+    <td>${rs(r.cost_per_reg)}</td><td>${rs(r.cost_per_att)}</td><td class="l">${esc(STAGE[r.bottleneck] || "–")}</td><td class="l">${chip(r.decision)}</td><td>${r.open_tasks}</td><td>${rs(r.plan_allocation)}</td></tr>`).join("")}
   <tr><td class="l"><strong>Total</strong></td><td></td><td>${rs(c.totals.spend)}</td><td>${n0(c.totals.ident)}</td><td>${n0(c.totals.reg)}</td><td>${n0(c.totals.conf)}</td><td>${n0(c.totals.att)} + ${n0(c.totals.walkins)} walk-in</td>
     <td>${pct(c.totals.reg_per_ident)}</td><td>${pct(c.totals.show_rate)}</td><td>${rs(c.totals.cost_per_reg)}</td><td>${rs(c.totals.blended_cost_per_att)}</td><td colspan="4"></td></tr></table></div>
   <div id="camp-detail"></div>`;
@@ -215,10 +216,10 @@ V.diagnose = async () => {
   const camps = [...new Set(d.show_by_lead_time.map((r) => r.campaign))], buckets = [...new Set(d.show_by_lead_time.map((r) => r.lead_days))];
   const cell = (c, b) => d.show_by_lead_time.find((r) => r.campaign === c && r.lead_days === b);
   const e = d.email_effect;
-  return `<h2>Diagnose</h2><p class="sub">Where each campaign loses people, and whether the cause is the channel or the timing. All facts as of ${esc(d.as_of)}; comparisons are observational, not experiments.</p>
-  <div class="two"><div class="panel"><h3>Bottleneck by stage (gap vs portfolio, pp) ${tag("fact")}</h3><div class="scroll"><table><tr><th class="l">Campaign</th><th>Ident → reg</th><th>Reg → confirm</th><th>Confirm → attend</th><th class="l">Weakest stage</th></tr>
-    ${d.bottlenecks.map((b) => `<tr><td class="l">${esc(b.campaign)}</td>${b.stages.map((s) => `<td><span class="chip ${s.gap_pp == null ? "none" : s.gap_pp <= -5 ? "red" : s.gap_pp < 0 ? "amber" : "green"}">${s.gap_pp == null ? "–" : (s.gap_pp > 0 ? "+" : "") + s.gap_pp.toFixed(0)}</span> <span class="muted">${pct(s.rate)}</span></td>`).join("")}<td class="l">${esc(b.bottleneck || "none")}</td></tr>`).join("")}</table></div></div>
-  <div class="panel"><h3>Show rate by campaign × lead time ${tag("fact")}</h3><p class="muted" style="font-size:12px">If a campaign's show rate is low in every lead-time bucket, the cause is the channel, not when its people registered.</p>
+  return `<h2>Diagnose</h2><p class="sub">Where each campaign loses people, compared by campaign and by how early people registered. All facts as of ${esc(d.as_of)}; comparisons are observational, not experiments.</p>
+  <div class="two"><div class="panel"><h3>Where people drop off ${tag("fact")}</h3><p class="muted" style="font-size:12px">Each cell: the stage's rate, and how many points above (+) or below (−) the average campaign it is.</p><div class="scroll"><table><tr><th class="l">Campaign</th><th>Interested → registered</th><th>Registered → confirmed</th><th>Confirmed → came</th><th class="l">Biggest drop-off</th></tr>
+    ${d.bottlenecks.map((b) => `<tr><td class="l">${esc(b.campaign)}</td>${b.stages.map((s) => `<td><span class="chip ${s.gap_pp == null ? "none" : s.gap_pp <= -5 ? "red" : s.gap_pp < 0 ? "amber" : "green"}">${s.gap_pp == null ? "–" : (s.gap_pp > 0 ? "+" : "") + s.gap_pp.toFixed(0)}</span> <span class="muted">${pct(s.rate)}</span></td>`).join("")}<td class="l">${esc(STAGE[b.bottleneck] || "none")}</td></tr>`).join("")}</table></div></div>
+  <div class="panel"><h3>Show rate by campaign × lead time ${tag("fact")}</h3><p class="muted" style="font-size:12px">If a campaign's show rate is low however early people registered, timing doesn't explain it: low attendance goes with the campaign and its audience (an association, not proof of cause).</p>
     <div class="scroll"><table><tr><th class="l">Campaign</th>${buckets.map((b) => `<th>${esc(b)} days</th>`).join("")}</tr>
     ${camps.map((c) => `<tr><td class="l">${esc(c)}</td>${buckets.map((b) => { const x = cell(c, b); return `<td>${x ? pct(x.show_rate) + ` <span class="muted">n=${x.confirmed}</span>` : "–"}</td>`; }).join("")}</tr>`).join("")}</table></div></div></div>
   <div class="panel" style="margin-top:12px"><h3>Cumulative ₹ per registration by week ${tag("fact")}</h3><canvas id="c-trend"></canvas></div>
@@ -263,7 +264,7 @@ V.decide = async () => {
     <table><tr><th>Weeks to go</th><th>History share</th><th>Downside line</th><th>Stretch line</th></tr>${s.pace.rows.map((r) => `<tr><td>${r.weeks_to_go}</td><td>${pct(r.history_share)}</td><td>${n0(r.downside_line)}</td><td>${n0(r.stretch_line)}</td></tr>`).join("")}</table></div>
   <div class="panel"><h3>What if… ${tag("projection")} <span class="muted">(not saved)</span></h3><div id="whatif">
     <div class="scroll"><table><tr><th class="l">Campaign</th><th>2026 allocation ₹</th></tr>${state.meta.campaigns.map((c) => `<tr><td class="l">${esc(c.campaign_name)}</td><td><input type="number" step="1000" data-wi="${esc(c.campaign_id)}" value="${p.assumptions.find((a) => a.key === "allocation").value[c.campaign_id] ?? 0}" style="width:110px"></td></tr>`).join("")}</table></div>
-    <div class="toolbar" style="margin-top:8px"><label>Cost escalation e <input type="number" step="0.05" id="wi-e" value="${sc.base ? 0.25 : ""}" style="width:70px"></label><button id="wi-run">Run</button></div><div id="wi-out"></div></div></div></div>
+    <div class="toolbar" style="margin-top:8px"><label title="Cost per identified person rises with (spend ÷ 2025 spend) to this power">How fast costs rise with spend (e) <input type="number" step="0.05" id="wi-e" value="${p.assumptions.find((a) => a.key === "scenarios").value.base?.e ?? ""}" style="width:70px"></label><button id="wi-run">Run</button></div><div id="wi-out"></div></div></div></div>
   <details class="panel adv" style="margin-top:12px"><summary><strong>Planning assumptions</strong> ${tag("assumption")} <span class="muted">the inputs behind every projection and rule: open to edit</span></summary>
   <p class="toolbar" style="margin-top:10px"><button class="ghost small" id="as-reset">Reset to defaults</button></p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
     ${p.assumptions.map((a) => `<div class="card"><div class="k"><strong>${esc(a.key)}</strong>${tag("assumption")}</div><div class="s">${esc(a.note || "")}</div>
@@ -325,13 +326,15 @@ function bindTaskButtons(root = document) {
   root.querySelectorAll("[data-task]").forEach((b) => b.onclick = () => { const v = JSON.parse(b.dataset.task); const c = state.meta.campaigns.find((x) => x.campaign_id === v.campaign_id); taskForm({ ...v, owner_id: c?.owner_id }); });
 }
 
-const TABLES = ["daily_marketing", "campaigns", "people", "registrations", "registration_history", "checkins", "interest_engagement", "targets", "event"];
+const TABLES = [["daily_marketing", "Daily Marketing (spend per day)"], ["campaigns", "Campaigns"], ["people", "People"], ["registrations", "Registrations"],
+  ["registration_history", "Registration History"], ["checkins", "Check-ins"], ["interest_engagement", "Interest and Engagement"], ["targets", "Targets"], ["event", "Event"]];  // labels = the workbook's sheet names
+const tl = () => (TABLES.find(([x]) => x === state.dataTable) || [0, state.dataTable])[1];
 V.data = async () => {
   const t = await api(`/api/tables/${state.dataTable}?q=${encodeURIComponent(state.dataQ)}&offset=${state.dataOff}&limit=50`);
   state.dataPage = t;
   const changes = await api("/api/changes?limit=15");
   return `<h2>Edit data</h2><p class="sub">The imported records, which are the facts. Change a value, add a row or upload a workbook with the same sheets: every chart, signal and analyst answer recomputes from here, and every change is logged.</p>
-  <div class="toolbar"><label>Sheet <select id="d-table">${TABLES.map((x) => `<option ${x === state.dataTable ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+  <div class="toolbar"><label>Sheet <select id="d-table">${TABLES.map(([x, l]) => `<option value="${x}" ${x === state.dataTable ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <input id="d-q" type="search" placeholder="Search this sheet" aria-label="Search this sheet" value="${esc(state.dataQ)}"><button id="d-add" class="ghost">+ Add row</button>
     <label class="filebtn"><input type="file" id="d-file" accept=".xlsx">Upload workbook (.xlsx)</label>
     <details class="menu"><summary class="ghostbtn">Start over</summary><div class="menu-body">
@@ -351,24 +354,24 @@ V.data.after = () => {
   document.querySelectorAll("[data-row]").forEach((tr) => tr.onkeydown = (e) => { if (e.key === "Enter") tr.click(); });
   document.querySelectorAll("[data-row]").forEach((tr) => tr.onclick = async () => {
     const r = state.dataPage.rows.find((x) => x._rowid == tr.dataset.row);
-    const v = await modal(`Edit ${state.dataTable} row`, cols.map((c) => ({ k: c, l: c })), r);
+    const v = await modal(`Edit a ${tl()} row`, cols.map((c) => ({ k: c, l: c })), r);
     if (v === null) return;
     const changed = Object.fromEntries(Object.entries(v).filter(([k, x]) => String(r[k] ?? "") !== x));
     if (!Object.keys(changed).length) return toast("No change");
-    try { await api(`/api/tables/${state.dataTable}/${r._rowid}`, { method: "PATCH", body: changed }); toast("Saved: analytics updated"); await loadMeta(); refresh(); } catch (e) { toast(e.message); }
+    try { await trackChange(`You changed ${Object.keys(changed).map((k) => k.replace(/_inr$/, "").replace(/_/g, " ")).join(", ")} in ${tl()}`, () => api(`/api/tables/${state.dataTable}/${r._rowid}`, { method: "PATCH", body: changed })); toast("Saved: analytics updated"); await loadMeta(); refresh(true); } catch (e) { toast(e.message); }
   });
   $("#d-add").onclick = async () => {
-    const v = await modal(`Add ${state.dataTable} row`, cols.map((c) => ({ k: c, l: c })));
+    const v = await modal(`Add a ${tl()} row`, cols.map((c) => ({ k: c, l: c })));
     if (!v) return;
-    try { await api(`/api/tables/${state.dataTable}`, { method: "POST", body: Object.fromEntries(Object.entries(v).filter(([, x]) => x !== "")) }); toast("Row added"); await loadMeta(); refresh(); } catch (e) { toast(e.message); }
+    try { await trackChange(`You added a row to ${tl()}`, () => api(`/api/tables/${state.dataTable}`, { method: "POST", body: Object.fromEntries(Object.entries(v).filter(([, x]) => x !== "")) })); toast("Row added"); await loadMeta(); refresh(true); } catch (e) { toast(e.message); }
   };
   $("#d-file").onchange = async (e) => {
     const fd = new FormData(); fd.append("file", e.target.files[0]);
-    try { const r = await fetch("/api/import", { method: "POST", body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error); toast("Workbook imported"); await loadMeta(); refresh(); }
+    try { await trackChange(`You uploaded ${e.target.files[0].name}`, async () => { const r = await fetch("/api/import", { method: "POST", body: fd }); const j = await r.json(); if (!r.ok) throw new Error(j.error); }); toast("Workbook imported"); await loadMeta(); refresh(true); }
     catch (err) { toast(err.message); }
   };
-  $("#d-fresh").onclick = async () => { if (confirm("Start over? This restores the original data, default assumptions and the strategy's proposed tasks, and clears your tasks and chats. Only your workspace is affected.")) { await api("/api/reset/workspace", { method: "POST" }); state.conv = null; try { localStorage.removeItem("gc-conv"); } catch {} toast("Fresh workspace"); await loadMeta(); await refresh(); await loadChat(); } };
-  $("#d-reset").onclick = async () => { if (confirm("Replace the current records with the original dataset? Your edits to the records will be lost (tasks and assumptions are kept).")) { await api("/api/reset", { method: "POST" }); toast("Original data restored"); await loadMeta(); refresh(); } };
+  $("#d-fresh").onclick = async () => { if (confirm("Start over? This restores the original data, default assumptions and the strategy's proposed tasks, and clears your tasks and chats. Only your workspace is affected.")) { await api("/api/reset/workspace", { method: "POST" }); state.moved = null; state.conv = null; try { localStorage.removeItem("gc-conv"); } catch {} toast("Fresh workspace"); await loadMeta(); await refresh(); await loadChat(); } };
+  $("#d-reset").onclick = async () => { if (confirm("Replace the current records with the original dataset? Your edits to the records will be lost (tasks and assumptions are kept).")) { await trackChange("You restored the original records", () => api("/api/reset", { method: "POST" })); toast("Original data restored"); await loadMeta(); refresh(true); } };
 };
 
 // ---------------------------------------------------------------- shell
@@ -382,6 +385,40 @@ async function loadMeta() {
   const open = (await api("/api/tasks")).filter((t) => !["done", "proposed"].includes(t.status)).length;
   $("#taskcount").textContent = open || "";
 }
+// ---------------------------------------------------------------- what a data change moved
+async function snap() {
+  try { const o = await api(q("/api/overview")); return { T: o.totals, V: Object.fromEntries((o.verdicts.rows || []).map((r) => [r.campaign_id, r])) }; }
+  catch { return null; }
+}
+function movedLines(a, b) {  // plain sentences, one per thing that moved; compared at display precision so rounding noise is ignored
+  if (!a || !b) return [];
+  const out = [], ch = (f, x, y) => f(x) !== f(y);
+  if (ch(n0, a.T.attendees, b.T.attendees)) out.push(`Attendees ${n0(a.T.attendees)} → <strong>${n0(b.T.attendees)}</strong>`);
+  if (ch(rs, a.T.spend, b.T.spend)) out.push(`Total spend ${rs(a.T.spend)} → <strong>${rs(b.T.spend)}</strong>`);
+  if (ch(rs, a.T.blended_cost_per_att, b.T.blended_cost_per_att)) out.push(`Average ₹ per attendee ${rs(a.T.blended_cost_per_att)} → <strong>${rs(b.T.blended_cost_per_att)}</strong>`);
+  for (const [id, r] of Object.entries(b.V)) {
+    const o = a.V[id];
+    if (!o) { out.push(`New campaign <strong>${esc(r.campaign)}</strong>: ${rs(r.cost_per_att)} per attendee, verdict <strong>${esc(r.decision)}</strong>`); continue; }
+    const bits = [];
+    if (ch(rs, o.cost_per_att, r.cost_per_att)) bits.push(`${rs(o.cost_per_att)} → <strong>${rs(r.cost_per_att)}</strong> per attendee`);
+    if (ch(pct, o.show_rate, r.show_rate)) bits.push(`show rate ${pct(o.show_rate)} → <strong>${pct(r.show_rate)}</strong>`);
+    if (o.decision !== r.decision) bits.push(`verdict ${esc(o.decision)} → <strong>${esc(r.decision)}</strong>`);
+    if (bits.length) out.push(`<strong>${esc(r.campaign)}</strong>: ${bits.join(", ")}`);
+  }
+  for (const [id, o] of Object.entries(a.V)) if (!b.V[id]) out.push(`<strong>${esc(o.campaign)}</strong> is no longer in the data`);
+  return out;
+}
+async function trackChange(label, fn) {  // run a data change, then record what it moved for the banner
+  const a = await snap(); await fn(); const b = await snap();
+  state.moved = { label, lines: movedLines(a, b) };
+}
+function movedBanner() {
+  const m = state.moved;
+  return `<div class="moved" role="status"><div><strong>${esc(m.label)}.</strong> ${m.lines.length ? "What it moved:" : "No headline number or verdict moved (this record doesn't feed them)."}
+    ${m.lines.length ? `<ul>${m.lines.slice(0, 8).map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}
+    <span class="muted">Every chart, signal and analyst answer now uses the new data.</span></div><button class="ghost small" id="moved-x" aria-label="Dismiss">Dismiss</button></div>`;
+}
+
 async function refresh(top = false) {
   state.charts.forEach((c) => c.destroy()); state.charts = [];
   $("#main").classList.add("busy");
@@ -390,7 +427,8 @@ async function refresh(top = false) {
   try {
     const html = await V[tab]();
     if (my !== state.renderId) return; // a newer render started (tab switch, edit): drop this one
-    $("#main").innerHTML = html; $("#main").classList.remove("busy");
+    $("#main").innerHTML = (state.moved && ["overview", "data", "campaigns"].includes(tab) ? movedBanner() : "") + html; $("#main").classList.remove("busy");
+    if ($("#moved-x")) $("#moved-x").onclick = () => { state.moved = null; $(".moved").remove(); };
     if (top) scrollTo(0, 0);
     if (V[tab].after) await V[tab].after();
     if (my !== state.renderId) return;
@@ -422,10 +460,10 @@ function propCard(p) {
 function addMsg(role, html) { const d = document.createElement("div"); d.className = "msg " + role; d.innerHTML = html; $("#chat-log").appendChild(d); $("#chat-log").scrollTop = 1e9; return d; }
 function bindProps(root) {
   root.querySelectorAll("[data-confirm]").forEach((b) => b.onclick = async () => {
-    try { const r = await api(`/api/proposals/${b.dataset.confirm}/confirm`, { method: "POST" }); b.closest(".proposal").outerHTML = `<div class="proposal">✅ ${esc(r.status)}: task #${r.task.id} "${esc(r.task.title)}"</div>`; toast("Task saved"); refresh(); }
+    try { const r = await api(`/api/proposals/${b.dataset.confirm}/confirm`, { method: "POST" }); b.closest(".proposal").outerHTML = `<div class="proposal muted">Confirmed: see below</div>`; if (r.note) addMsg("assistant", md(r.note)); toast("Task saved"); refresh(); }
     catch (e) { toast(e.message); }
   });
-  root.querySelectorAll("[data-cancel]").forEach((b) => b.onclick = async () => { await api(`/api/proposals/${b.dataset.cancel}/cancel`, { method: "POST" }); b.closest(".proposal").outerHTML = `<div class="proposal muted">Cancelled</div>`; });
+  root.querySelectorAll("[data-cancel]").forEach((b) => b.onclick = async () => { const r = await api(`/api/proposals/${b.dataset.cancel}/cancel`, { method: "POST" }); b.closest(".proposal").outerHTML = `<div class="proposal muted">Cancelled: see below</div>`; if (r.note) addMsg("assistant", md(r.note)); });
 }
 async function loadChat() {
   $("#chat-log").innerHTML = "";
@@ -437,13 +475,13 @@ async function loadChat() {
   }
   const h = await api(`/api/chat/${state.conv}`);
   h.messages.forEach((m) => addMsg(m.role, m.role === "user" ? esc(m.content) : md(m.content)));
-  h.proposals.forEach((p) => addMsg("assistant", propCard(p)));
+  h.proposals.filter((p) => p.status === "pending").forEach((p) => addMsg("assistant", propCard(p)));  // decided ones are in the messages, in time order
   bindProps($("#chat-log"));
 }
 $("#chat-new").onclick = () => { state.conv = null; try { localStorage.removeItem("gc-conv"); } catch {} loadChat(); };
 $("#chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#chat-form").requestSubmit(); } });
 async function chatStream(message, onTool) {
-  const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation_id: state.conv, message }) });
+  const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversation_id: state.conv, message, as_of: state.asof || null }) });
   if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || res.statusText); }
   const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = null;
   for (;;) {

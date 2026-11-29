@@ -1,4 +1,5 @@
 """Growth Center web app. Run: .venv/bin/uvicorn app:app --port 8000  (from growth-center/)"""
+import datetime as dt
 import json
 import os
 import tempfile
@@ -261,13 +262,18 @@ def remove_task(tid: int):
 
 
 # ---------------------------------------------------------------- AI analyst
+def _as_of(body):
+    a = body.get("as_of")
+    return dt.date.fromisoformat(a).isoformat() if a else None  # bad dates -> ValueError -> 400
+
+
 @app.post("/api/chat")
 def chat(body: dict = Body(...)):
     cid = body.get("conversation_id") or uuid.uuid4().hex
     msg = (body.get("message") or "").strip()
     if not msg:
         raise ValueError("message is empty")
-    return J(analyst.chat(cid, msg[:4000]) | {"conversation_id": cid})
+    return J(analyst.chat(cid, msg[:4000], _as_of(body)) | {"conversation_id": cid})
 
 
 @app.post("/api/chat/stream")
@@ -278,9 +284,10 @@ def chat_stream(body: dict = Body(...)):
     if not msg:
         raise ValueError("message is empty")
     db = store._CUR.get()
+    as_of = _as_of(body)
 
     def lines():  # each step runs on a worker thread in a copy of this request's context, so the visitor's database follows
-        for ev in analyst.chat_stream(cid, msg[:4000]):
+        for ev in analyst.chat_stream(cid, msg[:4000], as_of):
             assert store._CUR.get() == db
             if ev["type"] == "done":
                 ev = ev | {"conversation_id": cid}
@@ -296,14 +303,20 @@ def chat_history(cid: str):
 
 @app.post("/api/proposals/{pid}/confirm")
 def confirm(pid: int):
-    return J(analyst.execute_proposal(pid))
+    p = store.get_proposal(pid)
+    r = analyst.execute_proposal(pid)
+    if p and p["status"] == "pending" and r.get("task"):
+        t = r["task"]
+        r["note"] = analyst.note_decision(pid, f'✅ Task #{t["id"]} "{t["title"]}" was {"created" if r["status"] == "created" else "updated"} when you pressed Confirm.'
+                                               + (" Data changed after the evidence was gathered: re-check it." if r.get("stale_evidence") else ""))
+    return J(r)
 
 
 @app.post("/api/proposals/{pid}/cancel")
 def cancel(pid: int):
     if not store.decide_proposal(pid, "cancelled"):
         raise ValueError("proposal is not pending")
-    return J({"ok": True})
+    return J({"ok": True, "note": analyst.note_decision(pid, "Draft cancelled when you pressed Cancel. Nothing was created.")})
 
 
 # ---------------------------------------------------------------- page

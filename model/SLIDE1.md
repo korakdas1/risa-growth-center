@@ -33,7 +33,7 @@
 | **Total** | **2,050** | **4,175** | **4,733** |
 | ₹ per attendee | ₹134 | ₹144 | ₹127 |
 
-**The binding constraint is warm-channel capacity, not budget.** In the base case, 4 of the 5 warm channels hit their ceilings, and ₹1.3L spills into Paid Social at about ₹320 per attendee. **Stretch = base + Slide 2 Bets 1–4** (+557 after 75 overlap). Each bet carries its own cost, and no efficiency gain is assumed. The bets cut Paid Social from ₹1.78L to ₹96k (16% of budget, down from 34% in 2025).
+**The binding constraint is warm-channel capacity, not budget.** In the base case, 4 of the 5 warm channels hit their ceilings, and ₹1.3L spills into Paid Social, the costliest channel (about ₹320 per attendee on average). **Stretch = base + Slide 2 Bets 1–4** (+557 after 75 overlap). Each bet carries its own cost, and no efficiency gain is assumed. The bets cut Paid Social from ₹1.78L to ₹96k (16% of budget, down from 34% in 2025).
 
 **Capacity:** the stretch needs about 3,300 people on day 1 and about 920 admits in the peak hour, so **4 entry lanes** (2025: 1,430 people and 400 admits) [D+A].
 

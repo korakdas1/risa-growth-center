@@ -57,7 +57,7 @@ Links are in [`model/SLIDE1.md`](model/SLIDE1.md#sources-s). Chennai has about *
 
 | Assumption | Value | Why / how we'd replace it |
 |---|---|---|
-| 2026 budget | ₹6L, allocated by campaign | Placeholder: 2× 2025's revised ₹3L. The headline scales with it |
+| 2026 budget | ₹6L, allocated by campaign | 2× 2025's revised ₹3L, assuming sponsors fund it. Chosen where the warm channels fill up: base attendees at ₹3L / 4L / 5L / 6L / 7L = 2,719 / 3,373 / 3,806 / 4,175 / 4,492, so each extra attendee costs ₹153 / ₹231 / ₹271 / ₹316 per added lakh. By ₹6L, 4 of 5 warm channels are full and further money mostly buys Paid Social |
 | Warm-channel ceilings | College and Ambassadors 3×, Community 2×, Organic 1.5× of 2025's identified people | Placeholder. This is the biggest open input: replace with units signed × people per unit |
 | Cost escalation e | 0.25 base, 0.50 downside | Cost per identified person × (spend / 2025 spend)^e. No direct evidence; read live from the cost index |
 | Overflow channel | Paid Social | The only channel without an audience ceiling |
@@ -118,7 +118,7 @@ We reject more creator spend (cut to a ₹30k test with a kill rule), nurture em
   - 🔴 Stop: an expected attendee costs at least the next rupee in Paid Social (₹251).
   - 🟡 Change: in between.
 
-Every bet has a gate, and each gate is checked for whether its test can detect the effect in time. For example, Bet 3's 7.2% break-even can't be detected before the event, so the stop line is 85% and the roll-out uses hybrid pay. Details: [`model/SLIDE3.md`](model/SLIDE3.md).
+Every bet has a gate, and each gate is checked for whether its test can detect the effect in time. For example, Bet 3 breaks even at 7.2% fewer recruits, but its test only detects a 15% drop by 6 weeks out. So roll-out needs the new arm at ≥ 93% of the old (above break-even), not just "no detectable drop"; 85–93% keeps the split 2 more weeks, and ≤ 85% stops it. (The Codex review caught that the earlier "> 85% → roll out" rule allowed a losing range.) Details: [`model/SLIDE3.md`](model/SLIDE3.md).
 
 ## 7. The Growth Center
 
@@ -139,7 +139,7 @@ growth-center/
 
 *Layout.* The sidebar follows the loop: Overview (are we on track?), Campaigns, Diagnose, Decide & plan, Tasks, then Edit data. Overview opens with a dismissible **Start here** strip (read the verdict, ask the analyst, change a number, turn it into a task), the six headline numbers, and the scale / change / stop verdict built from the live data. The analyst sits on the right on every page.
 
-1. **Measure:** the full funnel, campaign KPIs, targets against actuals (the target version effective on the chosen date), budget against spend, and 2026 projections. An **as-of date** replays any day: no later outcome leaks into an earlier date.
+1. **Measure:** the full funnel, campaign KPIs, targets against actuals (the target version effective on the chosen date), budget against spend, and 2026 projections. **Go back to a date** replays any day: no later outcome leaks into an earlier date, and the analyst answers for the same date. After an edit or upload, a banner lists what moved (attendees, spend, each campaign's ₹ per attendee, show rate and verdict).
 2. **Diagnose:** the bottleneck stage per campaign against the portfolio, show rate by campaign × lead time, email openers against non-openers (an association, not an effect), guardrails, and the weekly cost curve.
 3. **Decide:** scale / change / stop per campaign (historical rule) and the Slide 3 signals with their actions; bets, sensitivity, and a what-if that isn't saved.
 4. **Execute:** a task board with owners, campaigns, due dates, priority and evidence; campaign create and edit; "+ Task" from any verdict or signal. Every workspace starts with the Slide 2–3 action plan as 13 **proposed** tasks (labelled "Strategy", owners from the dataset, timing relative to the festival, evidence tagged [D]/[A]/[P]); **Accept** moves one to To do.
@@ -204,7 +204,7 @@ All of steps 4–7 passed on the live Railway deployment (29 Nov 2026), includin
 3. **"Which age group attends most?"** It answers that the data has no age field, and offers what exists.
 4. **"Create a task for Arjun to move Paid Social to retargeting only, due next Friday."** It drafts a proposal and a card appears with the evidence.
 5. **Click Confirm.** The task appears on the Tasks board as AI-sourced.
-6. **Edit data → daily_marketing:** double a Paid Social spend row. Then ask again: the answer and the signals change.
+6. **Edit data → Daily Marketing:** double a Paid Social spend row; the banner shows what moved. Then ask again: the answer and the signals change.
 
 ## 8. Tools used
 

@@ -107,14 +107,15 @@ async def main():
 
         await tab("Campaigns")
         await shot("Campaigns before the edit: Paid Social costs Rs 274 per attendee.")
-        await js("""(async () => {
+        await js("""(async () => {  // the same path as saving the Edit data dialog, so the 'what moved' banner appears
             const t = await (await fetch('/api/tables/daily_marketing?campaign_id=C02&limit=1')).json();
             const r = t.rows[0];
-            await fetch('/api/tables/daily_marketing/' + r._rowid, {method: 'PATCH', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({marketing_spend_inr: r.marketing_spend_inr + 93000})});
+            await trackChange('You changed marketing spend in Daily Marketing (spend per day)', () => api('/api/tables/daily_marketing/' + r._rowid,
+                {method: 'PATCH', body: {marketing_spend_inr: r.marketing_spend_inr + 93000}}));
+            await loadMeta();
             return 1; })()""")
         await tab("Data")
-        await shot("Change the data: Rs 93,000 added to one Paid Social day. The edit is logged.")
+        await shot("Change the data: Rs 93,000 added to one Paid Social day. A banner lists what it moved.")
         await tab("Campaigns")
         await shot("The dashboard recomputes at once: Paid Social now costs Rs 547 per attendee.")
         await ask("What is Paid Social's cost per attendee now?", None, "The analyst re-checks the live data and gives the new number.")

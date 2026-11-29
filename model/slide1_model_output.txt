@@ -55,4 +55,11 @@ TOTALS  impr 1,884,626 ident 6,830 reg 5,702 conf 5,188 | spill to Paid Social: 
 campaign attendees 4444 + walk-ins 289 = TOTAL 4,733 | x2.31 vs 2025 | blended Rs/att 127 | penetration 0.92%
 capacity: day1 ~3,301, day2 ~3,105, peak-hour admits ~923
 
+== Budget sweep, base case [P]
+Rs 3L: 2,719 attendees | Rs/att 110 | spill to Paid Social Rs 19,376 | full channels 1
+Rs 4L: 3,373 attendees | Rs/att 119 | spill to Paid Social Rs 25,835 | full channels 1 | that lakh: +655 attendees = Rs 153 per extra attendee
+Rs 5L: 3,806 attendees | Rs/att 131 | spill to Paid Social Rs 73,478 | full channels 3 | that lakh: +433 attendees = Rs 231 per extra attendee
+Rs 6L: 4,175 attendees | Rs/att 144 | spill to Paid Social Rs 127,955 | full channels 4 | that lakh: +369 attendees = Rs 271 per extra attendee
+Rs 7L: 4,492 attendees | Rs/att 156 | spill to Paid Social Rs 190,882 | full channels 5 | that lakh: +317 attendees = Rs 316 per extra attendee
+
 (Base -> stretch breakdown by idea: see slide2_ideas.py)

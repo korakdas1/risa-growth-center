@@ -237,6 +237,11 @@ def day_pattern(ctx):
                                                      share_of_day=div(peak[1], len(day[peak[0][0]]))))
 
 
+STAGE_WORDS = {"identified -> registered": "people who showed interest didn't register",
+               "registered -> confirmed": "people who registered didn't confirm",
+               "confirmed -> attended": "people who confirmed didn't come"}
+
+
 def verdicts(ctx, A):
     """Historical scale / change / stop per campaign: Rs per attendee vs the blended Rs per attendee.
     Thresholds are assumptions (A['verdict']), the bottleneck is a fact."""
@@ -250,16 +255,17 @@ def verdicts(ctx, A):
         if cpa is None or blended is None:
             d, why = "insufficient data", "No attendees or no spend recorded yet."
         elif cpa <= v["scale_max"] * blended:
-            d, why = "scale", f"Rs {cpa:.0f} per attendee vs blended Rs {blended:.0f}."
+            d, why = "scale", f"Rs {cpa:.0f} per attendee, at or below the Rs {blended:.0f} average across all campaigns."
             if r["campaign_id"] in capped:
-                d, why = "scale by adding units", why + " At its audience ceiling in the 2026 plan: grow it with more colleges/groups/referrers, not more money."
+                d, why = "scale with more colleges or referrers", why + (" It reaches its audience limit in the 2026 plan, so grow it with more colleges, "
+                                                                          "groups or referrers, not more money.")
         elif cpa >= v["cut_min"] * blended:
-            d, why = "stop / cut to a test budget", f"Rs {cpa:.0f} per attendee is >= {v['cut_min']}x blended (Rs {blended:.0f})."
+            d, why = "stop / cut to a test budget", f"Rs {cpa:.0f} per attendee, {cpa / blended:.1f}x the Rs {blended:.0f} average (the stop line is {v['cut_min']}x)."
         else:
-            d, why = "change", f"Rs {cpa:.0f} per attendee is between 1x and {v['cut_min']}x blended."
+            d, why = "change", f"Rs {cpa:.0f} per attendee, {cpa / blended:.1f}x the Rs {blended:.0f} average (between 1x and the {v['cut_min']}x stop line)."
         b = bn[r["campaign_id"]]
         if b["bottleneck"]:
-            why += f" Weakest stage: {b['bottleneck']} ({b['bottleneck_gap_pp']:+.0f}pp vs portfolio)."
+            why += f" Biggest drop-off: {STAGE_WORDS[b['bottleneck']]} ({-b['bottleneck_gap_pp']:.0f} points worse than the average campaign)."
         out.append(dict(campaign_id=r["campaign_id"], campaign=r["campaign"], decision=d, reason=why,
                         cost_per_att=cpa, show_rate=r["show_rate"], attendees=r["att"]))
     return dict(basis="fact + assumption (thresholds)", rule="historical: which campaigns performed well (Rs per attendee vs blended)",
@@ -534,6 +540,15 @@ def signals(ctx, base_ctx, A):
     bd, pm, prow = bands(base_ctx, A)
     over = A["overflow_campaign"]
     mn = A["signals"]["min_n"]
+    N = max(1, int(A["signals"].get("reads_in_a_row", 2)))
+
+    def gate(reads, n):  # reads: weekly bands, newest first. No rule fires on noise: N reads in a row in one band.
+        if n < mn or reads[0] is None:
+            return "insufficient data", f"{n} registrations to date; rules need {mn}."
+        if any(x != reads[0] for x in reads[:N]) or len(reads) < N:
+            return f"watch ({reads[0]})", f"Fewer than {N} weekly reads in a row in this band; rules need {N}."
+        return reads[0], f"{N} weekly reads in a row."
+
     rows = []
     for c, b in bd.items():
         if c not in ctx.start:
@@ -549,28 +564,27 @@ def signals(ctx, base_ctx, A):
                         cost_per_reg_to_date=cur, baseline_cost_per_reg_same_week=hist, index=idx, index_last_week=idx_prev,
                         green_max=b["green"], red_min=b["red"], capped_in_plan=b["capped"])
         if c == over:
-            cpi = div(sum(r.get("marketing_spend_inr") or 0 for r in ctx.dm if r["campaign_id"] == c),
-                      sum(1 for p in ctx.people if p.get("first_campaign_id") == c))
+            def cpi_at(cut):  # cumulative Rs per identified person up to a cut-off
+                return div(sum(r.get("marketing_spend_inr") or 0 for r in ctx.dm if r["campaign_id"] == c and r["activity_date"] < cut),
+                           sum(1 for p in ctx.people if p.get("first_campaign_id") == c and p["first_seen_at"] < cut))
             plan_cpi = div(prow[c]["spend"], prow[c]["ident"]) if c in prow else None
             hist_cpi = div(campaign_basis(base_ctx)[c]["spend"], campaign_basis(base_ctx)[c]["ident"])
-            st = "insufficient data" if n < mn else ("green" if cpi <= plan_cpi else "red" if cpi >= hist_cpi else "amber")
-            rows.append(base_row | dict(rule="cost per identified person", cost_per_ident=cpi, green_cpi_max=plan_cpi,
-                                        red_cpi_min=hist_cpi, status=st,
-                                        action={"green": "keep the spill", "amber": "narrow the audience",
-                                                "red": "cut to its floor allocation", "insufficient data": "wait"}[st]))
+            cband = lambda x: None if x is None or plan_cpi is None else "green" if x <= plan_cpi else "red" if x >= hist_cpi else "amber"
+            cpis = [cpi_at(ctx.cut - dt.timedelta(weeks=k)) for k in range(N)]
+            st, why = gate([cband(x) for x in cpis], n)
+            rows.append(base_row | dict(rule="cost per identified person", cost_per_ident=cpis[0], green_cpi_max=plan_cpi,
+                                        red_cpi_min=hist_cpi, status=st, reason=why,
+                                        action={"green": "keep the extra budget here", "amber": "narrow the audience",
+                                                "red": "cut to its floor allocation"}.get(st, "wait")))
             continue
         def band(i):
             if i is None:
                 return None
             return "green" if i <= b["green"] else ("red" if b["red"] is not None and i >= b["red"] else "amber")
-        now, last = band(idx), band(idx_prev)
-        if n < mn or idx is None:
-            st, why = "insufficient data", f"{n} registrations to date; rules need {mn}."
-        elif now != last:
-            st, why = f"watch ({now})", "Only one weekly read in this band; rules need two in a row."
-        else:
-            st, why = now, "Two weekly reads in a row."
-        act = {"green": "add budget" if not b["capped"] else "on plan; scale by adding units (colleges, groups), not money",
+        reads = [band(idx), band(idx_prev)] + [band(div(curve(ctx, c, week - k)[0], curve(base_ctx, c, week - k)[0])) if week - k >= 1 else None
+                                                for k in range(2, N)]
+        st, why = gate(reads, n)
+        act = {"green": "add budget" if not b["capped"] else "on plan; grow it with more colleges or groups, not more money",
                "amber": "change the offer or creative; hold budget", "red": "move the money to the next-best use"}
         rows.append(base_row | dict(rule="cost index", status=st, reason=why, action=act.get(st, "wait")))
     return dict(basis="fact (current vs baseline) + projection (band edges)", paid_marginal_cost_per_att=pm, rows=rows)

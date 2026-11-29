@@ -97,6 +97,9 @@ _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, as
 _FUN = {"round": round, "min": min, "max": max, "abs": abs}
 
 
+AS_OF_TOOLS = {t["name"] for t in TOOLS if "as_of" in t["parameters"]["properties"]}
+
+
 def calculate(expression):
     def ev(n):
         if isinstance(n, ast.Expression):
@@ -259,6 +262,12 @@ def decision_check(p, conversation_id, turn, cancel=False):
     return "The draft was made before the analyst's last reply and the user's message does not refer to it."
 
 
+def note_decision(pid, text):
+    """A Confirm/Cancel button press goes into the chat, so the next turn and a reload see it in time order."""
+    store.add_chat(store.get_proposal(pid)["conversation_id"], "assistant", {"role": "assistant", "content": text})
+    return text
+
+
 def execute_proposal(pid):
     p = store.get_proposal(pid)
     if not p:
@@ -314,15 +323,15 @@ def to_items(history):
     return out
 
 
-def chat(conversation_id, message):
+def chat(conversation_id, message, as_of=None):
     """Non-streaming: run the same loop as chat_stream and return its final event."""
     final = None
-    for ev in chat_stream(conversation_id, message):
+    for ev in chat_stream(conversation_id, message, as_of):
         final = ev
     return final
 
 
-def chat_stream(conversation_id, message):
+def chat_stream(conversation_id, message, as_of=None):
     """Yields {"type": "tool", ...} progress events, then one {"type": "done", reply, proposals, tools, usage, error?}."""
     t0 = time.time()
     usage = dict(api_calls=0, retries=0, prompt_tokens=0, completion_tokens=0, reasoning_tokens=0, cached_tokens=0, seconds=0.0, model=MODEL)
@@ -373,6 +382,9 @@ def chat_stream(conversation_id, message):
         note += (f"\n\nDATA CHANGED since the user's previous message: {len(changed)} change(s): {kinds}. Numbers from earlier answers were "
                  "correct for the data at that time. If a number now differs, say the data changed (call get_change_log for details); "
                  "never describe an earlier answer as a mistake because of this.")
+    if as_of:  # the dashboard's "Go back to a date": answers must match what the user is looking at
+        note += (f"\n\nDASHBOARD DATE: the user is viewing the app as of {as_of}. Every tool call uses as_of={as_of} unless the user names "
+                 f"another date. Say that your numbers are as of {as_of}.")
     instructions = system_prompt() + note
     items = list(history)
     used, new_props = [], []
@@ -401,6 +413,8 @@ def chat_stream(conversation_id, message):
                 args = json.loads(fc["arguments"])
             except ValueError:
                 pass
+            if as_of and fc["name"] in AS_OF_TOOLS and not args.get("as_of"):
+                args["as_of"] = as_of
             yield dict(type="tool", name=fc["name"], label=label(fc["name"], args))
             try:
                 res = run_tool(fc["name"], args, conversation_id, turn)
