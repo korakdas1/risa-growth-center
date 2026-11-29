@@ -306,3 +306,14 @@ The new records use the same per-visitor SQLite database. Migration adds three t
 |---|---|---|
 | Retargeting scorecard showed a per-assigned difference beside Slide 3's per-reached 27% / 20% rule | Records people reached in treatment; computes incremental registrations per person reached = (treatment rate − holdout rate) × assigned ÷ reached, places it against the 27% / 20% rules, and keeps the per-assigned figure as a secondary line. Without a reach count, it asks for one instead of comparing | `test_retargeting_is_judged_per_person_reached`: 30/100 vs 10/100 with 70 reached = 28.6% (scale band); exactly 20% = change band; reach above assigned, negative reach, or reach on another test are refused. Browser: card shows the per-reached figure first |
 | One Paid Social spend edit flagged 8 of 13 strategy tasks (every whole-workspace task fingerprinted all records and all assumptions) | Each strategy task declares its inputs in `plan_tasks.py` (campaigns, whole tables, named assumptions); its flag fires only when those change. Headline totals stay in the review dialog but don't trigger the flag. Manual tasks and retitled strategy tasks keep the conservative check | `test_one_spend_edit_flags_only_tasks_that_depend_on_it` (4 of 13: the two Commit-to-come tasks, retargeting, the Paid Social cost check); `test_assumption_edit_flags_only_tasks_that_use_it`; `test_edited_or_manual_tasks_keep_the_conservative_check`. Browser: 4 of 13 flagged after one edit |
+
+
+## Readability pass (29 November 2026, local preview)
+
+Larger body/supporting text and chart labels, roomier rows and panels, three primary overview metrics with the remaining metrics expandable, shorter onboarding copy and expandable decision reasoning. Sticky panels track the actual header height when controls wrap. No backend, model, dataset or AI prompt changes.
+
+- **42 page/layout checks passed:** all seven pages at 1366px/light, 1440px/light, 1600px/dark, 768px/light, 390px/light and 390px/dark. No horizontal page overflow or browser JavaScript errors. Wide tables scroll inside their panels. The first pass exposed a diagnosis-table overflow; scroll containers corrected it before the final pass.
+- At all six viewport/theme combinations, expanded metrics, attendance calculation, decision reasoning and the chat input remained usable. The attendance explanation still returned 2,050.
+- **All 11 existing browser workflow checks passed** against a disposable local workspace: calculations, saved comparisons, task evidence and confirmation, experiment labels/counts, invalid-form recovery, cancelled task creation, persistence, mobile layout, themes and slides. No paid API calls.
+- JavaScript syntax and `git diff --check` passed. The backend suite was not rerun for this presentation-only change.
+- Result details: `readability_browser_results.json`. These are local preview checks, not a claim of deployment.
