@@ -317,3 +317,12 @@ Larger body/supporting text and chart labels, roomier rows and panels, three pri
 - **All 11 existing browser workflow checks passed** against a disposable local workspace: calculations, saved comparisons, task evidence and confirmation, experiment labels/counts, invalid-form recovery, cancelled task creation, persistence, mobile layout, themes and slides. No paid API calls.
 - JavaScript syntax and `git diff --check` passed. The backend suite was not rerun for this presentation-only change.
 - Result details: `readability_browser_results.json`. These are local preview checks, not a claim of deployment.
+
+## Final release (PR #2 + PR #3, main a74f3b6), verified live
+
+| Check | Result |
+|---|---|
+| Chatbot evaluation on PR #2 (`live_eval.py`, 25 questions × 3 runs, gpt-6.1-terra) | **75 / 75**, held-out 60 / 60; 216 calls, 0 retries, 0 errors; about $0.83. Saved as `live_eval_gpt-6.1-terra_pr2.*`; the original 65/66 files are unchanged. Ten turns took 48–60 s; a side-by-side rerun of those questions on old and new code gave 4–6 s on both, so the slow turns were OpenAI latency, not the change |
+| Offline suite on PR #2 with the review fixes | **155 / 155** |
+| Live after merging PR #2 | `deploy_check.py` before 12/12, after 2/2 (data saved before the redeploy survived), chat 5/5, full 11/11; upload check passed; 5 experiment scorecards served; `/strategy.pdf` 200 |
+| Live after merging PR #3 (laptop 1366 px and phone 375 px) | Body text 16 px; attendance headline; "More metrics" expands; explanation dialog opens; no sideways scroll on any of the seven pages; on the phone the analyst drafts a task and Confirm creates exactly one; no page errors |
