@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool  # noqa: E402
 import analyst  # noqa: E402
 import services  # noqa: E402
 import store  # noqa: E402
+import workflows  # noqa: E402
 
 if store.ISOLATE:
     store.build_template()  # pristine workspace from the seed; each visitor gets a copy on their first change
@@ -25,7 +26,7 @@ else:
     store.init()
 app = FastAPI(title="CampusFest Growth Center")
 HERE = os.path.dirname(os.path.abspath(__file__))
-READ_ONLY_POSTS = {"/api/whatif", "/api/query"}  # POSTs that only compute; they never need a private copy
+READ_ONLY_POSTS = {"/api/whatif", "/api/query", "/api/plans/preview"}  # POSTs that only compute; they never need a private copy
 
 
 class VisitorWorkspace:
@@ -159,6 +160,58 @@ def query(body: dict = Body(...)):
 @app.get("/api/dictionary")
 def dictionary():
     return J(services.data_dictionary())
+
+
+@app.get('/api/explain/{metric}')
+def explain(metric: str, campaign_id: str | None = None, as_of: str | None = None):
+    return J(workflows.explain(metric, campaign_id, as_of))
+
+
+@app.get('/api/task-reviews')
+def task_reviews():
+    return J(workflows.task_reviews())
+
+
+@app.get('/api/tasks/{tid}/review')
+def task_review(tid: int):
+    return J(workflows.task_review(tid))
+
+
+@app.post('/api/tasks/{tid}/review')
+def confirm_task_review(tid: int, body: dict = Body(...)):
+    return J(workflows.confirm_review(tid, body))
+
+
+@app.post('/api/plans/preview')
+def preview_plan(body: dict = Body(...)):
+    with store.LOCK:
+        return J(dict(result=workflows.forecast(body.get('changes', {}), body.get('scenario', 'stretch')), data_mark=store.data_mark()))
+
+
+@app.get('/api/plans')
+def saved_plans():
+    return J(workflows.saved_plans())
+
+
+@app.post('/api/plans')
+def save_plan(body: dict = Body(...)):
+    return J(workflows.save_plan(body))
+
+
+@app.delete('/api/plans/{pid}')
+def delete_plan(pid: int):
+    workflows.delete_plan(pid)
+    return J({'ok': True})
+
+
+@app.get('/api/experiments')
+def experiments():
+    return J(workflows.experiments())
+
+
+@app.put('/api/experiments/{eid}')
+def save_experiment(eid: str, body: dict = Body(...)):
+    return J(workflows.save_experiment(eid, body))
 
 
 # ---------------------------------------------------------------- assumptions (write)
@@ -326,3 +379,8 @@ app.mount("/static", StaticFiles(directory=os.path.join(HERE, "static")), name="
 @app.get("/")
 def index():
     return FileResponse(os.path.join(HERE, "static", "index.html"), headers={"Cache-Control": "no-cache"})  # always revalidate, so CSS/JS ?v= bumps reach users
+
+
+@app.get('/strategy.pdf')
+def strategy_pdf():
+    return FileResponse(os.path.join(HERE, 'static', 'Growth-Strategy.pdf'), media_type='application/pdf', headers={'Cache-Control': 'no-cache'})

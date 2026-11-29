@@ -130,7 +130,7 @@ def reset_workspace():
         os.replace(tmp, path)
         return dict(ok=True, scope="workspace")
     with LOCK, conn() as c:
-        for t in ("tasks", "proposals", "chat"):
+        for t in ("tasks", "proposals", "chat", "task_checkpoints", "saved_plans", "experiments"):
             c.execute(f"DELETE FROM {t}")
     reset_to_original()
     reset_assumptions()
@@ -194,6 +194,10 @@ def ensure_schema():
         CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id TEXT, role TEXT,
             content TEXT, created_at TEXT);
         CREATE TABLE IF NOT EXISTS changes (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, kind TEXT, target TEXT, detail TEXT);
+        CREATE TABLE IF NOT EXISTS task_checkpoints (task_id INTEGER PRIMARY KEY, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS saved_plans (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+            payload TEXT NOT NULL, data_mark INTEGER NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS experiments (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         """)
         if "data_mark" not in {r["name"] for r in c.execute("PRAGMA table_info(proposals)")}:
             c.execute("ALTER TABLE proposals ADD COLUMN data_mark INTEGER")
@@ -541,7 +545,12 @@ def seed_plan_tasks():
                       "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                       (t["title"], f"When: {t['when']}. {t['description']}", t["campaign_id"], oid, team.get(oid), None,
                        "proposed", t["priority"], "plan", "From the original 2025 dataset and the plan's assumptions; re-check after data changes. " + t["evidence"], now(), now()))
-        return len(plan_tasks.PLAN_TASKS)
+    # Newly seeded strategy tasks get a checkpoint; legacy tasks retain an honest 'not reviewed' state.
+    import workflows
+    context = workflows.checkpoint_context()
+    for t in tasks({'source': 'plan'}):
+        workflows.save_checkpoint(t['id'], workflows.checkpoint(t, context))
+    return len(plan_tasks.PLAN_TASKS)
 
 
 def tasks(filters=None):
@@ -559,10 +568,14 @@ def create_task(t, source="manual"):
     v.setdefault("status", "todo")
     v.setdefault("priority", "medium")
     v["source"], v["created_at"], v["updated_at"] = source, now(), now()
-    with LOCK, conn() as c:
-        cur = c.execute(f"INSERT INTO tasks ({', '.join(v)}) VALUES ({','.join('?' * len(v))})", list(v.values()))
-        bump(c, "task", str(cur.lastrowid), dict(created=v))
-        return dict(c.execute("SELECT * FROM tasks WHERE id=?", (cur.lastrowid,)).fetchone())
+    with LOCK:
+        import workflows
+        checkpoint = workflows.checkpoint(v)
+        with conn() as c:
+            cur = c.execute(f"INSERT INTO tasks ({', '.join(v)}) VALUES ({','.join('?' * len(v))})", list(v.values()))
+            workflows.save_checkpoint(cur.lastrowid, checkpoint, c)
+            bump(c, "task", str(cur.lastrowid), dict(created=v))
+            return dict(c.execute("SELECT * FROM tasks WHERE id=?", (cur.lastrowid,)).fetchone())
 
 
 def update_task(tid, t):
@@ -582,6 +595,7 @@ def delete_task(tid):
     with LOCK, conn() as c:
         if not c.execute("DELETE FROM tasks WHERE id=?", (tid,)).rowcount:
             raise KeyError(f"task {tid} not found")
+        c.execute('DELETE FROM task_checkpoints WHERE task_id=?', (tid,))
         bump(c, "task", str(tid), "deleted")
 
 

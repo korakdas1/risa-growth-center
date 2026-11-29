@@ -11,6 +11,7 @@ import time
 
 import services
 import store
+import workflows
 
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.1-terra")
 EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "low")  # low keeps multi-tool turns quick; accuracy checked by tests/live_eval.py
@@ -35,7 +36,7 @@ Campaigns: {camps}. Team (owner_id = name): {team}.
 Rules:
 1. Every number you state must come from a tool result in this conversation. Never use outside knowledge for figures, and never guess. If you need arithmetic, use the calculate tool.
 2. Data can change between messages. For any new question, call the tools again; do not reuse numbers from earlier turns unless you re-check them.
-3. Label numbers by basis: (fact) = computed from the records; (assumption) = a planning input; (projection) = model output from facts x assumptions. Decision rules and thresholds (verdict multiples, signal bands, gates, budgets, ceilings) are (assumption), never (fact). Say "2026 numbers are projections; there are no 2026 actuals" when relevant.
+3. Label numbers by basis: (fact) = computed from the records; (assumption) = a planning input; (projection) = model output from facts x assumptions. Decision rules and thresholds (verdict multiples, signal bands, gates, budgets, ceilings) are (assumption), never (fact). For the provided historical workbook, explain that 2026 forecasts are projections, with no 2026 actuals in that workbook. Separately entered experiment observations must retain their own source label.
 4. If the data cannot answer, say so plainly and name what is missing. NOT in the data: {"; ".join(services.NOT_IN_DATA)}. Offer the closest thing the data does support. Do not fill gaps with generic marketing advice.
 5. Correlation is not causation: say so when a comparison is observational (e.g. email openers vs non-openers).
 6. Recommendations: say scale / change / stop, give the evidence (numbers + basis), and the rule or threshold used. Quote only rules and thresholds the tools return (e.g. a campaign's `reason`, signal bands, the assumptions); never invent a new cutoff, budget or success criterion, and if the user asks for one, call it "my suggestion (assumption)".
@@ -46,7 +47,8 @@ Rules:
     signals (get_signals) = in-flight rules vs the original 2025 records at the same campaign week (index 1.00 when data is unchanged);
     plan (get_plan/run_what_if) = where 2026 money should go, including audience ceilings. For "where should money go" use the plan.
 11. If asked what changed in the data, call get_change_log.
-12. When reviewing whether a campaign task is still justified, refresh both the task and that campaign's KPIs. In the answer, include current spend, distinct verified attendees and Rs per attendee (fact), then the task-specific signal or planning rule (assumption) that supports your decision. Cost per identified person or registration can explain a signal but does not replace cost per attendee: name each metric separately. If there are no verified attendees at the selected date, say cost per attendee is unavailable, not zero, and use the available leading indicators without inventing attendance. Distinguish proposed suggestions from accepted/open work, identify stale task evidence, and recommend any update without changing the task unless the user confirms."""
+12. When reviewing whether a campaign task is still justified, refresh both the task and that campaign's KPIs. In the answer, include current spend, distinct verified attendees and Rs per attendee (fact), then the task-specific signal or planning rule (assumption) that supports your decision. Cost per identified person or registration can explain a signal but does not replace cost per attendee: name each metric separately. If there are no verified attendees at the selected date, say cost per attendee is unavailable, not zero, and use the available leading indicators without inventing attendance. Distinguish proposed suggestions from accepted/open work, identify stale task evidence, and recommend any update without changing the task unless the user confirms.
+13. Saved plans are dated snapshots, not current forecasts when marked stale. Experiment scorecards are user-entered, separate from the historical workbook: not_collected means no results; simulated means hypothetical, never actual performance; observed means user-reported observations, not independently verified data. Rates and lift are descriptive, not proof of a causal effect or statistical significance. Experiment decisions never automatically change the forecast. You can read these records; ask the user to use their editor to save changes."""
 
 
 def _f(name, desc, props=None, required=None):
@@ -57,6 +59,11 @@ def _f(name, desc, props=None, required=None):
 AS_OF = {"type": "string", "description": "Optional YYYY-MM-DD: compute as of the end of this day. Omit for all records."}
 CID = {"type": "string", "description": "Campaign id, e.g. C02"}
 TOOLS = [
+    _f('explain_metric', 'Formula, actual numerator and denominator, date, attribution and exclusions for a dashboard metric.',
+       {'metric': {'type': 'string', 'enum': ['attendees', 'spend', 'cost_per_att', 'registrations', 'identified', 'show_rate']}, 'campaign_id': CID, 'as_of': AS_OF}, ['metric']),
+    _f('get_saved_plans', 'User-saved forecast snapshots for comparison. Stale snapshots are historical projections, not recomputed current outcomes.'),
+    _f('get_experiments', 'Five experiment scorecards: protocol, owner, results, source labels and user-recorded decisions. Empty is not zero; simulated results are not actual performance.'),
+    _f('get_task_evidence', 'Compare a task checkpoint to latest data; a changed input calls for review, not automatic rejection. Written claims still need scrutiny.', {'task_id': {'type': 'integer'}}, ['task_id']),
     _f("data_dictionary", "What data exists, definitions (attendee, walk-in, attribution), view fields, and what is NOT in the data. Call this when unsure whether the data can answer."),
     _f("get_overview", "Headline totals, targets vs actuals, per-campaign scale/change/stop verdicts, day pattern, open tasks.", {"as_of": AS_OF}),
     _f("get_campaigns", "Funnel and KPIs for every campaign: spend, identified, registered, confirmed, attended, conversion rates, Rs per identified/registration/attendee, bottleneck, verdict, open tasks, 2026 allocation.", {"as_of": AS_OF}),
@@ -135,6 +142,14 @@ def _slim(x):
 
 def run_tool(name, args, conversation_id, turn):
     a = args or {}
+    if name == 'explain_metric':
+        return workflows.explain(a['metric'], a.get('campaign_id'), a.get('as_of'))
+    if name == 'get_saved_plans':
+        return dict(plans=[p | {'payload': {k: v for k, v in p['payload'].items() if k != 'assumptions'}} for p in workflows.saved_plans()])
+    if name == 'get_experiments':
+        return dict(experiments=workflows.experiments())
+    if name == 'get_task_evidence':
+        return workflows.task_review(a['task_id'])
     if name == "data_dictionary":
         return services.data_dictionary()
     if name == "get_overview":
@@ -285,6 +300,9 @@ def execute_proposal(pid):
                                f"({len(changed)} change(s): {kinds}). Re-check the numbers before acting.]")[:4000]
     if p["kind"] == "create_task":
         t = store.create_task(payload, source="ai")
+        if changed:  # A current-data checkpoint must not hide the known stale draft evidence.
+            with store.LOCK, store.conn() as c:
+                c.execute('DELETE FROM task_checkpoints WHERE task_id=?', (t['id'],))
     else:
         t = store.update_task(payload["task_id"], payload["changes"])
     store.decide_proposal(pid, "created" if p["kind"] == "create_task" else "applied", t)
@@ -293,6 +311,8 @@ def execute_proposal(pid):
 
 
 LABELS = {"data_dictionary": "Checking what the data contains", "get_overview": "Reading headline totals and targets",
+          "explain_metric": "Checking the calculation and counting rules", "get_saved_plans": "Reading saved plan comparisons",
+          "get_experiments": "Reading experiment scorecards", "get_task_evidence": "Comparing task evidence with current inputs",
           "get_campaigns": "Reading every campaign's funnel and costs", "get_campaign_detail": "Opening campaign {campaign_id}",
           "get_trend": "Reading weekly trends", "get_diagnosis": "Looking for bottlenecks", "get_signals": "Checking the Slide 3 signals",
           "get_plan": "Reading the 2026 plan", "run_what_if": "Running a what-if projection", "query_data": "Querying {view}",

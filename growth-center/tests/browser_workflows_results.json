@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checks": [
+    "metric explanation",
+    "save and compare plans",
+    "stale task badge",
+    "confirmed evidence update",
+    "simulation labels and rates",
+    "invalid form preserves draft",
+    "no unconfirmed task creation",
+    "refresh persistence",
+    "mobile no overflow",
+    "light and dark",
+    "slides available"
+  ],
+  "errors": []
+}
