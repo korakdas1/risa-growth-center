@@ -231,7 +231,7 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | Live upload check (headless Chrome) | All 4 checks passed; save → banner 1.5 s |
 | Live walkthrough, 15 steps | Frames checked against captions; `demo/growth-center-demo.mp4` rebuilt from these live frames |
 
-## UI polish pass (Codex's six suggestions), checked locally before deploying
+## UI polish pass (Codex's six suggestions), deployed as c936484 and verified live
 
 | Change | Check | Result |
 |---|---|---|
@@ -242,3 +242,9 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | Campaign detail chart | Screenshots | Split in two: spend (₹, left) with registrations (right), and cumulative ₹ per registration on its own axis |
 | Layouts and themes | Screenshots at 1366, 1440, 1920 and 375 px, light and dark; 375 px on all six pages | No sideways page scroll on any page (wide tables scroll inside their panel) |
 | Edits, upload, confirmation | `ui_upload_check.py` (1366 px); offline suite | All passed; save → banner 0.6 s; **109 / 109** |
+
+| Live, after the redeploy (Railway) | Result |
+|---|---|
+| `deploy_check.py` | before 12/12, after 2/2, chat 5/5 (first progress line 2.7 s, answer 4.6 s), full 11/11. OpenAI: 10 calls, 0 retries |
+| Live upload check, layout and analyst checks (headless Chrome) | All passed; save → banner 1.2 s; no sideways scroll at 375 px on any page |
+| Live walkthrough, 15 steps | Frames checked against captions; `demo/growth-center-demo.mp4` rebuilt from them |
