@@ -1,0 +1,388 @@
+{
+  "checks": [
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "overview",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "campaigns",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "diagnose",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "decide",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "tasks",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "experiments",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "tab": "data",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "interactions": "metrics, calculation, reasoning and chat input passed"
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "overview",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "campaigns",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "diagnose",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "decide",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "tasks",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "experiments",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "tab": "data",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "interactions": "metrics, calculation, reasoning and chat input passed"
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "overview",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "campaigns",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "diagnose",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "decide",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "tasks",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "experiments",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "tab": "data",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 1600,
+      "theme": "dark",
+      "interactions": "metrics, calculation, reasoning and chat input passed"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "overview",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "campaigns",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "diagnose",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "decide",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "tasks",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "experiments",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "tab": "data",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "interactions": "metrics, calculation, reasoning and chat input passed"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "overview",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "campaigns",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "diagnose",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "decide",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "tasks",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "experiments",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "tab": "data",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "interactions": "metrics, calculation, reasoning and chat input passed"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "overview",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "campaigns",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "diagnose",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "decide",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "tasks",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "experiments",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "tab": "data",
+      "font": "16px",
+      "overflow": false,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "interactions": "metrics, calculation, reasoning and chat input passed"
+    }
+  ],
+  "errors": [],
+  "workflow_checks": {
+    "passed": true,
+    "checks": [
+      "metric explanation",
+      "save and compare plans",
+      "stale task badge",
+      "confirmed evidence update",
+      "simulation labels and rates",
+      "invalid form preserves draft",
+      "no unconfirmed task creation",
+      "refresh persistence",
+      "mobile no overflow",
+      "light and dark",
+      "slides available"
+    ],
+    "errors": []
+  }
+}

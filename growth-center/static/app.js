@@ -25,7 +25,7 @@ function chip(s) {
 }
 function chart(el, cfg) { if (!el || !el.isConnected) return null; const c = new Chart(el, cfg); state.charts.push(c); return c; } // view may have changed while data loaded
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-if (window.Chart) { Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; }  // readable axes in dark mode
+if (window.Chart) { Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 14; }  // readable axes in dark mode
 const PALETTE = ["#2f5bd3", "#1f8a4c", "#c23a3a", "#a86a00", "#6b3fa0", "#0f8a8a", "#8a4b2f", "#5f6b7a"];
 
 // ---------------------------------------------------------------- modal form
@@ -76,24 +76,26 @@ function hero(o) {  // the actual attendance result against its goal: short of i
     <div class="big">${n0(T.attendees)}${gap != null ? ` <small>of ${n0(g.target)}</small>` : ""}</div>${status}
     ${gap != null ? `<div class="bar"><i style="width:${Math.min(100, (g.pct_of_target || 0) * 100)}%"></i></div><div class="muted small-text">${pct(g.pct_of_target, 1)} of the goal</div>` : ""}
     <button class="link explain-link" data-explain="attendees">Explain this number</button>
-    <div class="s">Unique verified people, including ${n0(T.walkins)} walk-ins. These are recorded results; 2026 projections are under <button class="link" data-go="decide">Decide &amp; plan</button>.</div></div>`;
+    <div class="s">Includes ${n0(T.walkins)} walk-ins. For 2026 projections, open <button class="link" data-go="decide">Decide &amp; plan</button>.</div></div>`;
 }
 V.overview = async () => {
   const o = (state.ov = await api(q("/api/overview"))), T = o.totals, tg = Object.fromEntries((o.targets.rows || []).map((r) => [r.metric, r]));
   const metric = { Registrations: 'registrations', 'Identified people': 'identified', 'Marketing spend': 'spend', '₹ per attendee': 'cost_per_att', 'Show rate': 'show_rate' };
   const card = (k, v, s, p) => `<div class="card"><div class="k">${k} ${tag("fact")}</div><div class="v">${v}</div><div class="s">${s}</div>${p != null ? `<div class="bar"><i style="width:${Math.min(100, p * 100)}%"></i></div>` : ""}<button class="link explain-link" data-explain="${metric[k]}">Explain calculation</button></div>`;
   const vs = (m) => tg[m] ? `${pct(tg[m].pct_of_target)} of the ${n0(tg[m].target)} goal` : "no goal on this date";
-  return `<h2>Overview</h2><p class="sub">${esc(o.event.name || "")}, records as of ${esc(o.as_of)}. Attendees are verified, admitted external people: staff, internal and test records are excluded and duplicates removed.</p>
-  ${intro()}
-  <div class="grid kpis">
+  return `<h2>Overview</h2><p class="sub">${esc(o.event.name || "")}, records as of ${esc(o.as_of)}. Unique verified external attendees. Staff, test records and duplicate entries are excluded.</p>
+  <div class="grid kpis overview-primary">
     ${hero(o)}
-    ${card("Registrations", n0(T.reg), vs("Registrations"), tg["Registrations"]?.pct_of_target)}
-    ${card("Identified people", n0(T.external_people), vs("Identified external people"), tg["Identified external people"]?.pct_of_target)}
     ${card("Marketing spend", rs(T.spend), tg["Marketing spend vs budget (Rs)"] ? `${pct(tg["Marketing spend vs budget (Rs)"].pct_of_target)} of ${rs(tg["Marketing spend vs budget (Rs)"].target)} budget` : "", tg["Marketing spend vs budget (Rs)"]?.pct_of_target)}
     ${card("₹ per attendee", rs(T.blended_cost_per_att), `₹ per registration ${rs(T.cost_per_reg)}`)}
+  </div>
+  <details class="panel secondary-metrics"><summary>More metrics: registrations, audience, show rate and tasks</summary><div class="grid">
+    ${card("Registrations", n0(T.reg), vs("Registrations"), tg["Registrations"]?.pct_of_target)}
+    ${card("Identified people", n0(T.external_people), vs("Identified external people"), tg["Identified external people"]?.pct_of_target)}
     ${card("Show rate", pct(T.show_rate), `confirmed → attended · ${pct(T.conf_per_reg)} of registrants confirmed`)}
     <button class="card" data-go="tasks"><div class="k">Open tasks</div><div class="v">${n0(o.tasks.open)}</div><div class="s">${o.tasks.overdue ? `<span class="overdue">${n0(o.tasks.overdue)} overdue</span>` : "none overdue"} · open Tasks</div></button>
-  </div>
+  </div></details>
+  ${intro()}
   ${verdictPanel(o)}
   <div class="two" style="margin-top:12px">
     <div class="panel"><h3>Funnel ${tag("fact")}</h3><canvas id="c-funnel"></canvas>
@@ -117,13 +119,13 @@ V.overview.after = async () => {
 function intro() {
   try { if (localStorage.getItem("gc-intro") === "hidden") return ""; } catch {}
   return `<section id="intro" class="intro" aria-label="Start here"><div class="intro-head"><strong>Start here</strong>
-      <span class="muted">${state.isolated ? "This is your own private copy of the data: change anything, and reset it under Edit data." : "Change anything, and reset it under Edit data."}</span>
+      <span class="muted">${state.isolated ? "Your edits stay in your own workspace." : "Change anything, and reset it under Edit data."}</span>
       <button class="ghost small" id="intro-hide">Hide</button></div>
     <ol>
-      <li><button class="link" id="intro-verdict">Read the verdict</button><span>Which campaigns to scale, change or stop, and why.</span></li>
-      <li><button class="link" id="intro-ask">Ask the analyst</button><span>It answers from the live data and says when the data can't.</span></li>
-      <li><button class="link" data-go="data">Change a number</button><span>Edit a row or upload a workbook. Every chart and answer recomputes.</span></li>
-      <li><button class="link" data-go="tasks">Turn it into a task</button><span>The analyst drafts tasks. Nothing is saved until you confirm.</span></li>
+      <li><button class="link" id="intro-verdict">Read the verdict</button><span>Compare campaign costs.</span></li>
+      <li><button class="link" id="intro-ask">Ask the analyst</button><span>Ask a question about these numbers.</span></li>
+      <li><button class="link" data-go="data">Change a number</button><span>Watch the analytics update.</span></li>
+      <li><button class="link" data-go="tasks">Turn it into a task</button><span>Review the draft, then confirm.</span></li>
     </ol></section>`;
 }
 // Scale / change / stop as three columns, built from the API's verdict rows (never hard-coded: graders change the data).
@@ -140,13 +142,13 @@ function verdictPanel(o) {
       const task = esc(JSON.stringify({ campaign_id: r.campaign_id, title: `${band(r)}: ${r.campaign}`, evidence: r.reason }));
       return `<li><div class="vi-top"><strong>${esc(r.campaign)}</strong><span class="num">${rs(r.cost_per_att)}<small>/attendee</small></span></div>
         <div class="vi-sub">show rate ${pct(r.show_rate)}${how ? ` · ${esc(how)}` : ""}</div>
-        ${notes[i] && !shared.includes(notes[i]) ? `<div class="vi-note">${esc(notes[i])}</div>` : ""}
+        ${notes[i] && !shared.includes(notes[i]) ? `<details class="verdict-detail"><summary>Why this action</summary><p>${esc(notes[i])}</p></details>` : ""}
         <button class="ghost small" data-task='${task}'>+ Task</button></li>`;
     }).join("");
     return `<div class="vcol ${color}"><h4>${label} <span class="muted">${rs_.length}</span></h4>
       ${rs_.length ? `<ul>${items}</ul>` : `<p class="muted small-text">No campaign in this band.</p>`}
       ${[...new Set(shared)].map((n) => { const how = (rs_[notes.indexOf(n)].decision || "").slice(k.length).replace(/^[\s/]+/, "");
-        return `<p class="vi-note">${how ? `<strong>${esc(how[0].toUpperCase() + how.slice(1))}:</strong> ` : ""}${esc(n)}</p>`; }).join("")}</div>`;
+        return `<details class="verdict-detail"><summary>Shared reasoning</summary><p>${how ? `<strong>${esc(how[0].toUpperCase() + how.slice(1))}:</strong> ` : ""}${esc(n)}</p></details>`; }).join("")}</div>`;
   };
   return `<section class="panel verdict" id="verdict"><h3>What to scale, change or stop ${tag("fact")} ${tag("assumption")}</h3>
     <p class="muted small-text">Across all campaigns an attendee costs ${rs(V_.blended_cost_per_att)} on average. The rule (an editable assumption): scale at ${esc((th.scale_if_cost_per_att_at_most || "–").replace("blended", "the average"))} or less, stop at ${esc((th.cut_if_at_least || "–").replace("blended", "the average"))} or more.</p>
@@ -251,19 +253,19 @@ V.diagnose = async () => {
   const cell = (c, b) => d.show_by_lead_time.find((r) => r.campaign === c && r.lead_days === b);
   const e = d.email_effect;
   return `<h2>Diagnose</h2><p class="sub">Where each campaign loses people, compared by campaign and by how early people registered. All facts as of ${esc(d.as_of)}; comparisons are observational, not experiments.</p>
-  <div class="two"><div class="panel"><h3>Where people drop off ${tag("fact")}</h3><p class="muted" style="font-size:12px">Each cell: the stage's rate, and how many points above (+) or below (−) the average campaign it is.</p><div class="scroll"><table><tr><th class="l">Campaign</th><th>Interested → registered</th><th>Registered → confirmed</th><th>Confirmed → came</th><th class="l">Biggest drop-off</th></tr>
+  <div class="two"><div class="panel"><h3>Where people drop off ${tag("fact")}</h3><p class="muted small-text">Each cell: the stage's rate, and how many points above (+) or below (−) the average campaign it is.</p><div class="scroll"><table><tr><th class="l">Campaign</th><th>Interested → registered</th><th>Registered → confirmed</th><th>Confirmed → came</th><th class="l">Biggest drop-off</th></tr>
     ${d.bottlenecks.map((b) => `<tr><td class="l">${esc(b.campaign)}</td>${b.stages.map((s) => `<td><span class="chip ${s.gap_pp == null ? "none" : s.gap_pp <= -5 ? "red" : s.gap_pp < 0 ? "amber" : "green"}">${s.gap_pp == null ? "–" : (s.gap_pp > 0 ? "+" : "") + s.gap_pp.toFixed(0)}</span> <span class="muted">${pct(s.rate)}</span></td>`).join("")}<td class="l">${esc(STAGE[b.bottleneck] || "none")}</td></tr>`).join("")}</table></div></div>
-  <div class="panel"><h3>Show rate by campaign × lead time ${tag("fact")}</h3><p class="muted" style="font-size:12px">If a campaign's show rate is low however early people registered, timing doesn't explain it: low attendance goes with the campaign and its audience (an association, not proof of cause).</p>
+  <div class="panel"><h3>Show rate by campaign × lead time ${tag("fact")}</h3><p class="muted small-text">If a campaign's show rate is low however early people registered, timing doesn't explain it: low attendance goes with the campaign and its audience (an association, not proof of cause).</p>
     <div class="scroll"><table><tr><th class="l">Campaign</th>${buckets.map((b) => `<th>${esc(b)} days</th>`).join("")}</tr>
     ${camps.map((c) => `<tr><td class="l">${esc(c)}</td>${buckets.map((b) => { const x = cell(c, b); return `<td>${x ? pct(x.show_rate) + ` <span class="muted">n=${x.confirmed}</span>` : "–"}</td>`; }).join("")}</tr>`).join("")}</table></div></div></div>
   <div class="panel" style="margin-top:12px"><h3>Cumulative ₹ per registration by week ${tag("fact")}</h3><canvas id="c-trend"></canvas></div>
   <div class="two" style="margin-top:12px"><div class="panel"><h3>Do nurture emails raise attendance? ${tag("fact")}</h3>
-    <table><tr><th class="l">Confirmed registrants</th><th>n</th><th>Attended</th></tr><tr><td class="l">Sent and opened</td><td>${n0(e.opened.n)}</td><td>${pct(e.opened.show_rate)}</td></tr>
-    <tr><td class="l">Sent, not opened</td><td>${n0(e.not_opened.n)}</td><td>${pct(e.not_opened.show_rate)}</td></tr><tr><td class="l">Never sent</td><td>${n0(e.never_sent.n)}</td><td>${pct(e.never_sent.show_rate)}</td></tr></table>
-    <p class="muted" style="font-size:12px">${esc(e.caveat)}</p></div>
-  <div class="panel"><h3>Guardrails ${tag("fact")}</h3><table><tr><th class="l">Campaign</th><th>Opt-outs</th><th>per identified</th><th>Cancellations</th><th>per registrant</th></tr>
-    ${d.guardrails.rows.map((g) => `<tr><td class="l">${esc(g.campaign)}</td><td>${n0(g.opt_outs)}</td><td>${pct(g.opt_out_rate, 1)}</td><td>${n0(g.cancellations)}</td><td>${pct(g.cancel_rate, 1)}</td></tr>`).join("")}</table>
-    <p class="muted" style="font-size:12px">Waitlisted at the end: ${n0(d.guardrails.waitlisted)} (attended: ${n0(d.guardrails.waitlisted_attended)}). Event days: ${d.day_pattern.days.map((x) => `${esc(x.date)} ${n0(x.people)} (${pct(x.share)})`).join(" · ") || "no check-ins yet"}.
+    <div class="scroll"><table><tr><th class="l">Confirmed registrants</th><th>n</th><th>Attended</th></tr><tr><td class="l">Sent and opened</td><td>${n0(e.opened.n)}</td><td>${pct(e.opened.show_rate)}</td></tr>
+    <tr><td class="l">Sent, not opened</td><td>${n0(e.not_opened.n)}</td><td>${pct(e.not_opened.show_rate)}</td></tr><tr><td class="l">Never sent</td><td>${n0(e.never_sent.n)}</td><td>${pct(e.never_sent.show_rate)}</td></tr></table></div>
+    <p class="muted small-text">${esc(e.caveat)}</p></div>
+  <div class="panel"><h3>Guardrails ${tag("fact")}</h3><div class="scroll"><table><tr><th class="l">Campaign</th><th>Opt-outs</th><th>per identified</th><th>Cancellations</th><th>per registrant</th></tr>
+    ${d.guardrails.rows.map((g) => `<tr><td class="l">${esc(g.campaign)}</td><td>${n0(g.opt_outs)}</td><td>${pct(g.opt_out_rate, 1)}</td><td>${n0(g.cancellations)}</td><td>${pct(g.cancel_rate, 1)}</td></tr>`).join("")}</table></div>
+    <p class="muted small-text">Waitlisted at the end: ${n0(d.guardrails.waitlisted)} (attended: ${n0(d.guardrails.waitlisted_attended)}). Event days: ${d.day_pattern.days.map((x) => `${esc(x.date)} ${n0(x.people)} (${pct(x.share)})`).join(" · ") || "no check-ins yet"}.
     ${d.day_pattern.peak_hour ? `Peak hour ${d.day_pattern.peak_hour.hour}:00 on ${esc(d.day_pattern.peak_hour.date)}: ${n0(d.day_pattern.peak_hour.admits)} admits.` : ""}</p></div></div>`;
 };
 V.diagnose.after = async () => {
@@ -282,7 +284,7 @@ V.decide = async () => {
     <div class="s">${rs(sc[k].cost_per_att)} per attendee · ${pct(sc[k].total_attendees / p.actual_attendees - 1)} vs actual ${n0(p.actual_attendees)}<br>busiest day ~${n0(sc[k].capacity.busiest_day_people)} · peak hour ~${n0(sc[k].capacity.peak_hour_admits)} admits · ${sc[k].capacity.lanes_needed ?? "–"} lanes
     ${sc[k].skipped.length ? `<br><span class="overdue">Not projected: ${sc[k].skipped.map((x) => esc(x.campaign)).join(", ")} (no cost history)</span>` : ""}</div></div>`;
   return `<h2>Decide &amp; plan</h2><p class="sub">The Slide 3 rules applied to the loaded records, then the 2026 plan. Signals compare each campaign with the <em>original</em> 2025 records at the same campaign week: with unchanged data every index is 1.00, and edits move it.</p>
-  <div class="panel"><h3>Signals: scale / change / stop ${tag("fact")} ${tag("projection")}</h3><p class="muted" style="font-size:12px">${esc(s.explainer)} Next rupee in the overflow campaign: ${rs(s.paid_marginal_cost_per_att)} per expected attendee.</p>
+  <div class="panel"><h3>Signals: scale / change / stop ${tag("fact")} ${tag("projection")}</h3><p class="muted small-text">${esc(s.explainer)} Next rupee in the overflow campaign: ${rs(s.paid_marginal_cost_per_att)} per expected attendee.</p>
     <div class="scroll"><table><tr><th class="l">Campaign</th><th>Week</th><th>Regs</th><th>₹/reg to date</th><th>Original, same week</th><th>Index</th><th>🟢 ≤</th><th>🔴 ≥</th><th class="l">Status</th><th class="l">Action</th><th></th></tr>
     ${s.rows.map((r) => `<tr><td class="l">${esc(r.campaign)}</td><td>${r.campaign_week ?? "–"}</td><td>${n0(r.registrations_to_date)}</td>
       <td>${r.rule === "cost per identified person" ? rs(r.cost_per_ident) + "/ident" : rs(r.cost_per_reg_to_date)}</td><td>${rs(r.baseline_cost_per_reg_same_week)}</td><td>${f2(r.index)}</td>
@@ -295,8 +297,8 @@ V.decide = async () => {
   <div class="two" style="margin-top:12px"><div class="panel"><h3>Bets (Slide 2) ${tag("projection")}</h3><div class="scroll"><table><tr><th class="l">Bet</th><th>Alone</th><th>In plan</th><th>Downside</th><th>Conf.</th><th>EV</th><th class="l">Decision</th></tr>
     ${p.bets.rows.map((b, i) => `<tr><td class="l">${b.id}. ${esc(b.name)}</td><td>${n0(b.alone)}</td><td>${n0(b.in_plan)}</td><td>${n0(p.bets_downside.rows[i].in_plan)}</td><td>${b.conf}</td><td>${n0(b.ev)}</td><td class="l">${{ rollout: "roll out (counted)", pilot: `pilot, ${rs(b.pilot_cost)} (benefit not counted)`, ops: `operations, ${rs(b.ops_cost)} from the venue budget (not counted)` }[b.role] || esc(b.role)}</td></tr>`).join("")}</table></div></div>
   <div class="panel"><h3>What moves the stretch most ${tag("projection")}</h3><canvas id="c-tornado"></canvas></div></div>
-  <div class="two" style="margin-top:12px"><div class="panel"><h3>2026 pace lines ${tag("projection")}</h3><p class="muted" style="font-size:12px">Expected campaign attendees needed with N weeks to go (registrations × each campaign's registration-to-attendance rate). There are no 2026 actuals yet.</p>
-    <table><tr><th>Weeks to go</th><th>History share</th><th>Downside line</th><th>Stretch line</th></tr>${s.pace.rows.map((r) => `<tr><td>${r.weeks_to_go}</td><td>${pct(r.history_share)}</td><td>${n0(r.downside_line)}</td><td>${n0(r.stretch_line)}</td></tr>`).join("")}</table></div>
+  <div class="two" style="margin-top:12px"><div class="panel"><h3>2026 pace lines ${tag("projection")}</h3><p class="muted small-text">Expected campaign attendees needed with N weeks to go (registrations × each campaign's registration-to-attendance rate). There are no 2026 actuals yet.</p>
+    <div class="scroll"><table><tr><th>Weeks to go</th><th>History share</th><th>Downside line</th><th>Stretch line</th></tr>${s.pace.rows.map((r) => `<tr><td>${r.weeks_to_go}</td><td>${pct(r.history_share)}</td><td>${n0(r.downside_line)}</td><td>${n0(r.stretch_line)}</td></tr>`).join("")}</table></div></div>
   <div class="panel"><h3>Build a comparison ${tag("projection")}</h3><p class="muted small-text">Preview an allocation, then save a named snapshot. Your active planning assumptions stay unchanged.</p><div id="whatif">
     <div class="scroll"><table><tr><th class="l">Campaign</th><th>2026 allocation ₹</th></tr>${state.meta.campaigns.map((c) => `<tr><td class="l">${esc(c.campaign_name)}</td><td><input type="number" step="1000" data-wi="${esc(c.campaign_id)}" value="${p.assumptions.find((a) => a.key === "allocation").value[c.campaign_id] ?? 0}" style="width:110px"></td></tr>`).join("")}</table></div>
     <div class="toolbar" style="margin-top:8px"><label>Plan <select id="wi-scenario"><option value="stretch">Funded bets</option><option value="base">Base allocation only</option></select></label><label title="Cost per identified person rises with (spend ÷ 2025 spend) to this power">Cost escalation (e) <input type="number" min="0" max="2" step="0.05" id="wi-e" value="${p.assumptions.find((a) => a.key === "scenarios").value.base?.e ?? ""}" style="width:70px"></label><button id="wi-run">Preview plan</button></div><div id="wi-out" aria-live="polite"></div></div></div></div>
@@ -557,3 +559,9 @@ $("#chat-form").onsubmit = async (e) => {
 };
 
 async function startApp() { state.isolated = (await api("/api/health").catch(() => ({}))).isolated === true; await loadMeta(); if (innerWidth < 1440) openChat(false); /* laptops: the dashboard gets the full width; the analyst opens on demand */ await refresh(); await loadChat(); }
+
+// Keep sticky panels below the header when larger text wraps its controls.
+const headerSize = new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty('--header-height', `${entry.target.offsetHeight}px`);
+});
+headerSize.observe(document.querySelector('header'));
