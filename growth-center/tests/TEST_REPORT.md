@@ -182,7 +182,7 @@ Live evaluation runs, in order:
 
 - **Labelling flake:** in one live check, the saved task evidence quoted the verdict text ("stop / cut to a test budget … ≥ 1.5× blended") as *(fact)*, while correctly labelling the rule itself as *(assumption)*.
 - **Raw versus cleaned counts:** in another live check, asked for "check-in records", the analyst gave the cleaned count (3,248) and said raw rows exist, but offered to look up the raw total (3,370) instead of fetching it.
-- **Plan-task question:** 2 of 3. In the failing run the analyst said the Paid Social proposals are still justified but did not quote Paid Social's current cost per attendee.
+- **Plan-task question:** the historical 2/3 result is retained below. The missing cost-per-attendee evidence was addressed in the task-review follow-up at the end of this report; its targeted after-fix results do not establish general accuracy on unseen questions.
 - **Small sample:** pass rates come from 3 runs per question (5 for the reach and capacity questions). The checks look for the right numbers and phrases, so an answer with the right number but weak reasoning would still pass. The verbatim transcripts are in the JSON files.
 - **Occasional slow answers** come from OpenAI. The cap is 45 s plus one retry.
 - **`gpt-5-mini` is marked deprecated** by OpenAI, though it is still served. A newer model should be re-checked with `live_eval.py` before switching.
@@ -271,3 +271,21 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | Upload, layout and analyst checks (headless Chrome) | All passed; save → banner 1.2 s |
 | Paid chatbot evaluation (`live_eval.py`, gpt-6.1-terra, 22 questions × 3 runs) | **65 / 66**; held-out 62 / 63; 177 calls, 0 retries, 0 errors; about $0.60; median 5.0 s, p90 9.5 s, slowest 50.7 s. **Failure:** q22 run 1 (held out) named the open tasks and called the right tools but did not quote Paid Social's current cost per attendee; it passed runs 2 and 3. This is the known weak spot listed under remaining limitations |
 | Demo | Re-recorded on the live site from a fresh workspace (the new strategy tasks are visible); every frame checked against its caption |
+
+## Task-review evidence follow-up
+
+The q22 failure used fresh campaign data but explained the decision using cost per identified person without quoting cost per attendee. Task reviews now explicitly require current spend, distinct verified attendees and cost per attendee alongside the task's own signal or planning rule. When attendance is not yet observed, the analyst must say that cost per attendee is unavailable. The instruction applies to every campaign and preserves the confirmation requirement for changes.
+
+The original **65/66** evaluation and its failed answer remain unchanged. q22 is now labelled a known regression, not held out. Three additional scenarios cover a newly uploaded campaign, a pre-event dashboard date with no attendees, and another campaign's proposed task. None of these after-fix runs is presented as an unbiased held-out score.
+
+| Targeted paid check | Result |
+|---|---|
+| Original q22, changed Paid Social spend | **3/3**; current Rs 1,86,000 spend, 340 verified attendees and Rs 547 per attendee included |
+| New Campus Radio campaign | **3/3**; Rs 20,000 spend, 15 attendees and Rs 1,333 per attendee; no task created |
+| Dashboard date 1 March 2025 | **3/3**; date-specific spend and cost per attendee unavailable before verified attendance |
+| Creator Partners task review | **3/3**; current Rs 337 per attendee, proposed-work status and stale ranking explained; no task created |
+| Total | **12/12** across four scenarios, three runs each; 35 API calls, one retry, no final errors |
+| Latency and estimated API cost | Median 10.1 s, p90 13.6 s, slowest 100.1 s; **$0.201** using the evaluation script's recorded price assumptions |
+| Offline regression coverage | All **124** checks covered without a test failure. The initial command reached its 240-second limit after 46 passes; the remaining groups completed with 81 passes (three overlap), including confirmations, changed inputs, saved workspaces and the unchanged slide projections. |
+
+Full answers, checks and usage: [`live_eval_gpt-6.1-terra_only_q22-q23-q24-q25.json`](live_eval_gpt-6.1-terra_only_q22-q23-q24-q25.json). Summary: [`live_eval_gpt-6.1-terra_only_q22-q23-q24-q25.md`](live_eval_gpt-6.1-terra_only_q22-q23-q24-q25.md).

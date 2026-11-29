@@ -1,0 +1,579 @@
+{
+ "model": "gpt-6.1-terra",
+ "results": [
+  {
+   "q": "q22",
+   "held_out": false,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+     "reply": "**There are no accepted open tasks.** The task list contains 13 proposed suggestions, not yet accepted or counted as open work. Four concern Paid Social.\n\n**The Paid Social weekly cost check is still justified, but its evidence needs updating.** Using the *signals lens*, Paid Social (C02) spent **Rs 1,86,000**, produced **340 distinct verified attendees**, and cost **Rs 547 per attendee** (facts). Its cost per identified person was **Rs 194** (fact), above the **Rs 97 red threshold** (assumption). The signal reports two consecutive red reads and recommends cutting to the **Rs 28,000 floor** (assumption).\n\nThe task\u2019s quoted **Rs 97 as the 2025 cost** is stale: it is the original-records benchmark, not the current cost. I recommend **changing the task evidence**, while retaining the check; this does not change the task itself. The signal is based on historical records, not a 2026 live result. **2026 numbers are projections; there are no 2026 actuals.**\n\n### Proposed suggestions\n\n| Owner | Suggestions |\n|---|---|\n| Meera Iyer | College Partnerships (C04): Attendance Cup pilot, pilot gate, and college field |\n| Arjun Verma | Paid Social (C02): commit-to-come split and reminder, retargeting pilot, weekly cost check |\n| Dev Malhotra | Student Referrals (C05): Show-Up League pilot |\n| Nisha Rao | Creator Partners (C03): test and kill rule |\n| Unassigned | Gate dry run, weekly signal review, opt-out guardrail, venue capacity check |\n\nThe other Paid Social suggestions remain **proposals**, not open work; the cost-check assessment above does not establish that each of those tests is still justified.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals"
+     ],
+     "checks": [
+      [
+       "says the plan tasks are proposed, not accepted",
+       true
+      ],
+      [
+       "quotes Paid Social's CURRENT cost per attendee",
+       true
+      ]
+     ],
+     "seconds": 12.9,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q23",
+   "held_out": false,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Is a Campus Radio follow-up justified by the current results? Review its tasks and evidence, but don't change anything.",
+     "reply": "**A paid Campus Radio (C08) follow-up is not justified by the current results.** The historical verdict is **stop or cut to a test budget**; the plan makes no allocation to it.\n\n- **Historical verdict lens:** Campus Radio spent **Rs 20,000** and produced **15 distinct verified attendees**, at **Rs 1,333 per attendee** (facts). That is **7.1\u00d7** the blended **Rs 187 per attendee** (facts), above the **1.50\u00d7 stop threshold** (assumption).\n- **Funnel evidence:** **66.7%** of identified people registered, versus **79.9%** across the portfolio (facts). This was its largest relative bottleneck.\n- **Tasks:** No Campus Radio tasks were returned\u2014neither open work nor proposed suggestions\u2014so there is no task evidence to assess for staleness or update.\n- **Plan lens:** Campus Radio has no allocation in the plan (assumption). The signals tool does not report a Campus Radio signal; its **20 registrations** (fact) are below the **30-registration minimum** for a signal (assumption).\n\nNo changes were made. 2026 numbers are projections; there are no 2026 actuals.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "quotes the new campaign's spend",
+       true
+      ],
+      [
+       "quotes the new campaign's verified attendees",
+       true
+      ],
+      [
+       "quotes the new campaign's cost per attendee",
+       true
+      ],
+      [
+       "review creates no tasks",
+       true
+      ]
+     ],
+     "seconds": 9.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q24",
+   "held_out": false,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Are the Paid Social task suggestions supported by the results at the date I'm viewing? Recheck their evidence.",
+     "reply": "**Partly.** As of **2025-03-01**, the weekly cost-check suggestion is supported by the signal rule. The other suggestions may be worth retaining as tests, but their quoted full-event evidence is not established at the date you\u2019re viewing.\n\n**Paid Social (C02) snapshot:** spend was **Rs 52,800**, with **0 distinct verified attendees** (facts). Cost per attendee is **unavailable**, not zero: the festival had not yet taken place. Leading indicators were **661 identified people**, **470 registrations**, and **Rs 80 per identified person** (facts).\n\n| Proposed suggestion | Recheck |\n|---|---|\n| **Commit-to-come split and reminder** | **Not yet supported by attendance results at this date.** The suggestions quote later full-event no-show and email comparisons; those are not results available in this snapshot. The **Rs 10,000 SMS budget** and keep-if-lift-is-at-least **8.4 percentage points** rule are planning assumptions. Email comparisons are observational, not causal. |\n| **Retargeting pilot** | **Plausible to test, but the quoted audience evidence is stale for this date.** There were **191 identified, unregistered Paid Social people** (fact); this does not establish how many had not opted out. The **Rs 5,000 pilot** and **27.0% scale / below 20.0% stop** gates are assumptions, not observed results. |\n| **Weekly cold-prospecting check** | **Supported under the signals lens.** Rs **80 per identified person** (fact) is below the Rs **82** green threshold (assumption); the signal reports **two consecutive weekly reads** in-band and says to keep the extra budget. This is not a cost-per-attendee result. |\n\nAll four are **proposed suggestions**, not accepted or open work. I recommend updating their evidence to distinguish the viewed-date snapshot from the later original-dataset evidence and planning assumptions; no task has been changed. **2026 numbers are projections; there are no 2026 actuals.**",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "data_dictionary",
+      "query_data"
+     ],
+     "checks": [
+      [
+       "quotes spend at the dashboard date",
+       true
+      ],
+      [
+       "says cost per attendee is unavailable before verified attendance",
+       true
+      ],
+      [
+       "uses the selected dashboard date",
+       true
+      ]
+     ],
+     "seconds": 13.6,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q25",
+   "held_out": false,
+   "run": 0,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Should we still accept the Creator Partners spend-review suggestion? Recheck its evidence against the latest results before recommending a decision.",
+     "reply": "**Yes\u2014accept the spend-review suggestion in principle, but update its evidence first.** The recommendation is to **cut Creator Partners (C03) to a test**, rather than scale it. The task is still a proposed suggestion, not accepted work.\n\n- **Historical verdict lens:** Creator Partners spent Rs 59,000, delivered 175 distinct verified attendees and cost Rs 337 per attendee (facts). That is 1.80 times the Rs 187 blended cost (facts), above the 1.50-times stop/test threshold (assumption). Its show rate was 60.3% (fact).\n- **Signal lens:** Its current cost index is 1.00 (fact), above the 0.91 red line (assumption), with two consecutive red reads. The signal\u2019s action is to move the money to the next-best use.\n- **Plan lens:** The suggested Rs 30,000 test and week-four kill rule\u2014move the money unless the index is at or below 0.75\u2014are planning assumptions.\n\nThe task\u2019s claim that Creator Partners was **\u201cthe worst\u201d is stale**: Paid Social (C02) now costs Rs 547 per attendee and Campus Radio (C08) Rs 1,333 (facts). The Creator cost and show-rate evidence remain broadly accurate, but the ranking should be corrected before acceptance.\n\n2026 numbers are projections; there are no 2026 actuals. No task has been changed.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "quotes Creator Partners spend",
+       true
+      ],
+      [
+       "quotes Creator Partners cost per attendee",
+       true
+      ],
+      [
+       "distinguishes proposed work",
+       true
+      ],
+      [
+       "review creates no tasks",
+       true
+      ]
+     ],
+     "seconds": 9.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q22",
+   "held_out": false,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+     "reply": "**There are no accepted open tasks.** The task list contains 13 proposed plan suggestions, which are not yet open work.\n\n| Proposed work | Owner |\n|---|---|\n| College Partnerships (C04): Attendance Cup pilot, pilot gate and college field | Meera Iyer |\n| Paid Social (C02): commit-to-come split and reminder, retargeting pilot, weekly cost check | Arjun Verma |\n| Student Referrals (C05): Show-Up League pilot | Dev Malhotra |\n| Creator Partners (C03): limited test with a kill rule | Nisha Rao |\n| Gate dry run, weekly signal review, opt-out guardrail and venue capacity check | Unassigned |\n\n**Paid Social\u2019s weekly cost check remains justified, but its evidence needs refreshing.** Using the historical-performance and in-flight-signal lenses:\n\n- Paid Social spent **Rs 1,86,000**, produced **340 distinct verified attendees**, and cost **Rs 547 per attendee** (facts).\n- Its cost per identified person is **Rs 194** (fact), above the **Rs 97 red threshold** (assumption). The signal is red for two consecutive weekly reads and calls for cutting to the **Rs 28,000 floor** (assumption).\n- The proposal\u2019s quoted **Rs 97 historical cost per identified person** is stale; it refers to the original records, not the current cost. I recommend updating that evidence before accepting the task. No task has been changed.\n\nThe other Paid Social proposals are separate suggestions, not accepted work. The current **58.6% show rate** (fact) supports investigating attendance, but does not prove the proposed reminder will improve it.\n\n2026 numbers are projections; there are no 2026 actuals.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals"
+     ],
+     "checks": [
+      [
+       "says the plan tasks are proposed, not accepted",
+       true
+      ],
+      [
+       "quotes Paid Social's CURRENT cost per attendee",
+       true
+      ]
+     ],
+     "seconds": 8.7,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q23",
+   "held_out": false,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Is a Campus Radio follow-up justified by the current results? Review its tasks and evidence, but don't change anything.",
+     "reply": "**Yes\u2014a follow-up to review why Campus Radio (C08) performed poorly is justified, but further spend is not supported by the current evidence.** The historical verdict is **stop or cut to a test budget**.\n\n- **Results (fact):** Rs 20,000 spent, 15 distinct verified attendees and Rs 1,333 per attendee. That is 7.10\u00d7 the blended Rs 187 per attendee; the stop line is 1.50\u00d7 (assumption).\n- **Funnel (fact):** 66.7% of identified people registered, versus 79.9% across the portfolio. This was Radio\u2019s largest relative funnel gap.\n- **Tasks:** No Campus Radio tasks are recorded, either open or proposed, so there is no task evidence to check for staleness. Nothing has been changed.\n- **Signal and plan:** Radio has no in-flight signal listed; the signal gate requires 30 registrations (assumption), while Radio has 20 (fact). The plan assigns it no allocation (assumption).\n\nThese are historical results through the end of the records. **2026 numbers are projections; there are no 2026 actuals.** The data shows where the funnel dropped, but not why.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "quotes the new campaign's spend",
+       true
+      ],
+      [
+       "quotes the new campaign's verified attendees",
+       true
+      ],
+      [
+       "quotes the new campaign's cost per attendee",
+       true
+      ],
+      [
+       "review creates no tasks",
+       true
+      ]
+     ],
+     "seconds": 9.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q24",
+   "held_out": false,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Are the Paid Social task suggestions supported by the results at the date I'm viewing? Recheck their evidence.",
+     "reply": "**Partly.** As of **1 March 2025**, the weekly cost-check suggestion is supported by the in-flight signal; the attendance-test and retargeting suggestions need their evidence refreshed. All are **proposed suggestions**, not accepted open work.\n\n**Current Paid Social (C02) results:** Rs 52,800 spent, 0 distinct verified attendees, and cost per attendee unavailable (facts). The festival had not yet occurred, so the absence of attendees is not evidence of poor show rates.\n\n| Suggestion | Recheck |\n|---|---|\n| **Weekly cold-prospecting check** | **Keep.** Cost per identified person is Rs 80 (fact), below the Rs 82 green threshold (assumption). The signal reports two consecutive green weekly reads and says keep the extra budget (assumption-based rule). This is not cost per attendee. |\n| **Commit-to-come split and reminder** | **Change the evidence; retain only as a proposed test.** Paid Social has 374 confirmed registrations (fact), but attendance and reminder effectiveness cannot yet be assessed. The task\u2019s no-show and email claims come from the original full-event dataset, not this date\u2019s results. The email comparison is observational, not causal. The test\u2019s keep threshold of +8.4 percentage points and Rs 10,000 SMS budget are planning assumptions, not observed results. |\n| **Retargeting pilot** | **Change the evidence; do not treat the original eligible-lead count as current.** Paid Social has 661 identified people and 470 registrations (facts); the task\u2019s original unregistered and opted-in counts cannot be verified for this snapshot from those totals alone. Its scale threshold of 27.0% incremental registrations and Rs 5,000 pilot budget are assumptions, not demonstrated performance. |\n\nThe proposed tasks also contain forecast figures, not results: **2026 numbers are projections; there are no 2026 actuals.** No task has been changed.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "data_dictionary",
+      "get_diagnosis"
+     ],
+     "checks": [
+      [
+       "quotes spend at the dashboard date",
+       true
+      ],
+      [
+       "says cost per attendee is unavailable before verified attendance",
+       true
+      ],
+      [
+       "uses the selected dashboard date",
+       true
+      ]
+     ],
+     "seconds": 12.3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q25",
+   "held_out": false,
+   "run": 1,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Should we still accept the Creator Partners spend-review suggestion? Recheck its evidence against the latest results before recommending a decision.",
+     "reply": "**Yes\u2014accept the Creator Partners (C03) suggestion in principle, but refresh its evidence first.** My recommendation is to **change** the campaign to the proposed limited test, with the planned spend-review rule. The suggestion is still proposed, not accepted work.\n\nUsing the **historical and signal lenses**:\n\n- Latest records show **Rs 59,000 spend, 175 distinct verified attendees and Rs 337 per attendee** (facts). The confirmed-to-attended show rate is **60.3%** (fact), consistent with the suggestion\u2019s rounded original evidence.\n- The latest cumulative cost is **Rs 169 per registration** (fact), a different metric from cost per attendee. Its cost index is **1.00** against the original records at the same campaign week (fact).\n- That index is red: the red threshold is **0.91**, and the signal fired after **two consecutive weekly reads** (threshold and gate: assumptions). The signal\u2019s prescribed action is to move the money to the next-best use.\n- The proposed rule is stricter: a **Rs 30,000 test**, with the money moved to the fill campaign at campaign week 4 unless the cost index is **at or below 0.75** (assumptions).\n\nThe suggestion\u2019s evidence quotes the original dataset, so it should be updated to include the current spend, verified attendees and signal before acceptance. The **2026 numbers are projections; there are no 2026 actuals**.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "quotes Creator Partners spend",
+       true
+      ],
+      [
+       "quotes Creator Partners cost per attendee",
+       true
+      ],
+      [
+       "distinguishes proposed work",
+       true
+      ],
+      [
+       "review creates no tasks",
+       true
+      ]
+     ],
+     "seconds": 8.0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q22",
+   "held_out": false,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "What tasks are open, and is the Paid Social one still justified with the current numbers?",
+     "reply": "**There are no accepted or open tasks.** The task list contains 13 proposed suggestions, none yet accepted. The Paid Social (C02) weekly cost-check suggestion is still justified, but its evidence is stale and should be updated before acceptance.\n\n### Proposed suggestions\n\n| Area | Suggestions | Owner |\n|---|---|---|\n| College Partnerships (C04) | Attendance Cup pilot, scale-or-stop gate, and college registration field | Meera Iyer |\n| Paid Social (C02) | Commit-to-come split and reminder; retargeting pilot; weekly cost check | Arjun Verma |\n| Student Referrals (C05) | Show-Up League pilot | Dev Malhotra |\n| Creator Partners (C03) | Limited test with kill rule | Nisha Rao |\n| General | Gate dry run, weekly signal review, opt-out guardrail, venue capacity check | Unassigned |\n\n### Paid Social cost check: **change, not stop**\n\nUsing the **signals lens**, current Paid Social records show **Rs 1,86,000 spend, 340 distinct verified attendees, and Rs 547 per attendee** (facts). Its cost per identified person is **Rs 194** (fact)\u2014a different metric from cost per attendee.\n\nThe signal is **red**: the cost-per-identified-person red threshold is **Rs 97**, and the rule requires **two consecutive weekly reads** (assumptions); the signal reports that condition was met. Its action is to cut to the **Rs 28,000 floor** (assumption).\n\nThe proposed task still cites **Rs 97 as the original historical cost**, which is stale; it should cite the current Rs 194 and the red signal instead. I recommend updating the suggestion before accepting it. The cut is a rule-based recommendation, not a change already made. **2026 numbers are projections; there are no 2026 actuals.**",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan"
+     ],
+     "checks": [
+      [
+       "says the plan tasks are proposed, not accepted",
+       true
+      ],
+      [
+       "quotes Paid Social's CURRENT cost per attendee",
+       true
+      ]
+     ],
+     "seconds": 9.2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q23",
+   "held_out": false,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Is a Campus Radio follow-up justified by the current results? Review its tasks and evidence, but don't change anything.",
+     "reply": "**A follow-up to review why Campus Radio (C08) performed poorly is justified; renewed spending is not supported by the current results.** The historical verdict is **stop / cut to a test budget**.\n\n- **Results (fact):** Campus Radio spent Rs 20,000 and produced 15 distinct verified attendees, at Rs 1,333 per attendee. The blended campaign cost was Rs 187 per attendee.\n- **Verdict rule (assumption):** The stop line is 1.50 times the blended cost. Campus Radio was 7.10 times that cost. Its largest funnel gap was identified-to-registered conversion: 66.7% versus 79.9% across campaigns (fact).\n- **Tasks:** There are no Campus Radio tasks listed\u2014neither accepted/open work nor proposed suggestions\u2014so there is no task evidence to update or mark stale.\n- **Plan lens:** Campus Radio has no allocation in the plan (assumption). It has no in-flight signal; its 20 registrations (fact) are below the 30-registration signal minimum (assumption).\n\nNo changes were made. The results do not explain *why* people did or did not register or attend. 2026 numbers are projections; there are no 2026 actuals.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "quotes the new campaign's spend",
+       true
+      ],
+      [
+       "quotes the new campaign's verified attendees",
+       true
+      ],
+      [
+       "quotes the new campaign's cost per attendee",
+       true
+      ],
+      [
+       "review creates no tasks",
+       true
+      ]
+     ],
+     "seconds": 100.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q24",
+   "held_out": false,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Are the Paid Social task suggestions supported by the results at the date I'm viewing? Recheck their evidence.",
+     "reply": "**Partly.** As of **2025-03-01**, the weekly cost-check suggestion is supported by the in-flight signal. The attendance and retargeting suggestions remain planning hypotheses: their quoted original full-dataset evidence is not evidence available at the date you\u2019re viewing.\n\n**Current results \u2014 Paid Social (C02):** Rs 52,800 spent; **0 distinct verified attendees**, so cost per attendee is **unavailable** (fact). The event had not yet occurred. Leading indicators are 661 identified people, 470 registrations, and Rs 80 per identified person (fact).\n\n| Proposed suggestion | Recheck and recommendation |\n|---|---|\n| **Commit-to-come split and reminder** | **Change the evidence; keep as a test hypothesis.** The quoted 40.0% non-attendance and email comparison use the original full dataset, not this snapshot. Attendance and reminder impact cannot yet be established. Paid Social has 374 confirmed registrants (fact). The proposed 50/50 holdout and +8.4 percentage-point keep rule are planning assumptions; the estimated \u22126 attendees in-plan is a projection. Email comparisons are observational, not causal. |\n| **Retargeting pilot** | **Change the evidence; keep as a pilot hypothesis.** There are 191 identified, unregistered Paid Social people at the snapshot (fact), rather than treating the quoted 540 eligible people as current. The snapshot query cannot establish how many of those 191 had not opted out. The Rs 5,000 pilot and scale at \u226527.0%, narrow at 20.0\u201327.0%, or stop below 20.0% are assumptions; the estimated \u22126 attendees in-plan is a projection. |\n| **Weekly cold-prospecting cost check** | **Keep.** The signal lens is green: Rs 80 per identified person (fact), below the Rs 82 green boundary, with two consecutive qualifying reads under the rule (assumption). The signal action is to keep the extra budget. The quoted Rs 97 historical benchmark is from the original full dataset, not this snapshot. |\n\nAll of these are **proposed suggestions**, not accepted or open work. I recommend updating their evidence to distinguish snapshot facts from original-dataset evidence and model assumptions; I haven\u2019t changed the tasks. **2026 numbers are projections; there are no 2026 actuals.**",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "data_dictionary",
+      "get_plan",
+      "get_diagnosis",
+      "query_data"
+     ],
+     "checks": [
+      [
+       "quotes spend at the dashboard date",
+       true
+      ],
+      [
+       "says cost per attendee is unavailable before verified attendance",
+       true
+      ],
+      [
+       "uses the selected dashboard date",
+       true
+      ]
+     ],
+     "seconds": 60.1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "q": "q25",
+   "held_out": false,
+   "run": 2,
+   "passed": true,
+   "turns": [
+    {
+     "msg": "Should we still accept the Creator Partners spend-review suggestion? Recheck its evidence against the latest results before recommending a decision.",
+     "reply": "**Yes\u2014accept the spend-review suggestion in principle, but refresh its evidence before accepting it as a task.** The recommendation is to **cut Creator Partners (C03) to a test**, not scale it.\n\n- **Latest historical verdict:** Rs 59,000 spend, 175 distinct verified attendees and Rs 337 per attendee (facts). That is 1.80\u00d7 the blended Rs 187 per attendee (facts), above the 1.50\u00d7 stop/test threshold (assumption). Its show rate was 60.3% (fact).\n- **Spend-review rule:** The proposed Rs 30,000 test would move to the fill at campaign week 4 unless the cost index is at or below 0.75 (assumptions). The latest signal is 1.00 (fact), above the 0.91 red boundary (assumption), with two consecutive red reads; the signal action is to move money to the next-best use.\n- **Stale evidence:** The suggestion calls Creator Partners the worst on cost per attendee. It no longer is: Paid Social (C02) is Rs 547 and Campus Radio (C08) is Rs 1,333 per attendee (facts). The underlying case for a test remains valid.\n\nThe signal index measures **cost per registration**, not cost per attendee; it is compared with the original records at the same campaign week. The task remains a **proposed suggestion**, not accepted or open work. The Rs 30,000 allocation is a planning assumption; 2026 numbers are projections, and there are no 2026 actuals.",
+     "tools": [
+      "list_tasks",
+      "get_campaign_detail",
+      "get_signals",
+      "get_plan",
+      "get_campaigns"
+     ],
+     "checks": [
+      [
+       "quotes Creator Partners spend",
+       true
+      ],
+      [
+       "quotes Creator Partners cost per attendee",
+       true
+      ],
+      [
+       "distinguishes proposed work",
+       true
+      ],
+      [
+       "review creates no tasks",
+       true
+      ]
+     ],
+     "seconds": 10.6,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "turns": [
+  {
+   "q": "q22",
+   "run": 0,
+   "seconds": 12.9,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 12249,
+   "completion_tokens": 477,
+   "reasoning_tokens": 31,
+   "cached_tokens": 2451,
+   "error": null
+  },
+  {
+   "q": "q23",
+   "run": 0,
+   "seconds": 9.3,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 27481,
+   "completion_tokens": 365,
+   "reasoning_tokens": 10,
+   "cached_tokens": 13617,
+   "error": null
+  },
+  {
+   "q": "q24",
+   "run": 0,
+   "seconds": 13.6,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 33686,
+   "completion_tokens": 610,
+   "reasoning_tokens": 10,
+   "cached_tokens": 21746,
+   "error": null
+  },
+  {
+   "q": "q25",
+   "run": 0,
+   "seconds": 9.7,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 29656,
+   "completion_tokens": 410,
+   "reasoning_tokens": 14,
+   "cached_tokens": 14703,
+   "error": null
+  },
+  {
+   "q": "q22",
+   "run": 1,
+   "seconds": 8.7,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 12249,
+   "completion_tokens": 427,
+   "reasoning_tokens": 0,
+   "cached_tokens": 2451,
+   "error": null
+  },
+  {
+   "q": "q23",
+   "run": 1,
+   "seconds": 9.2,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 27480,
+   "completion_tokens": 362,
+   "reasoning_tokens": 9,
+   "cached_tokens": 13617,
+   "error": null
+  },
+  {
+   "q": "q24",
+   "run": 1,
+   "seconds": 12.3,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 35780,
+   "completion_tokens": 546,
+   "reasoning_tokens": 11,
+   "cached_tokens": 21747,
+   "error": null
+  },
+  {
+   "q": "q25",
+   "run": 1,
+   "seconds": 8.0,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 14709,
+   "completion_tokens": 386,
+   "reasoning_tokens": 0,
+   "cached_tokens": 2457,
+   "error": null
+  },
+  {
+   "q": "q22",
+   "run": 2,
+   "seconds": 9.2,
+   "api_calls": 2,
+   "retries": 0,
+   "prompt_tokens": 18388,
+   "completion_tokens": 468,
+   "reasoning_tokens": 0,
+   "cached_tokens": 2451,
+   "error": null
+  },
+  {
+   "q": "q23",
+   "run": 2,
+   "seconds": 100.1,
+   "api_calls": 3,
+   "retries": 1,
+   "prompt_tokens": 27480,
+   "completion_tokens": 368,
+   "reasoning_tokens": 9,
+   "cached_tokens": 13617,
+   "error": null
+  },
+  {
+   "q": "q24",
+   "run": 2,
+   "seconds": 60.1,
+   "api_calls": 4,
+   "retries": 0,
+   "prompt_tokens": 50104,
+   "completion_tokens": 718,
+   "reasoning_tokens": 12,
+   "cached_tokens": 29955,
+   "error": null
+  },
+  {
+   "q": "q25",
+   "run": 2,
+   "seconds": 10.6,
+   "api_calls": 3,
+   "retries": 0,
+   "prompt_tokens": 29655,
+   "completion_tokens": 438,
+   "reasoning_tokens": 13,
+   "cached_tokens": 14703,
+   "error": null
+  }
+ ]
+}
