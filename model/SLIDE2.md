@@ -1,3 +1,5 @@
+> **Revised after the strategy debate ([debate/ARENA-3.md](../debate/ARENA-3.md)).** The ideas, costs and numbers changed: base 4,247, stretch 4,451 (Attendance Cup rolled out, Commit-to-come as a 50/50 test, League and retargeting as ₹5k pilots, gate-proof entry as an operational requirement), downside 3,360. The current figures are in `slide1_model_output.txt`, `slide2_ideas_output.txt` and `slide3_triggers_output.txt` and in the README; where this page's older figures differ, those files win.
+
 # Slide 2: Where will we place our bets?
 
 > Source of truth: [slide2_ideas.py](slide2_ideas.py) → [slide2_ideas_output.txt](slide2_ideas_output.txt). Each bet is a change to the Slide 1 **base** plan (4,175) and **carries its own cost**. The script asserts that base + the four counted bets = the Slide 1 stretch (4,733).

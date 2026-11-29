@@ -248,3 +248,19 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | `deploy_check.py` | before 12/12, after 2/2, chat 5/5 (first progress line 2.7 s, answer 4.6 s), full 11/11. OpenAI: 10 calls, 0 retries |
 | Live upload check, layout and analyst checks (headless Chrome) | All passed; save → banner 1.2 s; no sideways scroll at 375 px on any page |
 | Live walkthrough, 15 steps | Frames checked against captions; `demo/growth-center-demo.mp4` rebuilt from them |
+
+## Strategy revision (debate/ARENA-3.md)
+
+| Check | Result |
+|---|---|
+| Model ↔ app parity | `calc.plan` and `bets_table` equal `model/slide1_model.py` and `slide2_ideas.py`: downside 3,360, base 4,247, stretch 4,451 (full rollout 4,479), downside + plan 3,308, ₹3L 2,754; in-plan values +207 / −6 / +89 / −6 / +63; pace lines 598 / 1,236 / 1,671 and 805 / 1,663 / 2,248; tornado −1,143 / −676 / −672 |
+| Budget conservation and over-budget | `test_bets.py`: 32 combinations × 5 settings (base, e = 0.5, ₹3L, ₹1.2L, e = 0.9 at ₹1.8L); spend + fixed − over-budget = budget in every run |
+| No double counting | Retargeting adds registrations only, and stays within the eligible, reachable pool |
+| Input bounds | Out-of-range gate recovery, retargeting reach, zero cost and negative fixed costs are refused (400) |
+| Data-derived inputs | 60/2,500 unresolved admissions and 540/700 eligible leads recomputed from the loaded records |
+| Seeded strategy tasks | 13, rewritten for the new ideas |
+| Gate recovery bound (Codex) | At 100% failure and 100% recovery: 4,940 attendees = confirmed, below 5,447 registrations (was 8,928); every combination keeps attendees ≤ registrations |
+| 50/50 holdout in the forecast (Codex) | Stretch 4,451 vs full rollout 4,479: the holdout costs 28, as the power calculation said |
+| Old workspaces | Saved pre-revision bets (scalar fixed cost, no role) still compute 4,175 / 4,733 |
+| Offline suite | **124 / 124** (109 + 15 new) |
+| Not run | `live_eval.py` (paid API) after the revision; the live site still runs the previous plan until redeployed |

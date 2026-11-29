@@ -1,3 +1,5 @@
+> **Revised after the strategy debate ([debate/ARENA-3.md](../debate/ARENA-3.md)).** The ideas, costs and numbers changed: base 4,247, stretch 4,451 (Attendance Cup rolled out, Commit-to-come as a 50/50 test, League and retargeting as ₹5k pilots, gate-proof entry as an operational requirement), downside 3,360. The current figures are in `slide1_model_output.txt`, `slide2_ideas_output.txt` and `slide3_triggers_output.txt` and in the README; where this page's older figures differ, those files win.
+
 # Slide 1: How high can we aim?
 
 > Source of truth: [slide1_model.py](slide1_model.py) → [slide1_model_output.txt](slide1_model_output.txt).

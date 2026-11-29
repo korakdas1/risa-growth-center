@@ -39,7 +39,7 @@ def test_reads_in_a_row_setting_gates_every_channel_including_paid(ctx):
 def test_paid_social_task_matches_the_slide_bands():
     import plan_tasks
     txt = " ".join(t["description"] + t["evidence"] for t in plan_tasks.PLAN_TASKS if t["campaign_id"] == "C02")
-    assert "Rs 78-97: narrow" in txt and "Rs 97 or more" in txt and "above it two weeks" not in txt
+    assert "Rs 82-97 narrow" in txt and "Rs 97 or more" in txt and "above it two weeks" not in txt
 
 
 def test_dashboard_date_reaches_the_analysts_tools(fake):

@@ -6,39 +6,48 @@ update after data edits), [A] = assumption, [P] = projection."""
 
 
 PLAN_TASKS = [
-    dict(title="Bet 1 · Pilot Club Captains at 5 partner colleges", owner_id="T03", campaign_id="C04", priority="high",
-         when="T-12", description="Recruit a club captain at each of 5 partner colleges to sell group tickets. Gate at T-10.",
+    dict(title="Cup · Pilot the Attendance Cup at 5 partner colleges", owner_id="T03", campaign_id="C04", priority="high",
+         when="T-12", description="Each college's club captain sells group tickets; colleges compete on verified Day-1 arrivals per 100 students, "
+                                  "and the winner's club opens the Day-2 main stage. Budget Rs 15k for the leaderboard, trophy and stage slot [A]. Gate at T-10.",
          evidence="College Partnerships: 92% show rate and Rs 81 per attendee in 2025 [D]; it reaches its audience ceiling in the base plan [P]. "
-                  "In-plan value +205 attendees in the base case [P]."),
-    dict(title="Bet 1 · Scale or stop Club Captains on the pilot gate", owner_id="T03", campaign_id="C04", priority="high",
-         when="T-10", description="Scale if at least 4 of 5 pilot colleges sign a captain who lists 30 or more names within 2 weeks; otherwise stop.",
+                  "In-plan value +207 attendees in the base case [P]; -43 in the downside case, so the pilot gate decides its Rs 15k [P]."),
+    dict(title="Cup · Scale or stop on the pilot gate", owner_id="T03", campaign_id="C04", priority="high",
+         when="T-10", description="Scale to 25 more colleges if at least 4 of 5 pilot colleges sign a captain who lists 30 or more names within 2 weeks. "
+                                  "3 of 5: change the offer and pilot 5 more. 2 or fewer: stop, and the Cup's Rs 15k goes back to the fill.",
          evidence="Gate: >= 4 of 5 colleges, >= 30 names each [A]."),
-    dict(title="Bet 2 · Switch Paid Social to retargeting only, with a 10% holdout", owner_id="T04", campaign_id="C02", priority="high",
-         when="T-10", description="Paid Social budget Rs 96k (34% -> 16% of spend) [A]. Keep a 10% holdout to measure the effect.",
-         evidence="51% of 2025 opt-outs came from Paid Social, which had a 59% show rate [D]. KPI: cost per identified person <= Rs 78 [A] (2025: Rs 97 [D])."),
-    dict(title="Bet 2 · Weekly Paid Social cost check", owner_id="T04", campaign_id="C02", priority="medium",
-         when="Every week from T-8", description="Read cost per identified person against the holdout. Rs 78 or less: keep the extra budget. "
-                                                  "Rs 78-97: narrow the audience. Rs 97 or more (no better than broad targeting): cut Paid Social to its Rs 50k floor.",
-         evidence="Bands: plan Rs 78 [A], 2025 Rs 97 [D]. A band counts only after 2 weekly reads in a row in it [A]; the Decide & plan signal uses the same rule."),
-    dict(title="Bet 3 · Onboard ambassadors on a randomised pay-per-check-in split", owner_id="T03", campaign_id="C01", priority="high",
-         when="T-12", description="Randomise ambassadors between the old pay scheme and pay per verified check-in. Same Rs 1.6L budget [A].",
-         evidence="19% of ambassadors' confirmed registrants did not come in 2025 [D]. In-plan value +98 attendees [P]; turns negative if recruiting drops 7.2% or more [P]."),
-    dict(title="Bet 3 · Roll out hybrid pay or stop", owner_id="T03", campaign_id="C01", priority="high",
-         when="T-6", description="Registrations per ambassador, new arm vs control: 93% or more (above break-even) -> roll out hybrid pay. "
-                                   "85-93% -> keep the split 2 more weeks and roll out only if it reaches 93%. 85% or less -> back to the old pay.",
-         evidence="Break-even: 7.2% fewer recruits [P], so roll-out needs >= 93% [A]. Smallest detectable drop at T-6 is about 15% [P]."),
-    dict(title="Bet 4 · Start the Commit-to-come 80/20 A/B", owner_id="T04", campaign_id="C02", priority="medium",
-         when="T-8", description="Plus-one sign-up and a 'tap to confirm' 3 days before, for confirmed Paid Social and Creator registrants; 20% control.",
-         evidence="40% of confirmed Paid/Creator registrants did not come in 2025 [D]; reminder emails showed no lift (0pp, correlation) [D]. Keep if the observed lift is >= +7.9pp [A]."),
-    dict(title="Bet 4 · Send 'tap to confirm' 3 days before the festival", owner_id="T04", campaign_id="C02", priority="medium",
-         when="T-3 days", description="Send to the treatment arm only. Measure show rate on the day against the 20% control.",
-         evidence="Budget Rs 10k SMS [A]."),
-    dict(title="Bet 5 · Launch a non-cash Squad Referral A/B", owner_id="T06", campaign_id="C05", priority="medium",
-         when="T-11", description="Test a non-cash reward only. Read at T-8: scale if referred people per registrant >= 0.25 at <= 1.1x cost; stop if <= 0.17.",
-         evidence="Referrals are the cheapest channel: Rs 69 per attendee, 86% show [D]. A cash reward loses attendees in the plan (-27) [P]."),
+    dict(title="Cup · Add a required 'college' field to registration", owner_id="T03", campaign_id="C04", priority="high",
+         when="T-12", description="The Cup is scored per college, and the 2025 records have no college field. Score Day-1 verified arrivals at 18:00.",
+         evidence="No college field in the 2025 data [D]."),
+    dict(title="Commit-to-come · Start the 50/50 split", owner_id="T04", campaign_id="C02", priority="medium",
+         when="T-8", description="Plus-one sign-up and a 'tap to confirm' 3 days before, for confirmed Paid Social and Creator registrants; half are the control.",
+         evidence="40% of confirmed Paid/Creator registrants did not come in 2025 [D]; reminder emails showed no lift (0pp, correlation) [D]. "
+                  "Keep if the observed lift is >= +8.4pp [P]. Power is only 65% at a true +10pp lift [P]. The control half costs about 28 attendees this year, "
+                  "which the forecast already includes (4,451; 4,479 with everyone treated) [P]."),
+    dict(title="Commit-to-come · Send 'tap to confirm' 3 days before the festival", owner_id="T04", campaign_id="C02", priority="medium",
+         when="T-3 days", description="Send to the treatment half only. Measure show rate on the day against the control.",
+         evidence="Budget Rs 10k SMS [A]. As a 50/50 test it is worth -6 this year [P] and +6 in the downside case [P]; its result decides 2027."),
+    dict(title="League · Pilot the non-cash Show-Up League at 10 colleges", owner_id="T06", campaign_id="C05", priority="medium",
+         when="T-11", description="Friend squads of 4 unlock Day-2 perks (pit access, artist meet) when all four check in. Pilot budget Rs 5k [A]. "
+                                  "Read at T-8: scale if referred people per registrant >= 0.25 at <= 1.1x cost; stop if <= 0.17.",
+         evidence="Referrals are the cheapest channel: Rs 69 per attendee, 86% show [D]. If it passes, scaling adds about +89 [P] (modelled, not evidence)."),
+    dict(title="Retargeting · Pilot on a random half of eligible leads, with a holdout", owner_id="T04", campaign_id="C02", priority="medium",
+         when="T-10", description="Re-engage identified, unregistered, not-opted-out leads; keep a holdout. Pilot budget Rs 5k [A]. Read after 2 weeks: "
+                                  "incremental registrations per person reached vs the holdout. 27% or more: scale. 20-27%: narrow to form-abandoners. Under 20%: stop.",
+         evidence="540 of 700 unregistered 2025 leads had not opted out [D]. 27% at Rs 40 per person reached = Rs 146 per extra registration, "
+                  "about Rs 213 per projected attendee, cold prospecting's cost [P]. At the assumed 20% it loses 6 attendees inside the plan [P]."),
+    dict(title="Paid Social · Weekly cold-prospecting cost check", owner_id="T04", campaign_id="C02", priority="medium",
+         when="Every week from T-8", description="Cost per identified person: Rs 82 or less keep the extra budget; Rs 82-97 narrow the audience; "
+                                                  "Rs 97 or more (no better than 2025) cut Paid Social to its Rs 28k floor.",
+         evidence="Bands: plan Rs 82 [P], 2025 Rs 97 [D]. A band counts only after 2 weekly reads in a row in it [A]; the Decide & plan signal uses the same rule."),
+    dict(title="Gate · Dry run and manual verify desk", owner_id=None, campaign_id=None, priority="high",
+         when="T-7", description="Test every scanner offline and online; staff a manual verify desk both days; open it when denials exceed 1% in any "
+                                 "15 minutes. Budget Rs 20k [A]: two spare offline-capable scanners, desk staff both days and the dry run, "
+                                 "from the venue operations budget, outside the Rs 6L marketing budget [A].",
+         evidence="60 of 2,500 confirmed people were never admitted in 2025: 50 denied at 10:00 on day 1, 30 pending at 16:00 on day 2; cause unknown [D]. "
+                  "Not credited in the forecast; recovering half would be about +63 [P]."),
     dict(title="Creators · Cut to a Rs 30k test with a kill rule", owner_id="T05", campaign_id="C03", priority="high",
          when="Campaign week 4", description="Move the Rs 30k to the fill at week 4 unless the cost index is <= 0.75.",
-         evidence="Creator Partners: Rs 337 per attendee (the worst) and a 60% show rate in 2025 [D]. Kill line 0.75 [A], below the 0.87 break-even with Paid Social [P]."),
+         evidence="Creator Partners: Rs 337 per attendee (the worst) and a 60% show rate in 2025 [D]. Kill line 0.75 [A], below its 0.91 red line [P]."),
     dict(title="Every Monday · Read the signals and assign decisions", owner_id=None, campaign_id=None, priority="medium",
          when="Weekly from T-12", description="Open Decide & plan > signals. For each campaign that fired, create or update the owner's task.",
          evidence="Signals need >= 30 registrations [A] and 2 consecutive weekly reads [A] before they fire."),
@@ -46,6 +55,6 @@ PLAN_TASKS = [
          when="Weekly", description="Applies to every channel, whatever its cost.",
          evidence="2025 opt-outs per identified person: Paid Social 12.2%, warm channels 3-4% [D]."),
     dict(title="Venue · Confirm day capacity and entry lanes", owner_id=None, campaign_id=None, priority="high",
-         when="T-8", description="Capacity and lanes are placeholders in the model. The stretch plan needs about 3,300 people on day 1 and 4 entry lanes.",
-         evidence="Venue capacity is not in the data [A]; day-1 share and peak-hour admits from 2025 [D] give the 3,300 / 4-lane estimate [P]."),
+         when="T-8", description="Capacity and lanes are placeholders in the model. The stretch plan needs about 3,100 people on day 1 and 4 entry lanes.",
+         evidence="Venue capacity is not in the data [A]; day-1 share and peak-hour admits from 2025 [D] give the 3,100 / 4-lane estimate [P]."),
 ]

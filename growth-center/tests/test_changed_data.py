@@ -250,7 +250,7 @@ def put(key, value):
     ("venue", lambda v: {**v, "day_capacity": 3000, "lanes": 4}, 0),
     ("verdict", lambda v: {"scale_max": 0.5, "cut_min": 3.0}, 0),
     ("signals", lambda v: {"min_n": 1000, "reads_in_a_row": 5}, 0),
-    ("bets", lambda v: [dict(b, counted=False) for b in v], 0),
+    ("bets", lambda v: [dict(b, counted=False, role="ops") for b in v], 0),
 ])
 def test_changed_assumption_recomputes(key, mutate, direction):
     A = {x["key"]: x["value"] for x in strict(c.get("/api/assumptions"))}

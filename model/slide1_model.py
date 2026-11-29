@@ -66,8 +66,10 @@ students_bottomup = COLLEGES_CHENNAI * AVG_COLLEGE_SIZE
 # ---------- 3. 2026 projections ----------
 BUDGET = 600_000  # [A] 2x the 2025 revised budget of Rs 3L: "major fest, still limited"
 # [A] allocation follows Slide 2 bets: warm channels up; Paid Social cut to retargeting (93k->50k); Creators cut (59k->30k)
-ALLOC = {"College Partnerships": 200_000, "Campus Ambassadors": 160_000, "Student Referrals": 80_000,
-         "Community Groups": 45_000, "Organic Search": 35_000, "Paid Social": 50_000, "Creator Partners": 30_000}
+# [A] Ambassadors 160k -> 182k and Paid Social 50k -> 28k (its floor): the only single move that raised the base (+72),
+#     found by searching Paid -> each channel in Rs 5k steps (Codex review, debate/ARENA-3.md S6)
+ALLOC = {"College Partnerships": 200_000, "Campus Ambassadors": 182_000, "Student Referrals": 80_000,
+         "Community Groups": 45_000, "Organic Search": 35_000, "Paid Social": 28_000, "Creator Partners": 30_000}
 assert sum(ALLOC.values()) == BUDGET
 OVERFLOW = "Paid Social"  # budget a capped channel cannot absorb spills here: the only channel with no audience ceiling
 
@@ -87,13 +89,27 @@ SCENARIOS = {
     "downside": dict(e=0.50, show_lift=0.00, ref_rate=REF_RATE_2025, walkin_share=walkins / total25),
     "base":     dict(e=0.25, show_lift=0.00, ref_rate=REF_RATE_2025, walkin_share=walkins / total25),
     # stretch = base + the four counted Slide 2 bets (slide2_ideas.py asserts this); no free efficiency gain
+    # stretch = base + the two rolled-out bets + the two pilots' budgets (their benefit is not counted until they pass).
+    # Chosen by comparing all 32 combinations on base, downside and Rs 3L (slide2_ideas.py "Combinations").
     "stretch":  dict(e=0.25, show_lift=0.00, ref_rate=REF_RATE_2025, walkin_share=walkins / total25,
-                     cap_mult={"College Partnerships": 1.5},
-                     show={"Campus Ambassadors": 0.07, "Paid Social": 0.10, "Creator Partners": 0.10},
-                     cpi_mult={"Paid Social": 0.8},
-                     fixed_cost=10_000),  # commit-to-come SMS
+                     cap_mult={"College Partnerships": 1.5},                        # Bet 1 Attendance Cup
+                     show={"Paid Social": 0.05, "Creator Partners": 0.05},           # Bet 2 Commit-to-come: +10pp on the treated half (50/50)
+                     fixed_costs={"cup": 15_000, "commit": 10_000, "league_pilot": 5_000, "retarget_pilot": 5_000}),
 }
 LOW_SHOW = {"Paid Social", "Creator Partners", "Campus Ambassadors"}
+
+# ---------- facts behind the revised bets [D] ----------
+_ck = [c for c in dd("Check-ins", "event_id") if ext(c["person_id"])]
+_adm = {c["person_id"] for c in _ck if c["result"] == "admitted" and c["verification"] == "verified"}
+UNRESOLVED = {c["person_id"] for c in _ck if not (c["result"] == "admitted" and c["verification"] == "verified")} - _adm
+CONFIRMED_25 = {v["person_id"] for v in last.values() if ext(v["person_id"]) and v["status"] == "confirmed"}
+UNRESOLVED_RATE = len(UNRESOLVED & CONFIRMED_25) / len(CONFIRMED_25)   # 60 / 2,500 = 2.4%, cause unknown (no reason field)
+_regd = {r["person_id"] for r in S["Registrations"]}
+_opt = {r["person_id"] for r in dd("Interest and Engagement", "interaction_id") if r["event_type"] == "opted_out"}
+_unreg = [p for p in S["People"] if ext(p["person_id"]) and p.get("first_campaign_id") and p["person_id"] not in _regd]
+ELIGIBLE_SHARE = sum(p["person_id"] not in _opt for p in _unreg) / len(_unreg)   # 540 / 700 unregistered leads not opted out
+CONF_RATE = sum(b["conf"] for b in base25.values()) / sum(b["reg"] for b in base25.values())   # 89%
+SHOW_RATE = sum(b["att"] for b in base25.values()) / sum(b["conf"] for b in base25.values())   # 77%
 
 
 # Optional per-idea overrides a scenario may carry (used by slide2_ideas.py):
@@ -105,7 +121,7 @@ LOW_SHOW = {"Paid Social", "Creator Partners", "Campus Ambassadors"}
 def _ident(b, spend, e, m=1.0):
     """Identified people bought with `spend` under diminishing returns."""
     cpi25 = m * b["spend"] / b["ident"]
-    return spend / (cpi25 * (spend / b["spend"]) ** e)
+    return spend / (cpi25 * (spend / b["spend"]) ** e) if spend > 0 else 0.0
 
 
 def _spend_for(b, ident, e, m=1.0):
@@ -125,9 +141,30 @@ def _row(name, spend, ident, sc):
                 ident=ident, reg=reg, conf=conf, att=att, cpa=spend / att, capped=False)
 
 
+def fixed(sc):
+    """Non-media costs: a dict per bet, so several bets' costs add up (a scalar would be overwritten by merge)."""
+    return sc.get("fixed_cost", 0.0) + sum(sc.get("fixed_costs", {}).values())
+
+
+def check(sc):
+    """Bounds on the bet inputs, so a changed input fails loudly instead of producing a silent nonsense total."""
+    rt, g = sc.get("retarget") or {}, sc.get("gate") or {}
+    for k in ("eligible", "reach", "conv"):
+        assert k not in rt or 0 <= rt[k] <= 1, f"retarget.{k} must be 0-1"
+    assert "cost" not in rt or rt["cost"] > 0, "retarget.cost must be > 0"
+    for k in ("rate", "recover"):
+        assert 0 <= g.get(k, 0) <= 1, f"gate.{k} must be 0-1"
+    assert all(v >= 0 for v in sc.get("fixed_costs", {}).values()), "fixed costs must be >= 0"
+
+
 def project(sc):
-    # budget_scale: scales every allocation (e.g. 0.5 = 2025's Rs 3L) · fixed_cost: non-media cost taken from the Paid Social fill
-    rows, spill = {}, -sc.get("fixed_cost", 0.0)
+    # budget_scale: scales every allocation (e.g. 0.5 = 2025's Rs 3L) · fixed costs and retargeting are paid from the Paid Social fill
+    # retarget {eligible, reach, conv, cost}: re-engages identified-but-unregistered, not-opted-out leads. They are already counted
+    #   as identified, so only registrations are added (no double count). Paid Social's money pays for it first, capped at the
+    #   reachable pool; only the rest buys new (cold) people.
+    # gate {rate, recover}: confirmed people the gate failed to admit in 2025 (rate), of whom `recover` are admitted in 2026.
+    check(sc)
+    rows, spill = {}, -fixed(sc)
     bs = sc.get("budget_scale", 1.0)
     alloc = {k: v * bs for k, v in ALLOC.items()}
     caps = {k: v * sc.get("cap_mult", {}).get(k, 1.0) for k, v in CAPS.items()}
@@ -154,14 +191,50 @@ def project(sc):
         rows[name] = _row(name, spend, ident, sc) | {"capped": True}
     else:
         rows[name] = _row(name, spend, ident, sc)
-    spend = alloc[OVERFLOW] + spill
-    rows[OVERFLOW] = _row(OVERFLOW, spend, _ident(base25[OVERFLOW], spend, sc["e"], m(OVERFLOW)), sc)
+    avail = alloc[OVERFLOW] + spill  # Paid's allocation + money the capped channels could not use - fixed costs
+    over = max(0.0, -avail)          # fixed costs exceed what is left: the plan is over budget by this much (reported, never hidden)
+    avail = max(avail, 0.0)
+
+    def paid_row(spend):
+        if spend <= 0:
+            return dict(channel=OVERFLOW, spend=0.0, impressions=0.0, ident=0.0, reg=0.0, conf=0.0, att=0.0, cpa=0.0, capped=False)
+        return _row(OVERFLOW, spend, _ident(base25[OVERFLOW], spend, sc["e"], m(OVERFLOW)), sc)
+
+    rt, rt_spend, retarget = sc.get("retarget"), 0.0, None
+    def wanted(x):  # retargeting spend the pool calls for when x is spent on it (the pool includes Paid's own cold leads)
+        rows[OVERFLOW] = paid_row(avail - x)
+        return min(sum(r["ident"] - r["reg"] for r in rows.values()) * rt["eligible"] * rt["reach"] * rt["cost"], avail)
+
+    if rt:  # wanted(x) - x falls as x rises (more retargeting, less cold spend, smaller pool): bisection always converges
+        lo, hi = 0.0, avail
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if wanted(mid) > mid else (lo, mid)
+        rt_spend = lo
+        assert abs(wanted(rt_spend) - rt_spend) < 1, "retargeting spend did not converge"
+        pool = sum(r["ident"] - r["reg"] for r in rows.values()) * rt["eligible"]
+    rows[OVERFLOW] = paid_row(avail - rt_spend)
+    if rt:
+        reached = rt_spend / rt["cost"]
+        reg = reached * rt["conv"]
+        retarget = dict(pool=pool, reached=reached, spend=rt_spend, reg=reg, conf=reg * CONF_RATE, att=reg * CONF_RATE * SHOW_RATE)
+        r = rows[OVERFLOW]
+        rows[OVERFLOW] = r | dict(spend=r["spend"] + rt_spend, reg=r["reg"] + reg, conf=r["conf"] + retarget["conf"],
+                                  att=r["att"] + retarget["att"], cpa=(r["spend"] + rt_spend) / max(r["att"] + retarget["att"], 1e-9))
+    gate = sc.get("gate") or {}
     rows = list(rows.values())
-    assert abs(sum(r["spend"] for r in rows) + sc.get("fixed_cost", 0.0) - BUDGET * bs) < 1
+    assert abs(sum(r["spend"] for r in rows) + fixed(sc) - over - BUDGET * bs) < 1
     tot = C.Counter()
     for r in rows:
         tot.update({k: v for k, v in r.items() if k in ("spend", "impressions", "ident", "reg", "conf", "att")})
+    # recoveries come only from confirmed people not already counted as attending, so attendees never exceed confirmations
+    tot["gate_recovered"] = min(tot["conf"] * gate.get("rate", 0.0) * gate.get("recover", 0.0), max(tot["conf"] - tot["att"], 0.0))
+    tot["att"] += tot["gate_recovered"]
+    assert tot["att"] <= tot["reg"] + 1e-6, "registered attendees exceed registrations"
     total = tot["att"] / (1 - sc["walkin_share"])
+    if retarget:
+        tot["retargeted_reg"], tot["retargeted_att"] = retarget["reg"], retarget["att"]
+    tot["over_budget"] = over
     return rows, tot, total, spill
 
 
@@ -211,9 +284,9 @@ if __name__ == "__main__":
         print(f"Rs {lakh}L: {total:,.0f} attendees | Rs/att {lakh * 1e5 / total:.0f} | spill to {OVERFLOW} Rs {spill:,.0f} | full channels {full}"
               + (f" | that lakh: +{total - prev:,.0f} attendees = Rs {1e5 / (total - prev):.0f} per extra attendee" if prev else ""))
         if lakh == 3:
-            assert round(total) == 2719
+            assert round(total) == 2754
         if lakh == 6:
-            assert round(total) == 4175
+            assert round(total) == 4247
         prev = total
 
     print("\n(Base -> stretch breakdown by idea: see slide2_ideas.py)")

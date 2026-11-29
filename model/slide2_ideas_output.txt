@@ -1,37 +1,60 @@
 
-== Bets vs BASE (4,175) -> counted portfolio 4,733 (+557)
-bet                                 alone  in-plan  conf    EV  p-wk
-1 Club Captains                       297      205   0.7   143     6
-2 Paid retargeting + stop rule        147      109   0.4    44     1
-3 Pay-per-check-in ambassadors         98       98   0.4    39     1
-4 Commit-to-come                       90       62   0.4    25     2
-5 Squad Referral (cash reward)         94      -27   0.7   -19     2  (not counted)
-counted: sum alone +632; together +557; overlap 75
-Paid Social: base Rs 177,955 (marginal-ish avg Rs/att 322) -> counted bets Rs 96,348 (Rs/att 189)
-Bet 2 alone: Paid Rs/att 257
+== Bets vs BASE (4,247) -> funded plan 4,451 (+204)
+bet                                  role  alone  in-plan  conf    EV  p-wk
+1 Attendance Cup                  rollout    242      207   0.7   145     6
+2 Commit-to-come                  rollout     79       -6   0.4    -2     2
+3 Show-Up League (non-cash)         pilot    142       89   0.4    36     2
+4 Paid retargeting                  pilot     24       -6   0.4    -2     1
+5 Gate-proof entry                    ops     63       63   0.4    25     2
+Full-rollout counterfactual (no commit-to-come holdout): 4,479; the 50/50 holdout costs 28
 
-== Bets vs DOWNSIDE (3,344) -> counted portfolio 3,585 (+240)
-bet                                 alone  in-plan  conf    EV  p-wk
-1 Club Captains                         0        0   0.7     0     6
-2 Paid retargeting + stop rule         95      106   0.4    42     1
-3 Pay-per-check-in ambassadors         70       70   0.4    28     1
-4 Commit-to-come                       65       75   0.4    30     2
-5 Squad Referral (cash reward)        -16      -77   0.7   -54     2  (not counted)
-counted: sum alone +230; together +240; overlap -11
+== Combinations at full scale (5 ideas, 32 ways), best base first; over = Rs over budget in base or downside
+1+3+5        base  4,678  downside  3,392  at Rs 3L  2,771  fixed Rs  15,000  over Rs      0
+1+2+3+5      base  4,674  downside  3,372  at Rs 3L  2,782  fixed Rs  25,000  over Rs      0
+1+3+4+5      base  4,664  downside  3,341  at Rs 3L  2,771  fixed Rs  15,000  over Rs      0
+1+2+3+4+5    base  4,623  downside  3,282  at Rs 3L  2,782  fixed Rs  25,000  over Rs      0
+1+3          base  4,613  downside  3,344  at Rs 3L  2,733  fixed Rs  15,000  over Rs      0
+1+2+3        base  4,610  downside  3,325  at Rs 3L  2,744  fixed Rs  25,000  over Rs      0
+1+3+4        base  4,599  downside  3,294  at Rs 3L  2,733  fixed Rs  15,000  over Rs      0
+1+2+5        base  4,582  downside  3,420  at Rs 3L  2,702  fixed Rs  25,000  over Rs      0
+1+2+4+5      base  4,574  downside  3,427  at Rs 3L  2,664  fixed Rs  25,000  over Rs      0
+1+4+5        base  4,561  downside  3,396  at Rs 3L  2,716  fixed Rs  15,000  over Rs      0
+1+2+3+4      base  4,559  downside  3,237  at Rs 3L  2,744  fixed Rs  25,000  over Rs      0
+1+5          base  4,553  downside  3,376  at Rs 3L  2,731  fixed Rs  15,000  over Rs      0
+chosen rollout 1+2 (Cup + Commit): {'base': 4518, 'down': 3372, 'half': 2664, 'cost': 25000, 'over': 0} | none: {'base': 4247, 'down': 3360, 'half': 2754, 'cost': 0, 'over': 0}
+Paid Social: base Rs 154,528 (marginal-ish avg Rs/att 311) -> funded plan Rs 47,853 (Rs/att 213)
+Retargeting (idea 4) alone: retargeted registrations 118, attendees 81
+
+== Bets vs DOWNSIDE (3,360) -> funded plan 3,308 (-52)
+bet                                  role  alone  in-plan  conf    EV  p-wk
+1 Attendance Cup                  rollout    -33      -43   0.7   -30     6
+2 Commit-to-come                  rollout     54        6   0.4     2     2
+3 Show-Up League (non-cash)         pilot     42     -106   0.4   -42     2
+4 Paid retargeting                  pilot     26        4   0.4     2     1
+5 Gate-proof entry                    ops     49       48   0.4    19     2
 
 == Sensitivity
-College base ceiling 2x 2025: base 3,858 | Bet 1 alone +317
-College base ceiling 3x 2025: base 4,175 | Bet 1 alone +297
-College base ceiling 4x 2025: base 4,460 | Bet 1 alone +13
-Bet 5 with reward cost x1.0: +162 (referral spend Rs 57,311 of Rs 80,000 CAPPED)
-Bet 5 with reward cost x1.1: +141 (referral spend Rs 65,077 of Rs 80,000 CAPPED)
-Bet 5 with reward cost x1.3: +94 (referral spend Rs 80,000 of Rs 80,000 budget-bound)
-Bet 5 with reward cost x1.5: +6 (referral spend Rs 80,000 of Rs 80,000 budget-bound)
-Bet 3 if per-check-in pay cuts ambassador recruiting (cost/person x1.05): +33
-Bet 3 if per-check-in pay cuts ambassador recruiting (cost/person x1.15): -80
+College base ceiling 2x 2025: base 3,934 | Bet 1 alone +313
+College base ceiling 3x 2025: base 4,247 | Bet 1 alone +288
+College base ceiling 4x 2025: base 4,523 | Bet 1 alone +12
+League = idea 3 (modelled: +141 alone at x1.1 before; see 'alone' above for the current plan)
+League with reward cost x1.0: +164 (referral spend Rs 60,221 of Rs 80,000 CAPPED)
+League with reward cost x1.1: +142 (referral spend Rs 68,382 of Rs 80,000 CAPPED)
+League with reward cost x1.3: +77 (referral spend Rs 80,000 of Rs 80,000 budget-bound)
+League with reward cost x1.5: +-12 (referral spend Rs 80,000 of Rs 80,000 budget-bound)
+Rejected cash version of the League (cost x1.3): alone +77
 
-== Same budget as 2025 (Rs 3L, every allocation halved)
-base plan 2,719 | + counted bets 2,831 | 2025 actual 2,050
+== Gate-proof entry (idea 5) sensitivity: cause of the 60 unknown, not credited in the plan
+recover 25% of the 2.4% portfolio-wide: +32 attendees (operations cost not in the marketing budget)
+recover 50% of the 2.4% portfolio-wide: +63 attendees (operations cost not in the marketing budget)
+recover 75% of the 2.4% portfolio-wide: +95 attendees (operations cost not in the marketing budget)
+scope = Ambassadors only (60/480 = 12.5% of their confirmed), recover 50%: +96 attendees
+Optional pay-per-check-in split (not counted; +7pp is unproven) if it cuts recruiting (cost/person x1.05): +37
+Optional pay-per-check-in split (not counted; +7pp is unproven) if it cuts recruiting (cost/person x1.15): -86
+
+== Same money as 2025 (every allocation scaled)
+Rs 3L approved budget: base plan 2,754 | + funded plan 2,595 | 2025 actual 2,050
+Rs 2.74L actual 2025 spend: base plan 2,573 | + funded plan 2,424 | 2025 actual 2,050
 
 == 2025 cumulative Rs per external registration at campaign week N [D]
 channel                   wk2    wk4    wk6    wk8  final

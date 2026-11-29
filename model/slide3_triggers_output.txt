@@ -1,40 +1,41 @@
-== Critical variables: one-at-a-time swing on the stretch plan (4,733)
-Cost escalation e 0.25 -> 0.50       -1,148
-Budget -20% (Rs 4.8L)                  -698
-Every warm ceiling x2/3                -522
-Bet 3+4 show lifts are zero            -195
-Bet 2 retargeting saves nothing        -109
-Referral rate 0.17 -> 0.12              -84
-Every warm ceiling x4/3                 +74
+== Critical variables: one-at-a-time swing on the stretch plan (4,451)
+Cost escalation e 0.25 -> 0.50       -1,143
+Every warm ceiling x2/3                -676
+Budget -20% (Rs 4.8L)                  -672
+Cup signs no extra colleges            -250
+Referral rate 0.17 -> 0.12              -95
+Commit-to-come show lift is zero        -28
+Every warm ceiling x4/3                 +81
 
 == Pace: expected campaign attendees needed with w weeks to go (2025 timing x target)
 to go    2025 share  downside+bets        stretch    gap
-10 wk            3%            115            152     37
- 8 wk           19%            648            855    208
- 6 wk           40%          1,339          1,768    429
- 4 wk           54%          1,810          2,390    580
- 2 wk           78%          2,633          3,476    843
- 1 wk           90%          3,031          4,001    971
-targets (campaign attendees, before walk-ins): downside+bets 3,366, stretch 4,444
+10 wk            3%            107            143     37
+ 8 wk           19%            598            805    207
+ 6 wk           40%          1,236          1,663    427
+ 4 wk           54%          1,671          2,248    577
+ 2 wk           78%          2,430          3,269    839
+ 1 wk           90%          2,797          3,763    966
+targets (campaign attendees, before walk-ins): downside+bets 3,107, stretch 4,180
 2025 revised goal 3200 registrations; actual 2,800 (88%)
 
-== Channel cost index (cumulative Rs/reg / 2025 at the same campaign week). Red line uses Paid's marginal Rs 251 per expected attendee (stretch plan)
+== Channel cost index (cumulative Rs/reg / 2025 at the same campaign week). Red line uses Paid's marginal Rs 285 per expected attendee (stretch plan)
 channel                 2025  plan green<=  red>= att/reg   2025 wk2 Rs (n) -> green|red   wk4 Rs (n) -> green|red
-Organic Search            56    64    1.14   3.50     78%   73 (48) -> 83|255             60 (94) -> 68|209  [capped]
-Student Referrals         54    65    1.20   3.64     79%   139 (35) -> 167|507           121 (89) -> 145|439  [capped]
-Community Groups          80   101    1.26   2.59     82%   136 (47) -> 172|353           96 (92) -> 121|248  [capped]
-College Partnerships      69   110    1.59   3.12     86%   197 (40) -> 314|615           92 (86) -> 146|286
-Paid Social              137   110    0.81      -     59%   108 (222) -> 87|-             113 (467) -> 91|-
-Campus Ambassadors        81   113    1.40   2.54     81%   118 (91) -> 165|300           92 (186) -> 129|235
-Creator Partners         169   142    0.84   0.87     58%   201 (76) -> 169|174           230 (146) -> 194|200
-downside+bets index: College Pa 2.54, Campus Amb 1.95, Community  1.68, Organic Se 1.50, Creator Pa 0.71, Student Re 1.27, Paid Socia 0.80
-Paid Social (Bet 2): plan cost per identified person Rs 78; 2025 Rs 97
+Organic Search            56    64    1.14   3.96     78%   73 (48) -> 83|289             60 (94) -> 68|236  [capped]
+Student Referrals         54    66    1.21   4.12     79%   139 (35) -> 169|574           121 (89) -> 146|496  [capped]
+Community Groups          80   101    1.26   2.94     82%   136 (47) -> 172|400           96 (92) -> 121|281  [capped]
+College Partnerships      69   110    1.59   3.53     86%   197 (40) -> 314|696           92 (86) -> 146|324
+Paid Social              137   116    0.85      -     54%   108 (222) -> 92|-             113 (467) -> 96|-
+Campus Ambassadors        81   116    1.44   2.64     75%   118 (91) -> 170|312           92 (186) -> 133|244  [capped]
+Creator Partners         169   142    0.84   0.91     54%   201 (76) -> 169|183           230 (146) -> 194|210
+downside+bets index: College Pa 2.54, Campus Amb 2.08, Community  1.68, Organic Se 1.50, Creator Pa 0.71, Student Re 1.30, Paid Socia 0.69
+Paid Social: plan cost per identified person Rs 82; 2025 Rs 97; plan Rs 213 per attendee (the bar a retargeting pilot must beat)
+Gate-proof entry (ops): 2025 unresolved admissions 60 of 2,500 confirmed (2.4%), cause unknown; nothing credited in the plan
 min registrations before any channel trigger fires: 30, two weekly reads in a row
 
-== Bet 3: break-even recruiting drop 7.2%; the -80 case = cost x1.15 = 13% fewer recruits
-   smallest drop a 50/50 split can detect: 10 wk to go 43%, 8 wk to go 21%, 6 wk to go 15%, 4 wk to go 13%, 2 wk to go 11%, 1 wk to go 10%
-== Bet 4, 20% control: 919 confirmed, control show 59%; keep if observed lift >= 7.9pp; 80%-power true lift 11.3pp; power at +10pp 69%; control arm costs 20 attendees
-== Bet 4, 50% control: 919 confirmed, control show 59%; keep if observed lift >= 6.4pp; 80%-power true lift 9.1pp; power at +10pp 87%; control arm costs 49 attendees
+== Optional pay-per-check-in split (not counted): break-even recruiting drop 7.3%
+   smallest drop a 50/50 split can detect: 10 wk to go 41%, 8 wk to go 20%, 6 wk to go 15%, 4 wk to go 13%, 2 wk to go 11%, 1 wk to go 10%
+== Commit-to-come (idea 2), 20% control: 527 confirmed, control show 59%; keep if observed lift >= 10.5pp; 80%-power true lift 15.0pp; power at +10pp 46%; control arm costs 11 attendees
+== Commit-to-come (idea 2), 50% control: 527 confirmed, control show 59%; keep if observed lift >= 8.4pp; 80%-power true lift 12.0pp; power at +10pp 65%; control arm costs 28 attendees
 
 == Guardrails 2025 [D]: opt-out per identified person, cancellation per registrant
 Paid Social             12.2%   8.8%

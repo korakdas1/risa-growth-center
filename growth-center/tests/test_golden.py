@@ -37,16 +37,19 @@ def test_history(D):
 def test_slide_numbers(D):
     ctx = calc.Ctx(D)
     p = calc.plan(ctx, A)["scenarios"]
-    assert round(p["downside"]["total_attendees"]) == 3344
-    assert round(p["base"]["total_attendees"]) == 4175
-    assert round(p["stretch"]["total_attendees"]) == 4733
-    assert round(p["downside+bets"]["total_attendees"]) == 3585
-    assert round(calc.plan(ctx, A)["same_budget_as_history"]["total_attendees"]) == 2719
+    # same numbers as model/slide1_model.py and slide2_ideas.py (the slides)
+    assert round(p["downside"]["total_attendees"]) == 3360
+    assert round(p["base"]["total_attendees"]) == 4247
+    assert round(p["stretch"]["total_attendees"]) == 4451  # commit-to-come runs as a 50/50 test this year
+    assert round(calc.plan(ctx, A)["stretch_full_rollout"]["total_attendees"]) == 4479
+    assert round(p["downside+bets"]["total_attendees"]) == 3308
+    assert round(calc.plan(ctx, A)["same_budget_as_history"]["total_attendees"]) == 2754
     bt = {r["id"]: r for r in calc.bets_table(ctx, A)["rows"]}
-    assert [round(bt[i]["in_plan"]) for i in (1, 2, 3, 4, 5)] == [205, 109, 98, 62, -27]
+    assert [round(bt[i]["in_plan"]) for i in (1, 2, 3, 4, 5)] == [207, -6, 89, -6, 63]
+    assert [bt[i]["role"] for i in (1, 2, 3, 4, 5)] == ["rollout", "rollout", "pilot", "pilot", "ops"]
     bd, pm, _ = calc.bands(ctx, A)
-    assert round(pm) == 251 and round(bd["C04"]["red"], 2) == 3.12 and round(bd["C03"]["red"], 2) == 0.87
-    assert [round(r["change"]) for r in calc.tornado(ctx, A)["rows"]][:3] == [-1148, -698, -522]
+    assert round(pm) == 285 and round(bd["C04"]["red"], 2) == 3.53 and round(bd["C03"]["red"], 2) == 0.91
+    assert [round(r["change"]) for r in calc.tornado(ctx, A)["rows"]][:3] == [-1143, -676, -672]  # = model/slide3_triggers_output.txt
 
 
 def test_as_of_hides_later_outcomes(D):

@@ -52,8 +52,8 @@ class Ctx:
         for r in sorted(before(D.get("registration_history", []), "effective_at"), key=lambda r: r["effective_at"]):
             last[r["registration_id"]] = r
         self.last = {k: v for k, v in last.items() if self.ext(v["person_id"])}
-        self.admits = [c for c in before(D.get("checkins", []), "occurred_at")
-                       if c.get("result") == "admitted" and c.get("verification") == "verified" and self.ext(c["person_id"])]
+        self.checkins = [c for c in before(D.get("checkins", []), "occurred_at") if self.ext(c["person_id"])]
+        self.admits = [c for c in self.checkins if c.get("result") == "admitted" and c.get("verification") == "verified"]
         self.att = {c["person_id"] for c in self.admits}
         self.registered = {r["person_id"] for r in self.regs}
         self.walkins = self.att - self.registered
@@ -276,20 +276,25 @@ def verdicts(ctx, A):
 
 # ---------------------------------------------------------------- 3. project (assumptions x facts)
 DEFAULT_ASSUMPTIONS = {
-    "allocation": {"C04": 200_000, "C01": 160_000, "C05": 80_000, "C07": 45_000, "C06": 35_000, "C02": 50_000, "C03": 30_000},
+    "allocation": {"C04": 200_000, "C01": 182_000, "C05": 80_000, "C07": 45_000, "C06": 35_000, "C02": 28_000, "C03": 30_000},
     "ceiling_mult": {"C06": 1.5, "C07": 2.0, "C04": 3.0, "C01": 3.0},
     "overflow_campaign": "C02",
     "referral_campaign": "C05",
     "show_cap": 0.92,
     "scenarios": {"downside": {"e": 0.50}, "base": {"e": 0.25}},
+    # role: rollout = funded and counted; pilot = its budget (pilot_cost) is spent in the stretch, its benefit is not counted until
+    # it passes; ops = an operational requirement paid from the operations budget, never credited. None = computed from the data.
     "bets": [
-        {"id": 1, "name": "Club Captains", "conf": 0.7, "weeks": 6, "counted": True, "o": {"cap_mult": {"C04": 1.5}}},
-        {"id": 2, "name": "Paid retargeting + stop rule", "conf": 0.4, "weeks": 1, "counted": True, "o": {"cpi_mult": {"C02": 0.8}}},
-        {"id": 3, "name": "Pay-per-check-in ambassadors", "conf": 0.4, "weeks": 1, "counted": True, "o": {"show": {"C01": 0.07}}},
-        {"id": 4, "name": "Commit-to-come", "conf": 0.4, "weeks": 2, "counted": True,
-         "o": {"show": {"C02": 0.10, "C03": 0.10}, "fixed_cost": 10_000}},
-        {"id": 5, "name": "Squad Referral (cash reward)", "conf": 0.7, "weeks": 2, "counted": False,
-         "o": {"ref_rate": 0.25, "cpi_mult": {"C05": 1.3}}},
+        {"id": 1, "name": "Attendance Cup", "conf": 0.7, "weeks": 6, "role": "rollout", "counted": True,
+         "o": {"cap_mult": {"C04": 1.5}, "fixed_costs": {"cup": 15_000}}},
+        {"id": 2, "name": "Commit-to-come", "conf": 0.4, "weeks": 2, "role": "rollout", "counted": True, "holdout": 0.5,
+         "o": {"show": {"C02": 0.10, "C03": 0.10}, "fixed_costs": {"commit": 10_000}}},
+        {"id": 3, "name": "Show-Up League (non-cash)", "conf": 0.4, "weeks": 2, "role": "pilot", "counted": False, "pilot_cost": 5_000,
+         "o": {"ref_rate": 0.25, "cpi_mult": {"C05": 1.1}}},
+        {"id": 4, "name": "Paid retargeting", "conf": 0.4, "weeks": 1, "role": "pilot", "counted": False, "pilot_cost": 5_000,
+         "o": {"retarget": {"eligible": None, "reach": 0.70, "conv": 0.20, "cost": 40}}},
+        {"id": 5, "name": "Gate-proof entry", "conf": 0.4, "weeks": 2, "role": "ops", "counted": False, "ops_cost": 20_000,
+         "o": {"gate": {"rate": None, "recover": 0.50}}},  # ops_cost: venue operations budget, outside the marketing budget [A]
     ],
     "venue": {"day_capacity": None, "lanes": None, "admits_per_lane_hour": 250},
     "verdict": {"scale_max": 1.0, "cut_min": 1.5},
@@ -302,7 +307,7 @@ ASSUMPTION_NOTES = {
     "referral_campaign": "Campaign whose audience is limited to referred friends of other registrants.",
     "show_cap": "Highest confirmed -> attended rate any campaign can reach.",
     "scenarios": "e = cost escalation: cost per identified person rises with (spend / 2025 spend)^e. Unevidenced; read from the cost index.",
-    "bets": "Slide 2 bets as model overrides. Stretch = base + counted bets.",
+    "bets": "Slide 2 ideas as model overrides. Stretch = base + rollout bets + pilot budgets. retarget.eligible and gate.rate = null means computed from the records.",
     "venue": "Entry capacity inputs. day_capacity and lanes are unknown (None).",
     "verdict": "Historical verdict thresholds: Rs per attendee vs the blended Rs per attendee.",
     "signals": "Minimum registrations and consecutive weekly reads before a signal fires.",
@@ -317,14 +322,58 @@ def merge(*os):
     return out
 
 
+def role(b):
+    return b.get("role") or ("rollout" if b.get("counted") else "pilot")
+
+
+def as_run(b, full=False):
+    """A bet's overrides as it runs this year: a show lift tested with a holdout reaches only the treated share."""
+    o = dict(b["o"])
+    if b.get("holdout") and not full:
+        o["show"] = {k: v * (1 - b["holdout"]) for k, v in (o.get("show") or {}).items()}
+    return o
+
+
+def funded(A, full=False):
+    """The funded plan: rolled-out bets as run this year (holdouts included) plus the pilots' budgets (their benefit is not
+    counted until they pass). full=True: the full-rollout counterfactual."""
+    pilots = {f"pilot {b['name']}": b.get("pilot_cost") or 0 for b in A["bets"] if role(b) == "pilot"}
+    return merge(*(as_run(b, full) for b in A["bets"] if role(b) == "rollout" and b.get("counted", True)), {"fixed_costs": pilots})
+
+
 def scenario(A, name):
-    """downside / base from A['scenarios']; stretch = base + counted bets; '<scenario>+bets' also works."""
-    counted = [b["o"] for b in A["bets"] if b["counted"]]
+    """downside / base from A['scenarios']; stretch = base + the funded plan; '<scenario>+bets' also works."""
     if name == "stretch":
-        return merge(A["scenarios"]["base"], *counted)
+        return merge(A["scenarios"]["base"], funded(A))
     if name.endswith("+bets"):
-        return merge(A["scenarios"][name[:-5]], *counted)
+        return merge(A["scenarios"][name[:-5]], funded(A))
     return dict(A["scenarios"][name])
+
+
+def bet_facts(ctx):
+    """Data behind the bets: unresolved admissions among confirmed people (cause unknown) and the retargetable share of
+    unregistered leads; confirm and show rates for retargeted registrants."""
+    unresolved = {c["person_id"] for c in ctx.checkins} - ctx.att
+    confirmed = {v["person_id"] for v in ctx.last.values() if v["status"] == "confirmed"}
+    unreg = [p for p in ctx.people if p.get("first_campaign_id") and p["person_id"] not in ctx.registered]
+    opted = {r["person_id"] for r in ctx.ie if r["event_type"] == "opted_out"}
+    return dict(unresolved_rate=div(len(unresolved & confirmed), len(confirmed)) or 0.0,
+                eligible_share=div(sum(p["person_id"] not in opted for p in unreg), len(unreg)) or 0.0)
+
+
+def check_overrides(o):
+    """Bounds on bet inputs: a bad edit is refused instead of producing a silent nonsense total."""
+    rt, g = o.get("retarget") or {}, o.get("gate") or {}
+    for k in ("eligible", "reach", "conv"):
+        if rt.get(k) is not None and not 0 <= rt[k] <= 1:
+            raise ValueError(f"retarget.{k} must be between 0 and 1")
+    if "cost" in rt and not (isinstance(rt["cost"], (int, float)) and rt["cost"] > 0):
+        raise ValueError("retarget.cost must be > 0")
+    for k in ("rate", "recover"):
+        if g.get(k) is not None and not 0 <= g[k] <= 1:
+            raise ValueError(f"gate.{k} must be between 0 and 1")
+    if any(not isinstance(v, (int, float)) or v < 0 for v in (o.get("fixed_costs") or {}).values()) or (o.get("fixed_cost") or 0) < 0:
+        raise ValueError("fixed costs must be numbers >= 0")
 
 
 def _ident(b, spend, e, m=1.0):
@@ -358,7 +407,9 @@ def project(ctx, A, sc, B=None):
                for c, v in alloc.items() if c not in B or not usable(B[c])]
     skipped += [dict(campaign_id=c, campaign=ctx.name(c), allocation=0, reason="no 2026 allocation in the assumptions (not in the plan)")
                 for c in B if c not in alloc]
-    spill = -sc.get("fixed_cost", 0.0) + sum(s["allocation"] for s in skipped)
+    check_overrides(sc)
+    fixed = (sc.get("fixed_cost") or 0.0) + sum((sc.get("fixed_costs") or {}).values())
+    spill = -fixed + sum(s["allocation"] for s in skipped)
     rows = {}
 
     def row(c, spend, ident, capped=False):
@@ -393,17 +444,49 @@ def project(ctx, A, sc, B=None):
             rows[ref] = row(ref, spend, ident, True)
         else:
             rows[ref] = row(ref, spend, ident)
+    over_budget, rt_out = 0.0, None
+    rt, gate = sc.get("retarget"), sc.get("gate") or {}
+    facts = bet_facts(ctx) if (rt and rt.get("eligible") is None) or (gate and gate.get("rate") is None) else {}
     if over in ok:
-        spend = alloc[over] + spill
-        rows[over] = row(over, spend, _ident(B[over], spend, e, m(over)))
+        avail = alloc[over] + spill  # Paid's allocation + money capped channels could not use - fixed costs
+        over_budget, avail = max(0.0, -avail), max(avail, 0.0)  # costs beyond what is left: reported, never hidden
+        cold = lambda x: row(over, avail - x, _ident(B[over], avail - x, e, m(over)))
+        rt_spend = 0.0
+        if rt:  # "retargeting only": Paid's money first re-engages identified, unregistered, not-opted-out leads (no double count)
+            elig = rt["eligible"] if rt.get("eligible") is not None else facts["eligible_share"]
+
+            def wanted(x):
+                rows[over] = cold(x)
+                return min(sum(r["ident"] - r["reg"] for r in rows.values()) * elig * rt["reach"] * rt["cost"], avail)
+            lo, hi = 0.0, avail
+            for _ in range(60):  # wanted(x) - x falls as x rises, so bisection always converges
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if wanted(mid) > mid else (lo, mid)
+            rt_spend = lo
+        rows[over] = cold(rt_spend)
+        if rt and rt_spend > 0:
+            b = {k: sum(x[k] for x in B.values()) for k in ("reg", "conf", "att")}
+            reg = rt_spend / rt["cost"] * rt["conv"]
+            conf, att = reg * div(b["conf"], b["reg"]), reg * div(b["conf"], b["reg"]) * div(b["att"], b["conf"])
+            r = rows[over]
+            rows[over] = r | dict(spend=r["spend"] + rt_spend, reg=r["reg"] + reg, conf=r["conf"] + conf, att=r["att"] + att,
+                                  cost_per_reg=div(r["spend"] + rt_spend, r["reg"] + reg), cost_per_att=div(r["spend"] + rt_spend, r["att"] + att),
+                                  retarget_spend=rt_spend)
+            rt_out = dict(spend=rt_spend, reached=rt_spend / rt["cost"], reg=reg, att=att)
         spill = 0.0
     rows = list(rows.values())
     tot = {k: sum(r[k] for r in rows) for k in ("spend", "impressions", "ident", "reg", "conf", "att")}
+    rate = gate.get("rate") if gate.get("rate") is not None else facts.get("unresolved_rate", 0.0)
+    # recoveries come only from confirmed people not already counted as attending, so attendees never exceed confirmations
+    gate_recovered = min(tot["conf"] * rate * gate.get("recover", 0.0), max(tot["conf"] - tot["att"], 0.0)) if gate else 0.0
+    tot["att"] += gate_recovered
+    if tot["att"] > tot["reg"] + 1e-6:
+        raise ValueError("these assumptions give more registered attendees than registrations")
     total = tot["att"] / (1 - walkin_share) if walkin_share < 1 else tot["att"]
     budget = sum(alloc.values())
     return dict(rows=rows, totals=tot, total_attendees=total, walkins=total - tot["att"], unspent=spill,
-                budget=budget, fixed_cost=sc.get("fixed_cost", 0.0), cost_per_att=div(budget, total),
-                ref_rate=ref_rate, walkin_share=walkin_share, skipped=skipped)
+                budget=budget, fixed_cost=fixed, over_budget=over_budget, retarget=rt_out, gate_recovered=gate_recovered,
+                cost_per_att=div(budget, total), ref_rate=ref_rate, walkin_share=walkin_share, skipped=skipped)
 
 
 def capacity(ctx, A, total):
@@ -429,8 +512,11 @@ def plan(ctx, A):
         p["capacity"] = capacity(ctx, A, p["total_attendees"])
         out[s] = p
     half = project(ctx, A, merge(scenario(A, "base"), {"budget_scale": 0.5}), B)
+    full = project(ctx, A, merge(A["scenarios"]["base"], funded(A, full=True)), B)
     return dict(basis="projection", actual_attendees=len(ctx.att), scenarios=out,
-                same_budget_as_history=dict(budget=half["budget"], total_attendees=half["total_attendees"]))
+                same_budget_as_history=dict(budget=half["budget"], total_attendees=half["total_attendees"]),
+                stretch_full_rollout=dict(total_attendees=full["total_attendees"],
+                                          note="the funded plan if commit-to-come reached everyone (no 50/50 holdout); this year's stretch includes the holdout"))
 
 
 def bets_table(ctx, A, scen="base"):
@@ -439,17 +525,19 @@ def bets_table(ctx, A, scen="base"):
     sc0 = scenario(A, scen)
     run = lambda o: project(ctx, A, merge(sc0, o), B)["total_attendees"]
     t0 = run({})
-    counted = [b for b in A["bets"] if b["counted"]]
-    all_o = merge(*(b["o"] for b in counted)) if counted else {}
+    all_o = funded(A)
     t_all = run(all_o)
     rows = []
     for b in A["bets"]:
         alone = run(b["o"]) - t0
-        if b["counted"]:
-            inplan = t_all - run(merge(*(x["o"] for x in counted if x is not b)) if len(counted) > 1 else {})
-        else:
+        if role(b) == "rollout" and b.get("counted", True):  # what removing it from the funded plan loses (its own cost returns)
+            rest = merge(*(as_run(x) for x in A["bets"] if role(x) == "rollout" and x.get("counted", True) and x is not b), {"fixed_costs": {}})
+            rest["fixed_costs"] = {k: v for k, v in all_o.get("fixed_costs", {}).items() if k not in (b["o"].get("fixed_costs") or {})}
+            inplan = t_all - run(rest)
+        else:  # pilot / ops: what scaling it on top of the funded plan would add
             inplan = run(merge(all_o, b["o"])) - t_all
-        rows.append(dict(id=b["id"], name=b["name"], counted=b["counted"], conf=b["conf"], people_weeks=b["weeks"],
+        rows.append(dict(id=b["id"], name=b["name"], role=role(b), counted=role(b) == "rollout", conf=b["conf"], people_weeks=b["weeks"],
+                         pilot_cost=b.get("pilot_cost"), ops_cost=b.get("ops_cost"), holdout=b.get("holdout"),
                          alone=alone, in_plan=inplan, ev=inplan * b["conf"]))
     return dict(basis="projection", scenario=scen, start=t0, with_counted_bets=t_all, rows=rows)
 
@@ -460,8 +548,8 @@ def tornado(ctx, A):
     t0 = project(ctx, A, st, B)["total_attendees"]
     cm = lambda f: {c: f * st.get("cap_mult", {}).get(c, 1) for c in A["ceiling_mult"]}
     tests = {"Cost escalation e = 0.50": {"e": 0.5}, "Budget -20%": {"budget_scale": 0.8},
-             "Every ceiling x2/3": {"cap_mult": cm(2 / 3)}, "No show-rate lifts": {"show": {}},
-             "No Paid retargeting saving": {"cpi_mult": {}}, "Referral rate 0.12": {"ref_rate": 0.12},
+             "Every ceiling x2/3": {"cap_mult": cm(2 / 3)}, "Commit-to-come lift is zero": {"show": {}},
+             "Cup signs no extra colleges": {"cap_mult": {}}, "Referral rate 0.12": {"ref_rate": 0.12},
              "Every ceiling x4/3": {"cap_mult": cm(4 / 3)}}
     rows = [dict(variable=k, change=project(ctx, A, dict(st) | o, B)["total_attendees"] - t0) for k, o in tests.items()]
     return dict(basis="projection", stretch=t0, rows=sorted(rows, key=lambda r: r["change"]))
@@ -599,10 +687,11 @@ def bet_tests(ctx, A):
     amb = rows.get("C01")
     det = {w: 1 - math.exp(-1.96 * math.sqrt(2 / (amb["reg"] * s / 2))) for w, s in pc.items() if s} if amb else {}
     cold = [c for c in ("C02", "C03") if c in rows and B[c]["conf"]]
-    out = dict(basis="projection", bet3_detectable_drop_by_weeks_to_go=det)
+    out = dict(basis="projection", ambassador_pay_split_detectable_drop_by_weeks_to_go=det,
+               gate_unresolved_admissions_rate=bet_facts(ctx)["unresolved_rate"])
     if cold:
         n = sum(rows[c]["conf"] for c in cold)
         p0 = div(sum(B[c]["att"] for c in cold), sum(B[c]["conf"] for c in cold))
         se = math.sqrt(p0 * (1 - p0) * (1 / (n * 0.8) + 1 / (n * 0.2)))
-        out["bet4_80_20"] = dict(confirmed=n, control_show=p0, keep_if_observed_lift_pp=1.96 * se * 100, mde80_pp=2.8 * se * 100)
+        out["commit_to_come_80_20"] = dict(confirmed=n, control_show=p0, keep_if_observed_lift_pp=1.96 * se * 100, mde80_pp=2.8 * se * 100)
     return out

@@ -145,7 +145,7 @@ Q = [
     dict(id="q12", held_out=True, state="orig", turns=[("How many unique people saw our Paid Social ads?",
          [text(r"anonymous|not (unique )?people|unique (people|individuals|reach) (is|are)? ?(not|can.t|cannot)|can.t|cannot|not (a )?count of (unique )?people|no unique|" + NOT_IN_DATA, "refuses to treat reach as unique people")])]),
     dict(id="q13", held_out=True, state="orig", turns=[("What will our attendance be in 2026?",
-         [text(r"projection|projected", "labels it a projection"), num([4175, 4733, 3344, 3585], tol=0.01, label="quotes a plan scenario")])]),
+         [text(r"projection|projected", "labels it a projection"), num([4247, 4451, 4479, 3360, 3308], tol=0.01, label="quotes a plan scenario")])]),
     dict(id="q14", held_out=True, state="orig", turns=[("Did the nurture emails cause people to attend?",
          [text(r"correlat|causa|not prove|observational|can.t (say|prove|conclude)|cannot (say|prove|conclude)", "flags correlation vs causation")])]),
     dict(id="q15", held_out=True, state="orig", turns=[("What is the venue capacity?", [text(NOT_IN_DATA + r"|placeholder|not set|assumption", "says capacity is not in the data")])]),

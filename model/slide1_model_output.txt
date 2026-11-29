@@ -18,48 +18,48 @@ referral rate 2025: 0.167 referred people per non-referral registrant
 
 == 2026 DOWNSIDE  (budget Rs 600,000, e=0.5, show_lift=0.0, ref_rate=0.17, walk-in 6.1%)
 channel                  spend     impr  ident   reg  conf   att  Rs/att
-Student Referrals        30772    92186    522   445   407   350      88  CAPPED
+Student Referrals        32119    94183    533   455   416   358      90  CAPPED
 Organic Search           31500   102603    435   375   338   292     108  CAPPED
 Community Groups         45000   110152    419   335   310   277     163
 College Partnerships    200000   381521   1270  1143  1067   978     205
-Campus Ambassadors      160000   267258   1171  1015   937   761     210
+Campus Ambassadors      182000   285040   1249  1082   999   812     224
 Creator Partners         30000   149507    349   250   207   125     240
-Paid Social             102728   342304   1009   715   610   357     287
-TOTALS  impr 1,445,532 ident 5,175 reg 4,278 conf 3,875 | spill to Paid Social: Rs 52,728
-campaign attendees 3140 + walk-ins 204 = TOTAL 3,344 | x1.63 vs 2025 | blended Rs/att 179 | penetration 0.65%
-capacity: day1 ~2,333, day2 ~2,194, peak-hour admits ~653
+Paid Social              79381   300902    887   628   536   314     253
+TOTALS  impr 1,423,909 ident 5,143 reg 4,269 conf 3,872 | spill to Paid Social: Rs 51,381
+campaign attendees 3155 + walk-ins 205 = TOTAL 3,360 | x1.64 vs 2025 | blended Rs/att 179 | penetration 0.66%
+capacity: day1 ~2,344, day2 ~2,205, peak-hour admits ~656
 
 == 2026 BASE  (budget Rs 600,000, e=0.25, show_lift=0.0, ref_rate=0.17, walk-in 6.1%)
 channel                  spend     impr  ident   reg  conf   att  Rs/att
-Student Referrals        33559   110983    628   536   490   421      80  CAPPED
+Student Referrals        35263   115184    652   557   509   437      81  CAPPED
 Organic Search           24039   102603    435   375   338   292      82  CAPPED
 College Partnerships    134129   450615   1500  1350  1260  1155     116  CAPPED
 Community Groups         40317   131364    500   400   370   330     122  CAPPED
-Campus Ambassadors      160000   373378   1636  1418  1309  1063     150
+Campus Ambassadors      181723   410787   1800  1560  1440  1170     155  CAPPED
 Creator Partners         30000   126250    295   211   175   105     285
-Paid Social             177955   529882   1562  1106   944   553     322
-TOTALS  impr 1,825,075 ident 6,556 reg 5,396 conf 4,885 | spill to Paid Social: Rs 127,955
-campaign attendees 3921 + walk-ins 255 = TOTAL 4,175 | x2.04 vs 2025 | blended Rs/att 144 | penetration 0.82%
-capacity: day1 ~2,913, day2 ~2,739, peak-hour admits ~815
+Paid Social             154528   476652   1405   995   849   498     311
+TOTALS  impr 1,813,454 ident 6,587 reg 5,447 conf 4,940 | spill to Paid Social: Rs 126,528
+campaign attendees 3988 + walk-ins 259 = TOTAL 4,247 | x2.07 vs 2025 | blended Rs/att 141 | penetration 0.83%
+capacity: day1 ~2,962, day2 ~2,786, peak-hour admits ~829
 
 == 2026 STRETCH  (budget Rs 600,000, e=0.25, show_lift=0.0, ref_rate=0.17, walk-in 6.1%)
 channel                  spend     impr  ident   reg  conf   att  Rs/att
 Organic Search           24039   102603    435   375   338   292      82  CAPPED
-Student Referrals        39296   124928    707   604   552   474      83  CAPPED
+Student Referrals        41067   129129    731   624   570   490      84  CAPPED
 Community Groups         40317   131364    500   400   370   330     122  CAPPED
 College Partnerships    200000   608045   2024  1822  1700  1559     128
-Campus Ambassadors      160000   373378   1636  1418  1309  1155     139
-Paid Social              96348   418059   1232   873   744   511     189
-Creator Partners         30000   126250    295   211   175   123     244
-TOTALS  impr 1,884,626 ident 6,830 reg 5,702 conf 5,188 | spill to Paid Social: Rs 46,348
-campaign attendees 4444 + walk-ins 289 = TOTAL 4,733 | x2.31 vs 2025 | blended Rs/att 127 | penetration 0.92%
-capacity: day1 ~3,301, day2 ~3,105, peak-hour admits ~923
+Campus Ambassadors      181723   410787   1800  1560  1440  1170     155  CAPPED
+Paid Social              47853   197869    583   413   352   224     213
+Creator Partners         30000   126250    295   211   175   114     263
+TOTALS  impr 1,706,046 ident 6,368 reg 5,404 conf 4,945 | spill to Paid Social: Rs 19,853
+campaign attendees 4180 + walk-ins 271 = TOTAL 4,451 | x2.17 vs 2025 | blended Rs/att 135 | penetration 0.87%
+capacity: day1 ~3,105, day2 ~2,920, peak-hour admits ~868
 
 == Budget sweep, base case [P]
-Rs 3L: 2,719 attendees | Rs/att 110 | spill to Paid Social Rs 19,376 | full channels 1
-Rs 4L: 3,373 attendees | Rs/att 119 | spill to Paid Social Rs 25,835 | full channels 1 | that lakh: +655 attendees = Rs 153 per extra attendee
-Rs 5L: 3,806 attendees | Rs/att 131 | spill to Paid Social Rs 73,478 | full channels 3 | that lakh: +433 attendees = Rs 231 per extra attendee
-Rs 6L: 4,175 attendees | Rs/att 144 | spill to Paid Social Rs 127,955 | full channels 4 | that lakh: +369 attendees = Rs 271 per extra attendee
-Rs 7L: 4,492 attendees | Rs/att 156 | spill to Paid Social Rs 190,882 | full channels 5 | that lakh: +317 attendees = Rs 316 per extra attendee
+Rs 3L: 2,754 attendees | Rs/att 109 | spill to Paid Social Rs 18,469 | full channels 1
+Rs 4L: 3,417 attendees | Rs/att 117 | spill to Paid Social Rs 24,625 | full channels 1 | that lakh: +663 attendees = Rs 151 per extra attendee
+Rs 5L: 3,865 attendees | Rs/att 129 | spill to Paid Social Rs 72,005 | full channels 3 | that lakh: +448 attendees = Rs 223 per extra attendee
+Rs 6L: 4,247 attendees | Rs/att 141 | spill to Paid Social Rs 126,528 | full channels 5 | that lakh: +381 attendees = Rs 262 per extra attendee
+Rs 7L: 4,492 attendees | Rs/att 156 | spill to Paid Social Rs 216,549 | full channels 5 | that lakh: +245 attendees = Rs 408 per extra attendee
 
 (Base -> stretch breakdown by idea: see slide2_ideas.py)

@@ -441,6 +441,11 @@ def validate_assumption(key, v):
         for b in v:
             _num(b.get("conf"), f"bet {b.get('id')} conf", 0, 1)
             need(isinstance(b.get("counted"), bool) and isinstance(b.get("o", {}), dict), f"bet {b.get('id')} needs counted (true/false) and o (object)")
+            need(b.get("role", "rollout") in ("rollout", "pilot", "ops"), f"bet {b.get('id')} role must be rollout, pilot or ops")
+            _num(b.get("pilot_cost"), f"bet {b.get('id')} pilot_cost", 0, 1e8, none_ok=True)
+            _num(b.get("ops_cost"), f"bet {b.get('id')} ops_cost", 0, 1e8, none_ok=True)
+            _num(b.get("holdout"), f"bet {b.get('id')} holdout", 0, 0.9, none_ok=True)
+            calc.check_overrides(b.get("o") or {})
     elif key == "venue":
         need(isinstance(v, dict), "must be an object")
         _num(v.get("day_capacity"), "venue.day_capacity", 1, 1e6, none_ok=True)

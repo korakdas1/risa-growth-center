@@ -16,7 +16,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     import slide2_ideas as I
 
 BASE, DOWN, STRETCH = (M.SCENARIOS[k] for k in ("base", "downside", "stretch"))
-DOWN_BETS = I.merge(DOWN, I.merge(*(I.IDEAS[n]["o"] for n in I.COUNTED)))  # bets still run in a bad year
+DOWN_BETS = I.merge(DOWN, I.plan_o())  # the funded plan (rollout + pilot budgets) still runs in a bad year
 EVENT = min(e["event_starts_at"] for e in M.S["Event"])
 regs = [r for r in M.S["Registrations"] if M.ext(r["person_id"])]
 MIN_N = 30  # no channel trigger fires on fewer registrations to date, and it needs 2 weekly reads in a row [A]
@@ -34,8 +34,8 @@ def tornado():
         "Cost escalation e 0.25 -> 0.50": dict(e=0.50),
         "Budget -20% (Rs 4.8L)": dict(budget_scale=0.8),
         "Every warm ceiling x2/3": dict(cap_mult=cm(2 / 3)),
-        "Bet 3+4 show lifts are zero": dict(show={}),
-        "Bet 2 retargeting saves nothing": dict(cpi_mult={}),
+        "Commit-to-come show lift is zero": dict(show={}),
+        "Cup signs no extra colleges": dict(cap_mult={}),
         "Referral rate 0.17 -> 0.12": dict(ref_rate=0.12),
         "Every warm ceiling x4/3": dict(cap_mult=cm(4 / 3)),
     }
@@ -122,10 +122,11 @@ def bet4_power(control=0.2):
     n = sum(ch[c]["conf"] for c in cold)
     p0 = sum(M.base25[c]["att"] for c in cold) / sum(M.base25[c]["conf"] for c in cold)
     se = math.sqrt(p0 * (1 - p0) * (1 / (n * (1 - control)) + 1 / (n * control)))
-    lift = STRETCH["show"]["Paid Social"]
+    lift = I.IDEAS["2 Commit-to-come"]["o"]["show"]["Paid Social"]  # the true effect being tested (+10pp), not this year's average
     power = 0.5 * (1 + math.erf((lift - 1.96 * se) / se / math.sqrt(2)))
-    sc = dict(STRETCH) | dict(show=STRETCH["show"] | {c: lift * (1 - control) for c in cold})
-    return n, p0, 1.96 * se, 2.8 * se, power, M.project(STRETCH)[2] - M.project(sc)[2]
+    full = I.merge(BASE, I.plan_o(full=True))  # everyone treated
+    sc = dict(full) | dict(show=full["show"] | {c: lift * (1 - control) for c in cold})
+    return n, p0, 1.96 * se, 2.8 * se, power, M.project(full)[2] - M.project(sc)[2]
 
 
 def guardrails():
@@ -168,14 +169,17 @@ if __name__ == "__main__":
     dn = by_channel(DOWN_BETS)
     print("downside+bets index: " + ", ".join(f"{n[:10]} {dn[n]['spend']/dn[n]['reg']/b['reg25']:.2f}" for n, b in bd.items()))
     p = by_channel(STRETCH)[M.OVERFLOW]
-    print(f"Paid Social (Bet 2): plan cost per identified person Rs {p['spend']/p['ident']:.0f}; 2025 Rs {M.base25[M.OVERFLOW]['spend']/M.base25[M.OVERFLOW]['ident']:.0f}")
+    print(f"Paid Social: plan cost per identified person Rs {p['spend']/p['ident']:.0f}; 2025 Rs {M.base25[M.OVERFLOW]['spend']/M.base25[M.OVERFLOW]['ident']:.0f}; "
+          f"plan Rs {p['cpa']:.0f} per attendee (the bar a retargeting pilot must beat)")
+    print(f"Gate-proof entry (ops): 2025 unresolved admissions {len(M.UNRESOLVED & M.CONFIRMED_25)} of {len(M.CONFIRMED_25):,} confirmed "
+          f"({M.UNRESOLVED_RATE:.1%}), cause unknown; nothing credited in the plan")
     print(f"min registrations before any channel trigger fires: {MIN_N}, two weekly reads in a row")
 
-    print(f"\n== Bet 3: break-even recruiting drop {bet3_breakeven():.1%}; the -80 case = cost x1.15 = {1-1/1.15:.0%} fewer recruits")
+    print(f"\n== Optional pay-per-check-in split (not counted): break-even recruiting drop {bet3_breakeven():.1%}")
     print("   smallest drop a 50/50 split can detect: " + ", ".join(f"{w} wk to go {d:.0%}" for w, d in bet3_detectable(pc).items()))
     for c in (0.2, 0.5):
         n, p0, cut, mde, pw, cost = bet4_power(c)
-        print(f"== Bet 4, {c:.0%} control: {n:,.0f} confirmed, control show {p0:.0%}; keep if observed lift >= {cut*100:.1f}pp; "
+        print(f"== Commit-to-come (idea 2), {c:.0%} control: {n:,.0f} confirmed, control show {p0:.0%}; keep if observed lift >= {cut*100:.1f}pp; "
               f"80%-power true lift {mde*100:.1f}pp; power at +10pp {pw:.0%}; control arm costs {cost:.0f} attendees")
 
     g, wait = guardrails()

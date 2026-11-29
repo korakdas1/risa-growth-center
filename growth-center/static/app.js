@@ -1,7 +1,7 @@
 // Growth Center front end. Every number comes from the API, which reads the database fresh on each call.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const n0 = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
+const n0 = (x) => (x == null ? "–" : (Math.round(x) || 0).toLocaleString("en-IN"));  // no "-0"
 const rs = (x) => (x == null ? "–" : "₹" + Math.round(x).toLocaleString("en-IN"));
 const pct = (x, d = 0) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
 const f2 = (x) => (x == null ? "–" : x.toFixed(2));
@@ -286,12 +286,13 @@ V.decide = async () => {
       <td>${r.rule === "cost per identified person" ? rs(r.green_cpi_max) : f2(r.green_max)}</td><td>${r.rule === "cost per identified person" ? rs(r.red_cpi_min) : f2(r.red_min)}</td>
       <td class="l">${chip(r.status)}</td><td class="wrap">${esc(r.action || "")}${r.reason ? `<br><span class="muted">${esc(r.reason)}</span>` : ""}</td>
       <td><button class="ghost small" data-task='${esc(JSON.stringify({ campaign_id: r.campaign_id, title: `${r.campaign}: ${r.action || "review"}`, evidence: `Signal ${r.status}: index ${f2(r.index)} (green ≤ ${f2(r.green_max)}, red ≥ ${f2(r.red_min)}) at campaign week ${r.campaign_week}, ${r.registrations_to_date} registrations.` }))}'>+ Task</button></td></tr>`).join("")}</table></div></div>
-  <h3>2026 projection ${tag("projection")}</h3><div class="grid">${scard("downside", "Downside")}${scard("base", "Base")}${scard("stretch", "Stretch (base + bets 1–4)")}${scard("downside+bets", "Downside + bets")}
-    <div class="card"><div class="k">Same budget as history ${tag("projection")}</div><div class="v">${n0(p.same_budget_as_history.total_attendees)}</div><div class="s">reallocated plan at ${rs(p.same_budget_as_history.budget)}</div></div></div>
-  <div class="two" style="margin-top:12px"><div class="panel"><h3>Bets (Slide 2) ${tag("projection")}</h3><div class="scroll"><table><tr><th class="l">Bet</th><th>Alone</th><th>In plan</th><th>Downside</th><th>Conf.</th><th>EV</th><th class="l">Counted</th></tr>
-    ${p.bets.rows.map((b, i) => `<tr><td class="l">${b.id}. ${esc(b.name)}</td><td>${n0(b.alone)}</td><td>${n0(b.in_plan)}</td><td>${n0(p.bets_downside.rows[i].in_plan)}</td><td>${b.conf}</td><td>${n0(b.ev)}</td><td class="l">${b.counted ? "yes" : "no"}</td></tr>`).join("")}</table></div></div>
+  <h3>2026 projection ${tag("projection")}</h3><div class="grid">${scard("downside", "Downside")}${scard("base", "Base")}${scard("stretch", "Stretch: funded plan (Cup, Commit-to-come as a 50/50 test, pilot budgets)")}${scard("downside+bets", "Downside + funded plan")}
+    <div class="card"><div class="k">Same budget as history ${tag("projection")}</div><div class="v">${n0(p.same_budget_as_history.total_attendees)}</div><div class="s">reallocated plan at ${rs(p.same_budget_as_history.budget)}</div></div>
+    <div class="card"><div class="k">Full rollout ${tag("projection")}</div><div class="v">${n0(p.stretch_full_rollout.total_attendees)}</div><div class="s">the funded plan without the 50/50 holdout</div></div></div>
+  <div class="two" style="margin-top:12px"><div class="panel"><h3>Bets (Slide 2) ${tag("projection")}</h3><div class="scroll"><table><tr><th class="l">Bet</th><th>Alone</th><th>In plan</th><th>Downside</th><th>Conf.</th><th>EV</th><th class="l">Decision</th></tr>
+    ${p.bets.rows.map((b, i) => `<tr><td class="l">${b.id}. ${esc(b.name)}</td><td>${n0(b.alone)}</td><td>${n0(b.in_plan)}</td><td>${n0(p.bets_downside.rows[i].in_plan)}</td><td>${b.conf}</td><td>${n0(b.ev)}</td><td class="l">${{ rollout: "roll out (counted)", pilot: `pilot, ${rs(b.pilot_cost)} (benefit not counted)`, ops: `operations, ${rs(b.ops_cost)} from the venue budget (not counted)` }[b.role] || esc(b.role)}</td></tr>`).join("")}</table></div></div>
   <div class="panel"><h3>What moves the stretch most ${tag("projection")}</h3><canvas id="c-tornado"></canvas></div></div>
-  <div class="two" style="margin-top:12px"><div class="panel"><h3>2026 pace lines ${tag("projection")}</h3><p class="muted" style="font-size:12px">Expected campaign attendees needed with N weeks to go (registrations × each campaign's show rate). There are no 2026 actuals yet.</p>
+  <div class="two" style="margin-top:12px"><div class="panel"><h3>2026 pace lines ${tag("projection")}</h3><p class="muted" style="font-size:12px">Expected campaign attendees needed with N weeks to go (registrations × each campaign's registration-to-attendance rate). There are no 2026 actuals yet.</p>
     <table><tr><th>Weeks to go</th><th>History share</th><th>Downside line</th><th>Stretch line</th></tr>${s.pace.rows.map((r) => `<tr><td>${r.weeks_to_go}</td><td>${pct(r.history_share)}</td><td>${n0(r.downside_line)}</td><td>${n0(r.stretch_line)}</td></tr>`).join("")}</table></div>
   <div class="panel"><h3>What if… ${tag("projection")} <span class="muted">(not saved)</span></h3><div id="whatif">
     <div class="scroll"><table><tr><th class="l">Campaign</th><th>2026 allocation ₹</th></tr>${state.meta.campaigns.map((c) => `<tr><td class="l">${esc(c.campaign_name)}</td><td><input type="number" step="1000" data-wi="${esc(c.campaign_id)}" value="${p.assumptions.find((a) => a.key === "allocation").value[c.campaign_id] ?? 0}" style="width:110px"></td></tr>`).join("")}</table></div>

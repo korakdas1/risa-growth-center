@@ -17,11 +17,11 @@ Tags used throughout: **[D]** fact from the dataset · **[S]** external source �
 
 ## 1. The plan in one paragraph
 
-CampusFest 2025 drew **2,050** unique verified attendees on ₹2.74L of marketing spend [D]. The 2026 target is **4,175 base and 4,733 stretch** (downside 3,344), on a placeholder ₹6L budget [A].
+CampusFest 2025 drew **2,050** unique verified attendees on ₹2.74L of marketing spend [D]. The 2026 target is **4,247 base and 4,451 stretch** (downside 3,360) if a ₹6L budget is secured [A]. The stretch includes this year's 50/50 Commit-to-come test; with everyone treated it would be 4,479. With the same money as 2025, reallocation alone projects **2,754** at the ₹3L approved budget and **2,573** at the ₹2.74L actually spent [P].
 
 - **In the model, the binding constraint is warm-channel capacity, not money [P].** In 2025, people first reached through partner colleges, referrals, ambassadors, search and community groups showed up at 81–92% and cost ₹69–108 per attendee; cold paid audiences showed up at 59–60% and cost ₹274–337 [D]. These are observed differences between channels and the audiences they reach, not proof that a channel causes attendance.
-- **The first move is reallocation.** At 2025's own ₹3L, moving money from Paid Social and Creators to the warm channels projects **2,719 attendees (+33%)** [P], if each channel's 2025 conversion rates hold at the new spend [A].
-- **Four bets take the base to the stretch in the model [P],** using assumed effect sizes [A] that the Slide 3 tests are designed to check. Each is costed and ranked by its value inside the full plan × confidence. A fifth, a cash referral reward, is deprioritised because the model makes it negative inside the plan.
+- **The first move is reallocation**, if each channel's 2025 conversion rates hold at the new spend [A].
+- **Five ideas, three roles [P].** Every idea carries its own cost and was compared in all 32 combinations on base, downside and ₹3L. Two are **rolled out** and counted (the Attendance Cup and Commit-to-come); two are **pilots** with ₹5k each, whose cost is counted but whose benefit is not until they pass (the Show-Up League and Paid retargeting); one is an **operational requirement** with nothing credited (gate-proof entry). The plan is chosen on evidence, cost and downside, not the largest forecast (debate/ARENA-3.md).
 - **Slide 3 turns this into signals.** Expected attendees to date decide which scenario we're in. Each channel's cost per registration against 2025 at the same campaign week decides where the next rupee goes.
 
 ## 2. Research and data
@@ -57,13 +57,15 @@ Links are in [`model/SLIDE1.md`](model/SLIDE1.md#sources-s). Chennai has about *
 
 | Assumption | Value | Why / how we'd replace it |
 |---|---|---|
-| 2026 budget | ₹6L, allocated by campaign | 2× 2025's revised ₹3L, assuming sponsors fund it. Chosen where the warm channels fill up: base attendees at ₹3L / 4L / 5L / 6L / 7L = 2,719 / 3,373 / 3,806 / 4,175 / 4,492, so each extra attendee costs ₹153 / ₹231 / ₹271 / ₹316 per added lakh. By ₹6L, 4 of 5 warm channels are full and further money mostly buys Paid Social |
+| 2026 budget | ₹6L, allocated by campaign (Ambassadors ₹1.82L, Paid Social ₹28k floor) | 2× 2025's revised ₹3L, assuming sponsors fund it. Chosen where the warm channels fill up: base attendees at ₹3L / 4L / 5L / 6L / 7L = 2,754 / 3,417 / 3,865 / 4,247 / 4,492, so each extra attendee costs ₹151 / ₹223 / ₹262 / ₹408 per added lakh. By ₹6L all 5 warm channels are full and further money mostly buys Paid Social. Moving ₹22k from Paid to Ambassadors was the only single reallocation that raised the base (+72) |
 | Warm-channel ceilings | College and Ambassadors 3×, Community 2×, Organic 1.5× of 2025's identified people | Placeholder. This is the biggest open input: replace with units signed × people per unit |
 | Cost escalation e | 0.25 base, 0.50 downside | Cost per identified person × (spend / 2025 spend)^e. No direct evidence; read live from the cost index |
 | Overflow channel | Paid Social | The only channel without an audience ceiling |
 | Referral ceiling | 0.17 referred people per non-referral registrant | 2025 rate [D] |
 | Show-rate cap | 92% | 2025's best channel |
-| Bet effects | See §5 | Each one is tested (Slide 3) |
+| Idea effects and costs | See §5 | Each one is tested (Slide 3) |
+| Unresolved admissions | 60 of 2,500 confirmed (2.4%) reached the gate and were never admitted [D] | Cause unknown (no reason field). Ambassadors' observed 390/480 stays the baseline |
+| Retargetable pool | 540 of 700 unregistered leads had not opted out [D]; 70% reachable, 20% register, ₹40 per person reached [A] | Pilot with a holdout |
 | Verdict thresholds | Scale if ₹/attendee ≤ 1.0× blended; cut if ≥ 1.5× | Rule for the historical scale / change / stop view |
 | Signal gates | ≥ 30 registrations and 2 weekly reads in a row | Avoids acting on noise. 2025's week-2 cells sat on 35–91 registrations |
 
@@ -73,52 +75,54 @@ Links are in [`model/SLIDE1.md`](model/SLIDE1.md#sources-s). Chennai has about *
 
 | | 2025 [D] | Base | Stretch |
 |---|---|---|---|
-| Identified people | 3,500 | 6,560 | 6,830 |
-| Registered | 2,800 | 5,400 | 5,700 |
-| Confirmed | 2,500 | 4,890 | 5,190 |
-| Attended + walk-ins | 2,050 | 4,175 | 4,733 |
-| ₹ per attendee | ₹134 | ₹144 | ₹127 |
+| Identified people | 3,500 | 6,590 | 6,370 |
+| Registered | 2,800 | 5,450 | 5,400 |
+| Confirmed | 2,500 | 4,940 | 4,950 |
+| Attended + walk-ins | 2,050 | 4,247 | 4,451 |
+| ₹ per attendee | ₹134 | ₹141 | ₹135 |
 
-**Capacity at stretch:** about 3,300 people on day 1 and about 920 admits in the peak hour, so 4 entry lanes at 250 per lane-hour [A].
+**Capacity at stretch:** about 3,100 people on day 1 and about 870 admits in the peak hour, so 4 entry lanes at 250 per lane-hour [A].
 
 **What moves the stretch most** (one change at a time):
 
 | Change | Attendees |
 |---|---|
-| e = 0.50 | −1,148 |
-| Budget −20% | −698 |
-| Ceilings × ⅔ | −522 |
-| No show-rate lifts | −195 |
-| No retargeting saving | −109 |
-| Referral rate 0.12 | −84 |
-| Ceilings × 4⁄3 | +74 |
+| e = 0.50 | −1,143 |
+| Ceilings × ⅔ | −676 |
+| Budget −20% | −672 |
+| The Cup signs no extra colleges | −250 |
+| Referral rate 0.12 | −95 |
+| Commit-to-come lift is zero | −28 |
+| Ceilings × 4⁄3 | +81 |
 
 Reproduce with `model/slide1_model.py`, `slide2_ideas.py` and `slide3_triggers.py`. `growth-center/tests/test_golden.py` asserts the app's library returns the same numbers.
 
 ## 5. Prioritisation framework (Slide 2)
 
-**In-plan value** is what a bet adds given the others: remove it from the full plan and measure the loss. **EV** = in-plan value × confidence. Confidence is 0.7 if the bet scales a pattern seen in 2025, and 0.4 if it's a new mechanism [A]. Every bet carries its own cost and is re-run under the downside case.
+**In-plan value** is what an idea adds given the others: for a rolled-out idea, remove it from the funded plan and measure the loss (its cost returns to the fill); for a pilot or operations idea, add it at full scale on top and measure the gain. **EV** = in-plan value × confidence (0.7 if it scales a 2025 pattern, 0.4 if new) [A]. Every idea carries its own cost and is re-run under the downside case.
 
-| Rank | Bet | In plan (base / downside) | EV | Decision |
-|---|---|---|---|---|
-| 1 | Club Captains: partner-college groups | +205 / 0 | 143 | Double down, gated by a 5-college pilot |
-| 2 | Paid Social retargeting only | +109 / +106 | 44 | Do by default |
-| 3 | Pay ambassadors per check-in | +98 / +70 | 39 | Split test; stop if recruiting falls ≥ 15% |
-| 4 | Commit-to-come (plus-one + reconfirm) | +62 / +75 | 25 | 80/20 A/B |
-| 5 | Squad Referral with a cash reward | −27 / −77 | — | Deprioritise; test a non-cash version only |
+| # | Idea | Role | In plan (base / downside) | EV | Decision |
+|---|---|---|---|---|---|
+| 1 | Attendance Cup: colleges compete on verified Day-1 arrivals per 100 students; the winner opens the Day-2 stage (₹15k) | Roll out | +207 / −43 | 145 | Double down, gated by a 5-college pilot |
+| 2 | Commit-to-come: plus-one + "tap to confirm" (₹10k) | Roll out as a 50/50 test | −6 / +6 this year (half held out) | −2 | Keep for 2027 if the lift is ≥ +8.4pp; the holdout's ~28 attendees are in the forecast |
+| 3 | Show-Up League (non-cash squads) | Pilot, ₹5k | +89 / −106 if scaled (modelled) | 36 | Scale if referral rate ≥ 0.25 at ≤ 1.1× cost |
+| 4 | Paid retargeting of identified, unregistered leads | Pilot, ₹5k | −6 / +4 if scaled | −2 | Scale if ≥ 27% of people reached register vs a holdout (≈ ₹213 per projected attendee [P]); stop below 20% |
+| 5 | Gate-proof entry: dry run, offline scanners, manual desk | Operations, ₹20k from the venue budget [A] | +63 / +48 if half recovered, not credited | — | Required |
 
-We reject more creator spend (cut to a ₹30k test with a kill rule), nurture email as a way to raise attendance (no association in 2025, and no holdout to show an effect), broad paid awareness, and an on-ground walk-in drive.
+**Combinations at full scale** (base / downside): no ideas 4,247 / 3,360; Cup alone 4,489 / 3,327; **Cup + Commit-to-come 4,518 / 3,372**; all four of the earlier counted set 4,481 / 3,342; Cup + Commit + League 4,610 / 3,325. Cup + Commit-to-come is funded. With Commit-to-come run as a 50/50 test and the ₹10k of pilots, the stretch is 4,451. Full table: `model/slide2_ideas_output.txt`.
+
+We reject paying ambassadors per check-in (all 60 unresolved admissions were Ambassadors' registrants: 60 of their 90 no-shows, so the gate is the lever, not pay), more creator spend (cut to a ₹30k test with a kill rule), nurture email as a way to raise attendance (no association in 2025, and no holdout to show an effect), and broad paid awareness.
 
 ## 6. Experiments and thresholds (Slide 3)
 
 **Two signals:**
-- **Pace:** expected attendees to date against stretch and downside lines. Readable from 8 weeks to go.
+- **Pace:** expected attendees to date (registrations × each channel's registration-to-attendance rate) against stretch and downside lines. Readable from 8 weeks to go.
 - **Channel cost index:** ₹ per registration ÷ 2025's at the same campaign week.
   - 🟢 Scale: at or below the plan index.
-  - 🔴 Stop: an expected attendee costs at least the next rupee in Paid Social (₹251).
+  - 🔴 Stop: an expected attendee costs at least the next rupee in Paid Social (₹285).
   - 🟡 Change: in between.
 
-Every bet has a gate, and each gate is checked for whether its test can detect the effect in time. For example, Bet 3 breaks even at 7.2% fewer recruits, but its test only detects a 15% drop by 6 weeks out. So roll-out needs the new arm at ≥ 93% of the old (above break-even), not just "no detectable drop"; 85–93% keeps the split 2 more weeks, and ≤ 85% stops it. (The Codex review caught that the earlier "> 85% → roll out" rule allowed a losing range.) Details: [`model/SLIDE3.md`](model/SLIDE3.md).
+Every idea has a gate, and each test is checked for whether it can see its effect in time. Commit-to-come's 50/50 split keeps it if the observed lift is ≥ +8.4pp, but has only 65% power at a true +10pp lift; its control half costs about 28 attendees, which the 4,451 forecast includes. The retargeting pilot is judged before the event on incremental registrations per person reached against a holdout (scale at ≥ 27%, stop below 20%); the attendee cost it implies is a projection. The gate's dry run must reach ≥ 4 scans per minute per lane with < 1% false denials. Details: [`model/SLIDE3.md`](model/SLIDE3.md).
 
 ## 7. The Growth Center
 
@@ -224,7 +228,7 @@ All of steps 4–7 passed on the live Railway deployment (29 Nov 2026), includin
 - **Cost escalation (e)** isn't evidenced. The downside case covers it, and the cost index reads it live.
 - **Historical replay only:** signals compare the loaded records with the original 2025 records. There are no 2026 actuals, so pace lines are projections only.
 - **Attribution** is first touch (the campaign that first identified a person), as in the dataset.
-- **Bet 3's test** ignores clustering by ambassador, so its true detectable gap is larger than stated.
+- **The optional ambassador pay split** (not in the plan) ignores clustering by ambassador, so its true detectable gap is larger than stated. **Commit-to-come's test** is underpowered (65% at +10pp).
 - **No login or roles.** Each browser has a private workspace, but anyone with the link can use it (and the analyst). Clearing cookies starts a new workspace.
 - **Hosting:** SQLite needs a persistent disk and a single process. On hosts that wipe the disk, everyone restarts from the seed.
 - **The AI analyst's answers depend on the OpenAI model.** Numbers come from tools, but tool choice varies run to run; the live evaluation measures a pass rate, not a guarantee (see the test report).
