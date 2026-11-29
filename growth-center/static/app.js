@@ -66,6 +66,17 @@ async function taskForm(values = {}, id = null) {
 
 // ---------------------------------------------------------------- views
 const V = {};
+function hero(o) {  // the actual attendance result against its goal: short of it, met or beaten, or no goal on this date
+  const T = o.totals, g = (o.targets.rows || []).find((r) => r.metric === "Unique external visitors (attendees)");
+  const gap = g && g.target != null ? g.target - T.attendees : null;
+  const status = gap == null ? `<div class="status">No attendee goal on this date</div>`
+    : gap > 0 ? `<div class="status short">${n0(gap)} short of the ${n0(g.target)} goal</div>`
+    : `<div class="status met">Goal met${gap < 0 ? `: ${n0(-gap)} above the ${n0(g.target)} goal` : ""}</div>`;
+  return `<div class="card hero"><div class="eyebrow">${esc(o.event.name || "Festival")}: actual attendees${state.asof ? `, as of ${esc(o.as_of)}` : ""} ${tag("fact")}</div>
+    <div class="big">${n0(T.attendees)}${gap != null ? ` <small>of ${n0(g.target)}</small>` : ""}</div>${status}
+    ${gap != null ? `<div class="bar"><i style="width:${Math.min(100, (g.pct_of_target || 0) * 100)}%"></i></div><div class="muted small-text">${pct(g.pct_of_target, 1)} of the goal</div>` : ""}
+    <div class="s">Unique verified people, including ${n0(T.walkins)} walk-ins. These are recorded results; 2026 projections are under <button class="link" data-go="decide">Decide &amp; plan</button>.</div></div>`;
+}
 V.overview = async () => {
   const o = (state.ov = await api(q("/api/overview"))), T = o.totals, tg = Object.fromEntries((o.targets.rows || []).map((r) => [r.metric, r]));
   const card = (k, v, s, p) => `<div class="card"><div class="k">${k} ${tag("fact")}</div><div class="v">${v}</div><div class="s">${s}</div>${p != null ? `<div class="bar"><i style="width:${Math.min(100, p * 100)}%"></i></div>` : ""}</div>`;
@@ -73,12 +84,13 @@ V.overview = async () => {
   return `<h2>Overview</h2><p class="sub">${esc(o.event.name || "")}, records as of ${esc(o.as_of)}. Attendees are verified, admitted external people: staff, internal and test records are excluded and duplicates removed.</p>
   ${intro()}
   <div class="grid kpis">
-    ${card("Unique attendees", n0(T.attendees), vs("Unique external visitors (attendees)") + ` · ${n0(T.walkins)} walk-ins`, tg["Unique external visitors (attendees)"]?.pct_of_target)}
+    ${hero(o)}
     ${card("Registrations", n0(T.reg), vs("Registrations"), tg["Registrations"]?.pct_of_target)}
     ${card("Identified people", n0(T.external_people), vs("Identified external people"), tg["Identified external people"]?.pct_of_target)}
     ${card("Marketing spend", rs(T.spend), tg["Marketing spend vs budget (Rs)"] ? `${pct(tg["Marketing spend vs budget (Rs)"].pct_of_target)} of ${rs(tg["Marketing spend vs budget (Rs)"].target)} budget` : "", tg["Marketing spend vs budget (Rs)"]?.pct_of_target)}
     ${card("₹ per attendee", rs(T.blended_cost_per_att), `₹ per registration ${rs(T.cost_per_reg)}`)}
     ${card("Show rate", pct(T.show_rate), `confirmed → attended · ${pct(T.conf_per_reg)} of registrants confirmed`)}
+    <button class="card" data-go="tasks"><div class="k">Open tasks</div><div class="v">${n0(o.tasks.open)}</div><div class="s">${o.tasks.overdue ? `<span class="overdue">${n0(o.tasks.overdue)} overdue</span>` : "none overdue"} · open Tasks</div></button>
   </div>
   ${verdictPanel(o)}
   <div class="two" style="margin-top:12px">
@@ -86,8 +98,7 @@ V.overview = async () => {
       <p class="muted small-text">${n0(T.impressions)} impressions and ${n0(T.sessions)} landing sessions are anonymous platform counts, not people.</p></div>
     <div class="panel"><h3>Targets over time ${tag("fact")}</h3><div class="scroll"><table><tr><th class="l">Version</th><th class="l">Effective</th><th>Identified</th><th>Registrations</th><th>Visitors</th><th>Budget</th></tr>
       ${(o.targets.history || []).map((h) => `<tr><td class="l">${esc(h.version)}</td><td class="l">${esc(h.effective.slice(0, 10))}</td><td>${n0(h.identified_external_people_goal)}</td><td>${n0(h.registration_goal)}</td><td>${n0(h.unique_external_visitors_goal)}</td><td>${rs(h.marketing_budget_inr)}</td></tr>`).join("")}</table></div>
-      <h3>Recent data changes</h3>${changeList(o.data.recent_changes)}
-      <p class="muted small-text">Open tasks: ${o.tasks.open} · overdue: ${o.tasks.overdue}</p></div>
+      <h3>Recent data changes</h3>${changeList(o.data.recent_changes)}</div>
   </div>`;
 };
 V.overview.after = async () => {
@@ -156,22 +167,38 @@ function changeText(c) {
   return `${c.kind} ${c.target}`;
 }
 
+const STAGE_LONG = { "identified -> registered": "Interested → registered", "registered -> confirmed": "Registered → confirmed", "confirmed -> attended": "Confirmed → came" };
 const STAGE = { "identified -> registered": "Registering", "registered -> confirmed": "Confirming", "confirmed -> attended": "Showing up" };
 V.campaigns = async () => {
-  const c = await api(q("/api/campaigns"));
+  const c = await api(q("/api/campaigns")), full = !!state.campFull;
+  const C = [  // [header, cell, total, full-funnel only, align, tooltip]
+    ["Campaign", (r) => `<strong>${esc(r.campaign)}</strong> <span class="muted">${esc(r.campaign_id)}</span>${full ? "" : `<div class="muted small-text">${esc(r.owner)}</div>`}`, () => "<strong>Total</strong>", 0, "l"],
+    ["Owner", (r) => esc(r.owner), () => "", 1, "l"],
+    ["Spend", (r) => rs(r.spend), (t) => rs(t.spend), 0],
+    ["Identified", (r) => n0(r.ident), (t) => n0(t.ident), 1],
+    ["Registered", (r) => n0(r.reg), (t) => n0(t.reg), 1],
+    ["Confirmed", (r) => n0(r.conf), (t) => n0(t.conf), 1],
+    ["Attendees", (r) => n0(r.att), (t) => `${n0(t.att)} + ${n0(t.walkins)} walk-in`, 0],
+    ["Sign-up", (r) => pct(r.reg_per_ident), (t) => pct(t.reg_per_ident), 1, "", "Registered ÷ identified"],
+    ["Show rate", (r) => pct(r.show_rate), (t) => pct(t.show_rate), 0, "", "Attended ÷ confirmed"],
+    ["₹/reg.", (r) => rs(r.cost_per_reg), (t) => rs(t.cost_per_reg), 1, "", "₹ per registration"],
+    ["₹/attendee", (r) => `<strong>${rs(r.cost_per_att)}</strong>`, (t) => rs(t.blended_cost_per_att), 0, "", "₹ per attendee"],
+    ["Biggest drop-off", (r) => esc(STAGE[r.bottleneck] || "–"), () => "", 1, "l"],
+    ["Decision", (r) => chip(r.decision), () => "", 0, "l"],
+    ["Tasks", (r) => n0(r.open_tasks), () => "", 1],
+    [`2026 plan ${tag("assumption")}`, (r) => rs(r.plan_allocation), () => "", 1],
+  ], cols = C.filter((x) => full || !x[3]);
   return `<h2>Campaigns</h2><p class="sub">Funnel and unit costs per campaign, as of ${esc(c.as_of)}. Attendees are credited to the campaign that first identified the person. The 2026 allocation is an assumption (edit it under Decide &amp; plan).</p>
-  <div class="toolbar"><button id="add-camp">+ New campaign</button></div>
-  <div class="panel scroll"><table><tr><th class="l">Campaign</th><th class="l">Owner</th><th>Spend</th><th>Identified</th><th>Registered</th><th>Confirmed</th><th>Attended</th>
-  <th title="Registered ÷ identified">Sign-up</th><th title="Attended ÷ confirmed">Show rate</th><th title="₹ per registration">₹/reg.</th><th title="₹ per attendee">₹/attendee</th><th class="l">Biggest drop-off</th><th class="l">Decision</th><th>Tasks</th><th>2026 plan ${tag("assumption")}</th></tr>
-  ${c.rows.map((r) => `<tr class="click" data-camp="${esc(r.campaign_id)}"><td class="l"><strong>${esc(r.campaign)}</strong> <span class="muted">${esc(r.campaign_id)}</span></td><td class="l">${esc(r.owner)}</td>
-    <td>${rs(r.spend)}</td><td>${n0(r.ident)}</td><td>${n0(r.reg)}</td><td>${n0(r.conf)}</td><td>${n0(r.att)}</td><td>${pct(r.reg_per_ident)}</td><td>${pct(r.show_rate)}</td>
-    <td>${rs(r.cost_per_reg)}</td><td>${rs(r.cost_per_att)}</td><td class="l">${esc(STAGE[r.bottleneck] || "–")}</td><td class="l">${chip(r.decision)}</td><td>${r.open_tasks}</td><td>${rs(r.plan_allocation)}</td></tr>`).join("")}
-  <tr><td class="l"><strong>Total</strong></td><td></td><td>${rs(c.totals.spend)}</td><td>${n0(c.totals.ident)}</td><td>${n0(c.totals.reg)}</td><td>${n0(c.totals.conf)}</td><td>${n0(c.totals.att)} + ${n0(c.totals.walkins)} walk-in</td>
-    <td>${pct(c.totals.reg_per_ident)}</td><td>${pct(c.totals.show_rate)}</td><td>${rs(c.totals.cost_per_reg)}</td><td>${rs(c.totals.blended_cost_per_att)}</td><td colspan="4"></td></tr></table></div>
+  <div class="toolbar"><button id="add-camp">+ New campaign</button><button class="ghost" id="camp-full" aria-pressed="${full}">${full ? "Show fewer columns" : "Show the full funnel"}</button>
+    <span class="muted small-text">Click a campaign for its weekly trend, drop-offs and tasks.</span></div>
+  <div class="panel scroll"><table><tr>${cols.map(([h, , , , l, t]) => `<th class="${l || ""}" ${t ? `title="${t}"` : ""}>${h}</th>`).join("")}</tr>
+  ${c.rows.map((r) => `<tr class="click" tabindex="0" data-camp="${esc(r.campaign_id)}">${cols.map(([, f, , , l]) => `<td class="${l || ""}">${f(r)}</td>`).join("")}</tr>`).join("")}
+  <tr class="total">${cols.map(([, , t, , l]) => `<td class="${l || ""}">${t(c.totals)}</td>`).join("")}</tr></table></div>
   <div id="camp-detail"></div>`;
 };
 V.campaigns.after = () => {
-  document.querySelectorAll("[data-camp]").forEach((tr) => tr.onclick = () => campaignDetail(tr.dataset.camp));
+  document.querySelectorAll("[data-camp]").forEach((tr) => { tr.onclick = () => campaignDetail(tr.dataset.camp); tr.onkeydown = (e) => { if (e.key === "Enter") tr.click(); }; });
+  $("#camp-full").onclick = () => { state.campFull = !state.campFull; refresh(); };
   $("#add-camp").onclick = async () => {
     const v = await modal("New campaign (a plan record: it has no history until spend and people are recorded)", [
       { k: "campaign_id", l: "Campaign id", req: true, v: "C" + String(state.meta.campaigns.length + 1).padStart(2, "0") },
@@ -188,17 +215,21 @@ async function campaignDetail(cid) {
   $("#camp-detail").innerHTML = `<div class="panel" style="margin-top:12px"><h3>${esc(k.campaign)} <span class="muted">${esc(cid)} · ${esc(k.channel || "")} · owner ${esc(k.owner || "–")}</span>
     <button class="ghost small" id="edit-camp">Edit campaign</button><button class="ghost small" id="task-camp">+ Task</button></h3>
     <p class="muted">${esc(d.record.objective || "")}</p>
-    <div class="two"><div><canvas id="c-camp"></canvas></div><div class="scroll">
-      <table><tr><th class="l">Stage</th><th>Rate</th><th>Portfolio</th><th>Gap</th></tr>${d.bottleneck.stages.map((s) => `<tr><td class="l">${esc(s.stage)}</td><td>${pct(s.rate)}</td><td>${pct(s.portfolio)}</td><td>${s.gap_pp == null ? "–" : s.gap_pp.toFixed(0) + "pp"}</td></tr>`).join("")}</table>
+    <div class="two"><div><h4 class="ch">Spend and registrations per week ${tag("fact")}</h4><canvas id="c-camp"></canvas>
+      <h4 class="ch">Cost per registration so far (cumulative) ${tag("fact")}</h4><canvas id="c-camp2"></canvas></div><div class="scroll">
+      <table><tr><th class="l">Stage</th><th>This campaign</th><th>All campaigns</th><th>Gap</th></tr>${d.bottleneck.stages.map((s) => `<tr><td class="l">${esc(STAGE_LONG[s.stage] || s.stage)}</td><td>${pct(s.rate)}</td><td>${pct(s.portfolio)}</td><td>${s.gap_pp == null ? "–" : (s.gap_pp > 0 ? "+" : "") + s.gap_pp.toFixed(0) + " pts"}</td></tr>`).join("")}</table>
       <h3>Show rate by days registered before the event ${tag("fact")}</h3>
       <table><tr><th class="l">Lead days</th><th>Confirmed</th><th>Attended</th><th>Show</th></tr>${d.lead_time.map((r) => `<tr><td class="l">${esc(r.lead_days)}</td><td>${n0(r.confirmed)}</td><td>${n0(r.attended)}</td><td>${pct(r.show_rate)}</td></tr>`).join("")}</table>
       <p class="muted">Opt-outs ${n0(d.guardrails?.opt_outs)} (${pct(d.guardrails?.opt_out_rate, 1)} of identified) · cancellations ${n0(d.guardrails?.cancellations)} (${pct(d.guardrails?.cancel_rate, 1)} of registrants)</p>
       <h3>Tasks</h3>${d.tasks.length ? d.tasks.map(taskCard).join("") : `<p class="muted">None.</p>`}</div></div></div>`;
   chart($("#c-camp"), { data: { labels: d.weekly.map((w) => w.week), datasets: [
-    { type: "bar", label: "Spend ₹", data: d.weekly.map((w) => w.spend), backgroundColor: "#9db3ee", yAxisID: "y" },
-    { type: "line", label: "Registrations", data: d.weekly.map((w) => w.registrations), borderColor: "#1f8a4c", yAxisID: "y1" },
-    { type: "line", label: "Cumulative ₹/reg", data: d.weekly.map((w) => w.cum_cost_per_reg), borderColor: "#c23a3a", borderDash: [4, 3], yAxisID: "y1" }] },
-    options: { scales: { y: { position: "left", title: { display: true, text: "₹ spend" } }, y1: { position: "right", grid: { drawOnChartArea: false } } } } });
+    { type: "bar", label: "Spend (₹, left)", data: d.weekly.map((w) => w.spend), backgroundColor: "#9db3ee", yAxisID: "y" },
+    { type: "line", label: "Registrations (right)", data: d.weekly.map((w) => w.registrations), borderColor: "#1f8a4c", backgroundColor: "#1f8a4c", yAxisID: "y1" }] },
+    options: { scales: { y: { position: "left", beginAtZero: true, title: { display: true, text: "₹ spend" } },
+      y1: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: "registrations" } } } } });
+  chart($("#c-camp2"), { type: "line", data: { labels: d.weekly.map((w) => w.week), datasets: [
+    { label: "₹ per registration, cumulative", data: d.weekly.map((w) => w.cum_cost_per_reg), borderColor: "#c23a3a", backgroundColor: "#c23a3a", spanGaps: true }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: "₹ per registration" } } } } });
   $("#task-camp").onclick = () => taskForm({ campaign_id: cid, owner_id: k.owner_id });
   $("#edit-camp").onclick = async () => {
     const v = await modal("Edit campaign record", [{ k: "campaign_name", l: "Name" }, { k: "channel", l: "Channel" }, { k: "owner_id", l: "Owner", type: "select", options: ownerOpts() },
@@ -440,7 +471,9 @@ function go(tab) { state.tab = tab; try { localStorage.setItem("gc-tab", tab); }
 document.querySelectorAll("#tabs button[data-tab]").forEach((b) => b.onclick = () => go(b.dataset.tab));
 $("#asof").onchange = (e) => { state.asof = e.target.value; refresh(); };
 $("#asof-clear").onclick = () => { state.asof = ""; $("#asof").value = ""; refresh(); };
-function openChat(open = true) { $("#chat").classList.toggle("open", open); $("#chat-toggle").textContent = open ? "Hide analyst" : "Ask the analyst"; }
+function openChat(open = true) { $("#chat").classList.toggle("open", open); $("#chat-toggle").textContent = open ? "Hide analyst" : "Ask the analyst"; if (open && innerWidth < 1440) $("#chat-input").focus(); }
+$("#chat-fab").onclick = () => openChat(true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && innerWidth < 1440 && $("#chat").classList.contains("open") && !$("#modal").open) openChat(false); });
 $("#chat-toggle").onclick = () => openChat(!$("#chat").classList.contains("open"));
 $("#chat-close").onclick = () => openChat(false);
 
@@ -511,4 +544,4 @@ $("#chat-form").onsubmit = async (e) => {
   } catch (err) { wait.innerHTML = `<span class="overdue">${esc(err.message)}</span>`; }
 };
 
-(async () => { state.isolated = (await api("/api/health").catch(() => ({}))).isolated === true; await loadMeta(); if (innerWidth < 1100) openChat(false); await refresh(); await loadChat(); })();
+(async () => { state.isolated = (await api("/api/health").catch(() => ({}))).isolated === true; await loadMeta(); if (innerWidth < 1440) openChat(false); /* laptops: the dashboard gets the full width; the analyst opens on demand */ await refresh(); await loadChat(); })();

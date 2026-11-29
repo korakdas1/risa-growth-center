@@ -230,3 +230,15 @@ Codex (GPT-6 Astra, read-only) and Claude reviewed the slides and the app indepe
 | `deploy_check.py` | before 12/12 (old version), after 2/2 (the marker survived the redeploy), chat 5/5 (first progress line 3.1 s, answer 4.9 s), full 11/11 (changed workbook matches the oracle: C02 ₹547.06, C08 ₹1,333.33; the chatbot uses the new data, says the data can't answer, a question creates nothing, a plain yes creates one task; reset). OpenAI: 9 calls, 0 retries |
 | Live upload check (headless Chrome) | All 4 checks passed; save → banner 1.5 s |
 | Live walkthrough, 15 steps | Frames checked against captions; `demo/growth-center-demo.mp4` rebuilt from these live frames |
+
+## UI polish pass (Codex's six suggestions), checked locally before deploying
+
+| Change | Check | Result |
+|---|---|---|
+| Dark-mode button contrast | WCAG ratio | White on the dark-mode blue was 2.6:1; buttons now use dark text there, 6.9:1. Light mode stays 5.9:1 |
+| Analyst on demand below 1440 px | Headless Chrome at 1366 and 1600 px | 1366: closed at start, "Ask the AI analyst" button visible, it opens over the page with the input focused, the dashboard keeps its width (> 1,100 px), Escape closes it. 1600: docked and open |
+| Attendance headline | `hero()` with four data shapes | "150 short of the 2,200 goal", "Goal met", "Goal met: 300 above the 2,200 goal" (bar capped at 100%), "No attendee goal on this date"; labelled as recorded results, with 2026 projections pointed to Decide & plan |
+| Campaign table | Screenshots | Six columns first (campaign and owner, spend, attendees, show rate, ₹/attendee, decision); "Show the full funnel" restores all 15 |
+| Campaign detail chart | Screenshots | Split in two: spend (₹, left) with registrations (right), and cumulative ₹ per registration on its own axis |
+| Layouts and themes | Screenshots at 1366, 1440, 1920 and 375 px, light and dark; 375 px on all six pages | No sideways page scroll on any page (wide tables scroll inside their panel) |
+| Edits, upload, confirmation | `ui_upload_check.py` (1366 px); offline suite | All passed; save → banner 0.6 s; **109 / 109** |
