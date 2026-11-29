@@ -218,3 +218,52 @@ def test_served_slides_match_submission(c):
     assert response.status_code == 200 and response.headers['content-type'] == 'application/pdf'
     source = Path(__file__).resolve().parents[2] / 'slides/Growth-Strategy.pdf'
     assert hashlib.sha256(response.content).digest() == hashlib.sha256(source.read_bytes()).digest()
+
+
+def statuses(c):
+    return {r['title']: r['status'] for r in c.get('/api/task-reviews').json()}
+
+
+def test_one_spend_edit_flags_only_tasks_that_depend_on_it(c):
+    """Review fix: one Paid Social edit used to flag 8 of 13 strategy tasks (every whole-workspace task too)."""
+    assert set(statuses(c).values()) == {'current'}
+    edit_spend(c, 'C02')
+    flagged = sorted(t for t, s in statuses(c).items() if s != 'current')
+    assert flagged == sorted(["Commit-to-come · Start the 50/50 split", "Commit-to-come · Send 'tap to confirm' 3 days before the festival",
+                              'Retargeting · Pilot on a random half of eligible leads, with a holdout', 'Paid Social · Weekly cold-prospecting cost check'])
+
+
+def test_assumption_edit_flags_only_tasks_that_use_it(c):
+    a = {x['key']: x['value'] for x in c.get('/api/assumptions').json()}
+    c.put('/api/assumptions/allocation', json={'value': a['allocation'] | {'C04': 210_000}})
+    flagged = sorted(t for t, s in statuses(c).items() if s != 'current')
+    assert flagged == ['Cup · Pilot the Attendance Cup at 5 partner colleges', 'Cup · Scale or stop on the pilot gate']
+    c.put('/api/assumptions/signals', json={'value': a['signals'] | {'min_n': 40}})
+    assert statuses(c)['Every Monday · Read the signals and assign decisions'] == 'needs_review'
+    assert statuses(c)['Gate · Dry run and manual verify desk'] == 'current'
+
+
+def test_edited_or_manual_tasks_keep_the_conservative_check(c):
+    t = next(x for x in c.get('/api/tasks').json() if x['title'].startswith('Gate'))
+    c.patch(f"/api/tasks/{t['id']}", json={'title': 'Gate · my own wording'})  # no longer the declared strategy task
+    manual = c.post('/api/tasks', json={'title': 'Manual, no campaign', 'evidence': 'x'}).json()
+    edit_spend(c, 'C03')
+    assert c.get(f"/api/tasks/{manual['id']}/review").json()['status'] == 'needs_review'
+    assert c.get(f"/api/tasks/{t['id']}/review").json()['status'] == 'needs_review'
+
+
+def test_retargeting_is_judged_per_person_reached(c):
+    base = dict(revision=0, status='running', basis='simulated', source='Synthetic test counts',
+                treatment_n=100, treatment_success=30, control_n=100, control_success=10)
+    r = c.put('/api/experiments/retarget', json=base)
+    assert r.status_code == 200, r.text
+    res = r.json()['results']
+    assert res['lift_pp'] == pytest.approx(20) and res['incremental_per_reached'] is None  # reach not recorded yet
+    r = c.put('/api/experiments/retarget', json=base | {'revision': 1, 'treatment_reached': 70})
+    res = r.json()['results']
+    assert res['incremental_per_reached'] == pytest.approx(20 / 70) and res['rule_band'] == 'scale'  # 28.6% >= 27%
+    r = c.put('/api/experiments/retarget', json=base | {'revision': 2, 'treatment_reached': 100})
+    assert r.json()['results']['rule_band'] == 'change'  # exactly 20% per person reached: not below the stop line
+    for bad in ({'treatment_reached': 101}, {'treatment_reached': -1}):
+        assert c.put('/api/experiments/retarget', json=base | {'revision': 3} | bad).status_code == 400
+    assert c.put('/api/experiments/commit', json=base | {'revision': 0, 'treatment_reached': 50}).status_code == 400  # only retargeting

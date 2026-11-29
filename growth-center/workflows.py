@@ -64,22 +64,57 @@ def checkpoint_context():
     return c, f, store.assumptions(), records
 
 
+def scoped_assumptions(assumptions, paths):
+    """Only the named planning inputs: 'allocation.C04', 'bets#1', 'signals'."""
+    out = {}
+    for p in paths:
+        if '#' in p:
+            key, bid = p.split('#')
+            out[p] = next((b for b in assumptions.get(key, []) if str(b.get('id')) == bid), None)
+        elif '.' in p:
+            key, sub = p.split('.', 1)
+            out[p] = (assumptions.get(key) or {}).get(sub)
+        else:
+            out[p] = assumptions.get(p)
+    return out
+
+
+def scoped_records(records, campaigns, tables):
+    """Rows of the named whole tables, plus every row tied to the named campaigns (directly or through their people)."""
+    people = {p['person_id'] for p in records['people'] if p.get('first_campaign_id') in campaigns}
+    return {t: [r for r in rows if t in tables or r.get('campaign_id') in campaigns or r.get('first_campaign_id') in campaigns
+                or r.get('person_id') in people] for t, rows in records.items()}
+
+
+def task_inputs(task):
+    """A strategy task's declared inputs (plan_tasks.py), while its title is unchanged. Manual and edited tasks keep the
+    conservative default: their campaign's records (or all records) and every planning assumption."""
+    import plan_tasks
+    if task.get('source') != 'plan':
+        return None
+    return next((t.get('inputs') for t in plan_tasks.PLAN_TASKS if t['title'] == task.get('title')), None)
+
+
 def checkpoint(task, context=None):
     c, f, assumptions, records = context or checkpoint_context()
     cid = task.get('campaign_id')
+    scope = task_inputs(task)
     r = next((r for r in f['campaigns'] if r['campaign_id'] == cid), None) if cid else f['totals']
     metrics = None if r is None else dict(spend=r['spend'], attendees=r['att'] if cid else r['attendees'],
         cost_per_att=r.get('cost_per_att') if cid else r['blended_cost_per_att'], registrations=r['reg'],
         confirmed=r['conf'], identified=r['ident'] if cid else r['external_people'])
     # Broad record fingerprint: any change in the campaign's data can affect evidence beyond the headline KPIs.
     # A whole-workspace task may depend on any record. Metadata timestamps/task edits do not change this fingerprint.
-    if cid:
-        people = {p['person_id'] for p in records['people'] if p.get('first_campaign_id') == cid}
-        records = {t: [r for r in rows if t in ('event', 'targets') or r.get('campaign_id') == cid
-                       or r.get('first_campaign_id') == cid or r.get('person_id') in people] for t, rows in records.items()}
+    if scope is not None:  # a strategy task: only what its evidence and rule depend on
+        records = scoped_records(records, set(scope.get('campaigns', [])), set(scope.get('tables', [])))
+        assumptions = scoped_assumptions(assumptions, scope.get('assumptions', []))
+    elif cid:
+        records = scoped_records(records, {cid}, {'event', 'targets'})
     content = dict(campaign_id=cid, metrics=metrics, as_of=str(c.as_of),
                    inputs=digest(records), assumptions=digest(assumptions), text=digest(task.get('evidence') or ''))
-    return content | dict(token=digest(content), captured_at=store.now())
+    # A strategy task's declared inputs decide its flag; headline totals stay visible in the review but don't trigger it.
+    signed = {k: v for k, v in content.items() if k != 'metrics'} if scope is not None else content
+    return content | dict(token=digest(signed), captured_at=store.now())
 
 
 def save_checkpoint(tid, value, connection=None):
@@ -202,10 +237,11 @@ EXPERIMENTS = [
          metric='Referred people per non-referral registrant, plus cost relative to baseline',
          scale_rule='Referral rate at least 0.25 and cost no more than 1.1× baseline.',
          stop_rule='At or below 0.17: stop; between 0.17 and 0.25: hold budget.', timing='Read at eight weeks to go'),
-    dict(id='retarget', title='Paid retargeting', campaign_id='C02', owner_id='T04', kind='conversion',
+    dict(id='retarget', title='Paid retargeting', campaign_id='C02', owner_id='T04', kind='conversion', per_reached=True,
+         scale_at=0.27, stop_below=0.20,
          hypothesis='Re-engaging eligible unregistered leads produces incremental registrations versus a holdout.',
-         metric='Registered people / comparable eligible people in each arm; treatment reach and spend must also be recorded in notes',
-         scale_rule='Incremental registrations per person reached at least 27%, with a comparable holdout and cost checks. The rate difference below uses assigned people; it is not automatically the per-reached metric.',
+         metric='Incremental registrations per person reached = (treatment rate − holdout rate) × people assigned to treatment ÷ people reached in treatment. Rates use registered people / people assigned in each arm; record spend in the notes',
+         scale_rule='Incremental registrations per person reached at least 27%, with a comparable holdout and cost checks.',
          stop_rule='Below 20% incremental registrations per person reached: stop; 20–27%: narrow the audience.', timing='Two weeks after pilot launch'),
     dict(id='gate', title='Gate-proof entry', campaign_id=None, owner_id=None, kind='milestone',
          hypothesis='A dry run, offline scanners and a manual desk reduce unresolved admissions.',
@@ -218,7 +254,7 @@ EXPERIMENTS = [
 def experiment_defaults():
     return [e | dict(status='not_started', basis='not_collected', due_date=None, notes='', source='',
                      decision='pending', decision_reason='', treatment_n=None, treatment_success=None,
-                     control_n=None, control_success=None, revision=0) for e in EXPERIMENTS]
+                     control_n=None, control_success=None, treatment_reached=None, revision=0) for e in EXPERIMENTS]
 
 
 def experiments():
@@ -231,6 +267,11 @@ def experiments():
         tr = calc.div(e.get('treatment_success'), tn) if e.get('treatment_success') is not None else None
         cr = calc.div(e.get('control_success'), cn) if e.get('control_success') is not None else None
         rates = dict(treatment_rate=tr, control_rate=cr, lift_pp=100 * (tr - cr) if tr is not None and cr is not None else None)
+        if default.get('per_reached'):  # Slide 3's retargeting rule is per person reached, not per person assigned
+            reached = e.get('treatment_reached')
+            per = (tr - cr) * tn / reached if tr is not None and cr is not None and reached else None
+            band = None if per is None else 'scale' if per >= default['scale_at'] else 'stop' if per < default['stop_below'] else 'change'
+            rates |= dict(incremental_per_reached=per, rule_band=band)
         out.append(e | dict(results=rates, caveat='Descriptive rates only. These counts do not establish random assignment, independent observations or statistical significance. Decisions are recorded by a person, not applied to the forecast.'))
     return out
 
@@ -260,7 +301,9 @@ def save_experiment(eid, body):
         for key in ('owner_id', 'due_date'):
             if key in body:
                 e[key] = store.validate_task({key: body[key]}, partial=True)[key]
-        for key in ('treatment_n', 'control_n', 'treatment_success', 'control_success'):
+        if 'treatment_reached' in body and not e.get('per_reached') and body['treatment_reached'] is not None:
+            raise ValueError('People reached applies only to the retargeting test.')
+        for key in ('treatment_n', 'control_n', 'treatment_success', 'control_success', 'treatment_reached'):
             if key in body:
                 v = body[key]
                 if v is not None and (type(v) is not int or not 0 <= v <= 10000000):
@@ -270,6 +313,8 @@ def save_experiment(eid, body):
             n, s = e.get(arm + '_n'), e.get(arm + '_success')
             if (n is None) != (s is None) or (n is not None and s > n):
                 raise ValueError('Each arm needs both counts, with successes no greater than people assigned.')
+        if e.get('treatment_reached') is not None and (e.get('treatment_n') is None or e['treatment_reached'] > e['treatment_n']):
+            raise ValueError('People reached must be recorded with the treatment counts and cannot exceed people assigned to treatment.')
         has_counts = any(e.get(k) is not None for k in ('treatment_n', 'control_n'))
         if e['status'] == 'not_started' and e['basis'] != 'not_collected':
             raise ValueError('Start the test before recording observed or simulated results.')

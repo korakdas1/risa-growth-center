@@ -68,6 +68,13 @@ function savedPlansPanel(plans) {
     : '<p>No saved plans yet. Preview an allocation above, then save it with a name such as “₹3L budget”.</p>'}</section>`;
 }
 
+function perReachedHTML(e) {  // the retargeting rule on Slide 3 is per person reached, so that is the headline number
+  const r = e.results, band = { scale: 'at or above the 27% scale rule', change: 'between the 20% stop and 27% scale rules', stop: 'below the 20% stop rule' };
+  return r.incremental_per_reached == null
+    ? `<p class="review-warning">Add people reached in treatment to compare with the 27% / 20% rules.</p><p class="muted">Per person assigned: ${r.lift_pp.toFixed(1)} percentage points</p>`
+    : `<p><strong>${pct(r.incremental_per_reached, 1)} incremental registrations per person reached</strong> (${n0(e.treatment_reached)} reached): ${band[r.rule_band]} ${tag('assumption')}</p>
+       <p class="muted">Per person assigned: ${r.lift_pp.toFixed(1)} percentage points</p>`;
+}
 function experimentCard(e) {
   const result = e.results;
   const labels = { not_started: 'Not started', running: 'Running', completed: 'Completed', not_collected: 'No results collected', observed: 'User-recorded observations', simulated: 'Simulated results' };
@@ -77,7 +84,7 @@ function experimentCard(e) {
     <dt>Owner / checkpoint</dt><dd>${esc(state.meta.owners[e.owner_id] || 'Unassigned')} · ${esc(e.due_date || e.timing)}</dd></dl>
     <div class="experiment-results"><strong>${labels[e.basis]}</strong>
     ${result.lift_pp == null ? `<p class="muted">${e.basis === 'not_collected' ? 'Record the test results when available. Historical records do not populate this scorecard.' : 'No paired conversion counts. Review the result notes below.'}</p>` :
-      `<p>Treatment ${n0(e.treatment_success)} / ${n0(e.treatment_n)} (${pct(result.treatment_rate, 1)}) · Control ${n0(e.control_success)} / ${n0(e.control_n)} (${pct(result.control_rate, 1)})</p><p><strong>${result.lift_pp.toFixed(1)} percentage-point difference</strong></p>`}
+      `<p>Treatment ${n0(e.treatment_success)} / ${n0(e.treatment_n)} (${pct(result.treatment_rate, 1)}) · Control ${n0(e.control_success)} / ${n0(e.control_n)} (${pct(result.control_rate, 1)})</p>${e.per_reached ? perReachedHTML(e) : `<p><strong>${result.lift_pp.toFixed(1)} percentage-point difference</strong></p>`}`}
     ${e.notes ? `<p>${esc(e.notes)}</p>` : ''}${e.source ? `<p class="muted">Source: ${esc(e.source)}</p>` : ''}
     <p class="muted small-text">${esc(e.caveat)}</p></div>
     <p><strong>Recorded decision: ${esc(e.decision)}</strong>${e.decision_reason ? ` — ${esc(e.decision_reason)}` : ''}</p>
@@ -101,13 +108,13 @@ async function editExperiment(id, draft = null, error = '') {
     { k: 'basis', l: 'Result source', type: 'select', options: [['not_collected', 'No results collected'], ['observed', 'User-recorded observations'], ['simulated', 'Simulated results']] } ];
   if (e.kind === 'conversion') fields.push(...[
     ['treatment_n', 'People assigned to treatment'], ['treatment_success', 'Treatment successes'], ['control_n', 'People assigned to control'], ['control_success', 'Control successes']
-  ].map(([k, l]) => ({ k, l, type: 'number' })));
+  ].map(([k, l]) => ({ k, l, type: 'number' })), ...(e.per_reached ? [{ k: 'treatment_reached', l: 'People reached in treatment', type: 'number' }] : []));
   fields.push({ k: 'notes', l: 'Results and guardrails', type: 'textarea' }, { k: 'source', l: 'Observation source or simulation method', type: 'textarea' },
     { k: 'decision', l: 'Your decision (does not change the forecast)', type: 'select', options: [['pending', 'Pending'], ['scale', 'Scale'], ['change', 'Change'], ['stop', 'Stop']] },
     { k: 'decision_reason', l: 'Reason for your decision', type: 'textarea' });
   const values = await modal(`${error ? error + ' — ' : ''}Test scorecard: ${e.title}`, fields, e);
   if (!values) return;
-  for (const key of ['treatment_n', 'treatment_success', 'control_n', 'control_success']) if (key in values) values[key] = values[key] === '' ? null : Number(values[key]);
+  for (const key of ['treatment_n', 'treatment_success', 'control_n', 'control_success', 'treatment_reached']) if (key in values) values[key] = values[key] === '' ? null : Number(values[key]);
   try { await api(`/api/experiments/${id}`, { method: 'PUT', body: { ...values, revision: e.revision } }); }
   catch (err) {
     // Keep entered values on validation errors. A revision conflict requires a fresh scorecard.
