@@ -4,29 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Growth Center</title>
-<link rel="stylesheet" href="/static/style.css?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css?v=5">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 </head>
 <body>
 <header>
-  <div class="brand"><strong>CampusFest Growth Center</strong><span class="muted"> · Attendee growth · Chennai</span></div>
+  <div class="brand"><strong>CampusFest Growth Center</strong><span class="muted">Attendee growth, Chennai</span></div>
   <div class="controls">
-    <label>As of <input type="date" id="asof"></label>
-    <button class="ghost" id="asof-clear" title="Use all records">All records</button>
+    <label title="See every number as it stood on an earlier date">View as of <input type="date" id="asof"></label>
+    <button class="ghost" id="asof-clear" title="Use all records">Latest</button>
     <span id="dataver" class="pill"></span>
-    <button id="chat-toggle">AI Analyst</button>
+    <button id="chat-toggle" aria-controls="chat">Hide analyst</button>
   </div>
 </header>
 <div class="layout">
-  <nav id="tabs">
-    <button data-tab="overview" class="active">Overview</button>
-    <button data-tab="campaigns">Campaigns</button>
-    <button data-tab="diagnose">Diagnose</button>
-    <button data-tab="decide">Decide &amp; plan</button>
-    <button data-tab="tasks">Tasks <span id="taskcount" class="count"></span></button>
-    <button data-tab="data">Data</button>
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="overview" class="active"><span>Overview</span><small>Are we on track?</small></button>
+    <button data-tab="campaigns"><span>Campaigns</span><small>Cost and funnel per campaign</small></button>
+    <button data-tab="diagnose"><span>Diagnose</span><small>Where people drop off</small></button>
+    <button data-tab="decide"><span>Decide &amp; plan</span><small>Signals and the 2026 plan</small></button>
+    <button data-tab="tasks"><span>Tasks <span id="taskcount" class="count"></span></span><small>Owners and deadlines</small></button>
+    <button data-tab="data" class="sep"><span>Edit data</span><small>Change, upload or reset</small></button>
     <div class="legend">
       <div><span class="tag fact">fact</span> from the records</div>
       <div><span class="tag assumption">assumption</span> a planning input</div>
@@ -34,17 +36,16 @@
     </div>
   </nav>
   <main id="main"></main>
-  <aside id="chat" class="open">
-    <div class="chat-head"><strong>AI Growth Analyst</strong><span id="ai-status" class="muted"></span>
-      <button class="ghost small" id="chat-new">New chat</button></div>
-    <div id="chat-log"></div>
-    <div id="chat-suggest"></div>
-    <form id="chat-form"><textarea id="chat-input" rows="2" placeholder="Ask about campaigns, targets, budgets, tasks…"></textarea><button>Send</button></form>
+  <aside id="chat" class="open" aria-label="AI growth analyst">
+    <div class="chat-head"><strong>AI growth analyst</strong><span id="ai-status" class="muted"></span>
+      <button class="ghost small" id="chat-new">New chat</button><button class="ghost small" id="chat-close" aria-label="Close the analyst">Close</button></div>
+    <div id="chat-log" aria-live="polite"></div>
+    <form id="chat-form"><textarea id="chat-input" rows="2" placeholder="Ask about campaigns, targets, budgets or tasks"></textarea><button>Send</button></form>
   </aside>
 </div>
 <dialog id="modal"><form method="dialog" id="modal-form"><div id="modal-body"></div>
   <div class="modal-actions"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok" id="modal-ok">Save</button></div></form></dialog>
-<div id="toast"></div>
-<script src="/static/app.js?v=4"></script>
+<div id="toast" role="status"></div>
+<script src="/static/app.js?v=5"></script>
 </body>
 </html>

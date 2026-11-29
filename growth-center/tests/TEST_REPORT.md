@@ -29,7 +29,7 @@ Everything below was run on this code. Offline tests use a scripted stand-in for
 
 **Live check on gpt-6.1-terra:** 10 / 10, twice (median 5 s, about $0.04 each); the second run was on the allowlist guard. The two-drafts scenario (q21) also passed 3/3 on the allowlist guard. Two earlier runs scored 8/10 and 9/10 only because of checker false negatives ("ages aren't in the data", "don't include people's ages", and a correctly labelled sentence flagged for containing the word "signal"); the checkers were fixed and the saved answers re-scored.
 
-**Offline suite:** **103 / 103 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, 1 for old saved chats, and 2 from the live deployment below).
+**Offline suite:** **104 / 104 pass** (80 before this update, plus 20 confirmation tests from Codex's review and its follow-up, 1 for old saved chats, 2 from the live deployment below, and 1 for the single-call campaign trend added in the UI update).
 
 **API usage since the Phase 1 report (measured):** gpt-5.4-mini evaluation $0.344, gpt-6.1-terra evaluation $0.413, four gpt-6.1-terra live checks $0.167, q21 rerun $0.059. About $0.98, so about **$1.62 measured for the day** in total (plus a few unmetered streamed test questions, well under $0.05).
 
@@ -189,3 +189,17 @@ Live evaluation runs, in order:
 - **The confirmation check uses English keywords plus structure.** It fails closed: an unusual "yes" is refused and the analyst asks again. The Confirm button always works.
 - **Codex findings:** the dataset review (`debate/`) and the code review (release update above) are both covered.
 - **Upload speed:** the 10× workbook was accepted and every endpoint answered, but upload and endpoint times were not separately benchmarked.
+
+## UI update (not yet deployed)
+
+| Check | Result |
+|---|---|
+| Diagnose cost-trend chart | One call for all campaigns instead of one per campaign: 0.2 s to draw, was 9.5–14 s locally |
+| 8 parallel `/api/overview` requests | 1.1 s, was 7.3 s (the data context is now built one at a time instead of thrashing under the GIL) |
+| Upload through the real file input, then a row edit through the modal (headless Chrome) | Header says "uploaded data", then "1 edit to uploaded data"; the verdict shows the new campaign C08 at ₹1,333 |
+| Verdict panel on edge cases | New campaign, a "change" band and an unrated zero-spend campaign each land in the right column |
+| Demo walkthrough script against localhost | All 15 steps ran on the new layout; the selectors it relies on are unchanged |
+| Widths and themes | 1366×768 and 1440×900 in light and dark, and 375 px phone width with no sideways scroll |
+| Offline suite | 104 / 104 |
+
+The demo video and the live-URL walkthrough above still show the previous layout. Re-record after the next deploy.

@@ -3,8 +3,13 @@ Every call reads the database fresh: no cache, so an edit shows up in the next a
 import collections as C
 import datetime as dt
 
+import threading
+
 import calc
 import store
+
+# CPU-bound under the GIL: parallel builds thrash (8 at once took 7.3 s vs ~1.4 s one by one), so build one at a time.
+_BUILD = threading.Lock()
 
 
 def _date(as_of):
@@ -14,7 +19,8 @@ def _date(as_of):
 
 
 def ctx(as_of=None):
-    return calc.Ctx(store.load(), _date(as_of))
+    with _BUILD:
+        return calc.Ctx(store.load(), _date(as_of))
 
 
 def meta():
@@ -68,7 +74,14 @@ def campaign_detail(campaign_id, as_of=None):
 
 
 def trend(campaign_id=None, as_of=None):
-    return calc.weekly(ctx(as_of), campaign_id) | {"as_of": str(ctx(as_of).as_of)}
+    c = ctx(as_of)
+    return calc.weekly(c, campaign_id) | {"as_of": str(c.as_of)}
+
+
+def trend_by_campaign(as_of=None):
+    """Every campaign's weekly series from ONE context (the chart used to make one call per campaign: ~14 s under load)."""
+    c = ctx(as_of)
+    return dict(basis="fact", as_of=str(c.as_of), campaigns={cid: calc.weekly(c, cid)["rows"] for cid in c.campaigns})
 
 
 def diagnosis(as_of=None):

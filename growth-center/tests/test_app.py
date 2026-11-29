@@ -175,3 +175,10 @@ def test_chats_saved_by_the_old_chat_completions_loop_still_load():
                      {"type": "function_call_output", "call_id": "c1", "output": "{\"attendees\": 2050}"},
                      {"role": "assistant", "content": "2,050."}]
     assert analyst.to_items(items) == items  # the new format passes through unchanged
+
+
+def test_one_call_trend_matches_per_campaign_trend():
+    both = c.get("/api/trend/campaigns?as_of=2025-03-01").json()["campaigns"]
+    assert set(both) == {m["campaign_id"] for m in c.get("/api/meta").json()["campaigns"]}
+    for cid, rows in both.items():
+        assert rows == c.get(f"/api/trend?campaign_id={cid}&as_of=2025-03-01").json()["rows"], cid

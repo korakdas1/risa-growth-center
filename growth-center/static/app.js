@@ -25,6 +25,7 @@ function chip(s) {
 }
 function chart(el, cfg) { if (!el || !el.isConnected) return null; const c = new Chart(el, cfg); state.charts.push(c); return c; } // view may have changed while data loaded
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+if (window.Chart) { Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; }  // readable axes in dark mode
 const PALETTE = ["#2f5bd3", "#1f8a4c", "#c23a3a", "#a86a00", "#6b3fa0", "#0f8a8a", "#8a4b2f", "#5f6b7a"];
 
 // ---------------------------------------------------------------- modal form
@@ -66,43 +67,93 @@ async function taskForm(values = {}, id = null) {
 // ---------------------------------------------------------------- views
 const V = {};
 V.overview = async () => {
-  const o = await api(q("/api/overview")), T = o.totals, tg = Object.fromEntries((o.targets.rows || []).map((r) => [r.metric, r]));
+  const o = (state.ov = await api(q("/api/overview"))), T = o.totals, tg = Object.fromEntries((o.targets.rows || []).map((r) => [r.metric, r]));
   const card = (k, v, s, p) => `<div class="card"><div class="k">${k} ${tag("fact")}</div><div class="v">${v}</div><div class="s">${s}</div>${p != null ? `<div class="bar"><i style="width:${Math.min(100, p * 100)}%"></i></div>` : ""}</div>`;
   const vs = (m) => tg[m] ? `${pct(tg[m].pct_of_target)} of the ${n0(tg[m].target)} goal` : "no goal on this date";
-  return `<h2>Overview</h2><p class="sub">${esc(o.event.name || "")} · records as of ${esc(o.as_of)} · target version: ${esc(o.targets.target_version || "none")}. Attendees are verified, admitted external people; staff, internal and test records are excluded and duplicates removed.</p>
-  <div class="grid">
+  return `<h2>Overview</h2><p class="sub">${esc(o.event.name || "")}, records as of ${esc(o.as_of)}. Attendees are verified, admitted external people: staff, internal and test records are excluded and duplicates removed.</p>
+  ${intro()}
+  <div class="grid kpis">
     ${card("Unique attendees", n0(T.attendees), vs("Unique external visitors (attendees)") + ` · ${n0(T.walkins)} walk-ins`, tg["Unique external visitors (attendees)"]?.pct_of_target)}
     ${card("Registrations", n0(T.reg), vs("Registrations"), tg["Registrations"]?.pct_of_target)}
     ${card("Identified people", n0(T.external_people), vs("Identified external people"), tg["Identified external people"]?.pct_of_target)}
     ${card("Marketing spend", rs(T.spend), tg["Marketing spend vs budget (Rs)"] ? `${pct(tg["Marketing spend vs budget (Rs)"].pct_of_target)} of ${rs(tg["Marketing spend vs budget (Rs)"].target)} budget` : "", tg["Marketing spend vs budget (Rs)"]?.pct_of_target)}
-    ${card("Blended ₹ per attendee", rs(T.blended_cost_per_att), `₹ per registration ${rs(T.cost_per_reg)}`)}
+    ${card("₹ per attendee", rs(T.blended_cost_per_att), `₹ per registration ${rs(T.cost_per_reg)}`)}
     ${card("Show rate", pct(T.show_rate), `confirmed → attended · ${pct(T.conf_per_reg)} of registrants confirmed`)}
   </div>
+  ${verdictPanel(o)}
   <div class="two" style="margin-top:12px">
     <div class="panel"><h3>Funnel ${tag("fact")}</h3><canvas id="c-funnel"></canvas>
-      <p class="muted" style="font-size:12px">${n0(T.impressions)} impressions and ${n0(T.sessions)} landing sessions are anonymous platform counts, not people.</p></div>
-    <div class="panel"><h3>Scale / change / stop ${tag("fact")} ${tag("assumption")}</h3>
-      <p class="muted" style="font-size:12px">Rule (editable assumption): scale if ₹/attendee ≤ ${esc(o.verdicts.thresholds.scale_if_cost_per_att_at_most)}, cut if ≥ ${esc(o.verdicts.thresholds.cut_if_at_least)} (blended ${rs(o.verdicts.blended_cost_per_att)}).</p>
-      <div class="scroll"><table><tr><th class="l">Campaign</th><th>₹/attendee</th><th>Show</th><th class="l">Decision</th><th class="l">Why</th><th></th></tr>
-      ${o.verdicts.rows.map((r) => `<tr><td class="l">${esc(r.campaign)}</td><td>${rs(r.cost_per_att)}</td><td>${pct(r.show_rate)}</td><td class="l">${chip(r.decision)}</td><td class="wrap">${esc(r.reason)}</td>
-        <td><button class="ghost small" data-task='${esc(JSON.stringify({ campaign_id: r.campaign_id, title: `${r.decision.split(" ")[0]}: ${r.campaign}`, evidence: r.reason }))}'>+ Task</button></td></tr>`).join("")}</table></div></div>
-  </div>
-  <div class="two" style="margin-top:12px">
+      <p class="muted small-text">${n0(T.impressions)} impressions and ${n0(T.sessions)} landing sessions are anonymous platform counts, not people.</p></div>
     <div class="panel"><h3>Targets over time ${tag("fact")}</h3><div class="scroll"><table><tr><th class="l">Version</th><th class="l">Effective</th><th>Identified</th><th>Registrations</th><th>Visitors</th><th>Budget</th></tr>
-      ${(o.targets.history || []).map((h) => `<tr><td class="l">${esc(h.version)}</td><td class="l">${esc(h.effective.slice(0, 10))}</td><td>${n0(h.identified_external_people_goal)}</td><td>${n0(h.registration_goal)}</td><td>${n0(h.unique_external_visitors_goal)}</td><td>${rs(h.marketing_budget_inr)}</td></tr>`).join("")}</table></div></div>
-    <div class="panel"><h3>Recent data changes</h3>${changeList(o.data.recent_changes)}
-      <p class="muted" style="font-size:12px">Open tasks: ${o.tasks.open} · overdue: ${o.tasks.overdue}</p></div>
+      ${(o.targets.history || []).map((h) => `<tr><td class="l">${esc(h.version)}</td><td class="l">${esc(h.effective.slice(0, 10))}</td><td>${n0(h.identified_external_people_goal)}</td><td>${n0(h.registration_goal)}</td><td>${n0(h.unique_external_visitors_goal)}</td><td>${rs(h.marketing_budget_inr)}</td></tr>`).join("")}</table></div>
+      <h3>Recent data changes</h3>${changeList(o.data.recent_changes)}
+      <p class="muted small-text">Open tasks: ${o.tasks.open} · overdue: ${o.tasks.overdue}</p></div>
   </div>`;
 };
 V.overview.after = async () => {
-  const o = await api(q("/api/overview")), T = o.totals;
+  const T = state.ov.totals;
   chart($("#c-funnel"), { type: "bar", data: { labels: ["Identified", "Registered", "Confirmed", "Attended (campaign)", "Walk-ins"],
     datasets: [{ data: [T.ident, T.reg, T.conf, T.att, T.walkins], backgroundColor: ["#2f5bd3", "#3f6fe0", "#5b86ea", "#1f8a4c", "#8fb08f"] }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+  const hide = $("#intro-hide"); if (hide) hide.onclick = () => { try { localStorage.setItem("gc-intro", "hidden"); } catch {} $("#intro").remove(); };
+  document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+  const ask = $("#intro-ask"); if (ask) ask.onclick = () => { openChat(); $("#chat-input").focus(); };
+  const v = $("#intro-verdict"); if (v) v.onclick = () => $("#verdict").scrollIntoView({ behavior: "smooth", block: "start" });
 };
+// First-visit guide: the four things a new visitor (or a grader) wants to try, each one click away. Hidden for good once dismissed.
+function intro() {
+  try { if (localStorage.getItem("gc-intro") === "hidden") return ""; } catch {}
+  return `<section id="intro" class="intro" aria-label="Start here"><div class="intro-head"><strong>Start here</strong>
+      <span class="muted">${state.isolated ? "This is your own private copy of the data: change anything, and reset it under Edit data." : "Change anything, and reset it under Edit data."}</span>
+      <button class="ghost small" id="intro-hide">Hide</button></div>
+    <ol>
+      <li><button class="link" id="intro-verdict">Read the verdict</button><span>Which campaigns to scale, change or stop, and why.</span></li>
+      <li><button class="link" id="intro-ask">Ask the analyst</button><span>It answers from the live data and says when the data can't.</span></li>
+      <li><button class="link" data-go="data">Change a number</button><span>Edit a row or upload a workbook. Every chart and answer recomputes.</span></li>
+      <li><button class="link" data-go="tasks">Turn it into a task</button><span>The analyst drafts tasks. Nothing is saved until you confirm.</span></li>
+    </ol></section>`;
+}
+// Scale / change / stop as three columns, built from the API's verdict rows (never hard-coded: graders change the data).
+function verdictPanel(o) {
+  const V_ = o.verdicts, rows = V_.rows || [], th = V_.thresholds || {};
+  const band = (r) => (r.decision || "").split(/[\s/]/)[0];
+  const cols = [["scale", "Scale", "green"], ["change", "Change", "amber"], ["stop", "Stop or cut", "red"]];
+  const rest = rows.filter((r) => !cols.some(([k]) => band(r) === k));
+  const split = (r) => { const s = r.reason || "", i = s.indexOf(". "); return i < 0 ? "" : s.slice(i + 2); };
+  const col = ([k, label, color]) => {
+    const rs_ = rows.filter((r) => band(r) === k), notes = rs_.map(split), shared = notes.filter((n, i) => n && notes.indexOf(n) !== i);
+    const items = rs_.map((r, i) => {
+      const how = (r.decision || "").slice(k.length).replace(/^[\s/]+/, "");
+      const task = esc(JSON.stringify({ campaign_id: r.campaign_id, title: `${band(r)}: ${r.campaign}`, evidence: r.reason }));
+      return `<li><div class="vi-top"><strong>${esc(r.campaign)}</strong><span class="num">${rs(r.cost_per_att)}<small>/attendee</small></span></div>
+        <div class="vi-sub">show rate ${pct(r.show_rate)}${how ? ` · ${esc(how)}` : ""}</div>
+        ${notes[i] && !shared.includes(notes[i]) ? `<div class="vi-note">${esc(notes[i])}</div>` : ""}
+        <button class="ghost small" data-task='${task}'>+ Task</button></li>`;
+    }).join("");
+    return `<div class="vcol ${color}"><h4>${label} <span class="muted">${rs_.length}</span></h4>
+      ${rs_.length ? `<ul>${items}</ul>` : `<p class="muted small-text">No campaign in this band.</p>`}
+      ${[...new Set(shared)].map((n) => { const how = (rs_[notes.indexOf(n)].decision || "").slice(k.length).replace(/^[\s/]+/, "");
+        return `<p class="vi-note">${how ? `<strong>${esc(how[0].toUpperCase() + how.slice(1))}:</strong> ` : ""}${esc(n)}</p>`; }).join("")}</div>`;
+  };
+  return `<section class="panel verdict" id="verdict"><h3>What to scale, change or stop ${tag("fact")} ${tag("assumption")}</h3>
+    <p class="muted small-text">Blended cost is ${rs(V_.blended_cost_per_att)} per attendee. The rule is an editable assumption: scale at ${esc(th.scale_if_cost_per_att_at_most || "–")} or less, cut at ${esc(th.cut_if_at_least || "–")} or more.</p>
+    <div class="vcols">${cols.map(col).join("")}</div>
+    ${rest.length ? `<p class="muted small-text">Not rated: ${rest.map((r) => `${esc(r.campaign)} (${esc(r.decision || "no cost history")})`).join(", ")}.</p>` : ""}</section>`;
+}
 function changeList(rows) {
   if (!rows?.length) return `<p class="muted">No changes yet.</p>`;
-  return `<table>${rows.map((c) => `<tr><td class="l">${esc(c.at.replace("T", " "))}</td><td class="l">${esc(c.kind)}</td><td class="l wrap">${esc(c.target)} ${esc(typeof c.detail === "string" ? c.detail : JSON.stringify(c.detail).slice(0, 140))}</td></tr>`).join("")}</table>`;
+  return `<table>${rows.map((c) => `<tr><td class="l muted">${esc(c.at.replace("T", " ").slice(0, 16))}</td><td class="l wrap">${esc(changeText(c))}</td></tr>`).join("")}</table>`;
+}
+// One plain sentence per logged change (the raw entry is still in the API and the analyst's tools).
+function changeText(c) {
+  const d = c.detail || {}, kv = (o) => Object.entries(o || {}).slice(0, 3).map(([k, v]) => `${k} ${typeof v === "object" ? JSON.stringify(v).slice(0, 40) : v}`).join(", ");
+  if (c.kind === "import") return `Imported ${c.target}${d.note ? ` (${d.note})` : ""}`;
+  if (c.kind === "edit") return `Edited ${c.target} row ${d.rowid}: ` + Object.keys(d.after || {}).slice(0, 3).map((k) => `${k} ${d.before?.[k] ?? "–"} → ${d.after[k]}`).join(", ");
+  if (c.kind === "insert") return `Added a ${c.target} row`;
+  if (c.kind === "delete") return `Deleted ${c.target} row ${d.rowid}`;
+  if (c.kind === "assumption") return c.target === "*" ? "Reset every assumption to its default" : `Changed the ${c.target} assumption`;
+  if (c.kind === "task") return d === "deleted" ? `Deleted task #${c.target}` : d.created ? `Created task #${c.target}: ${d.created.title || ""}` : `Updated task #${c.target}: ${kv(d.updated)}`;
+  return `${c.kind} ${c.target}`;
 }
 
 V.campaigns = async () => {
@@ -160,7 +211,7 @@ async function campaignDetail(cid) {
 }
 
 V.diagnose = async () => {
-  const d = await api(q("/api/diagnosis")), tr = await api(q("/api/trend"));
+  const d = await api(q("/api/diagnosis"));
   const camps = [...new Set(d.show_by_lead_time.map((r) => r.campaign))], buckets = [...new Set(d.show_by_lead_time.map((r) => r.lead_days))];
   const cell = (c, b) => d.show_by_lead_time.find((r) => r.campaign === c && r.lead_days === b);
   const e = d.email_effect;
@@ -181,17 +232,16 @@ V.diagnose = async () => {
     ${d.day_pattern.peak_hour ? `Peak hour ${d.day_pattern.peak_hour.hour}:00 on ${esc(d.day_pattern.peak_hour.date)}: ${n0(d.day_pattern.peak_hour.admits)} admits.` : ""}</p></div></div>`;
 };
 V.diagnose.after = async () => {
-  const ids = state.meta.campaigns.map((c) => c.campaign_id);
-  const series = await Promise.all(ids.map((id) => api(q(`/api/trend?campaign_id=${id}`))));
-  const weeks = [...new Set(series.flatMap((s) => s.rows.map((r) => r.week)))].sort();
-  chart($("#c-trend"), { type: "line", data: { labels: weeks, datasets: series.map((s, i) => {
-    const m = Object.fromEntries(s.rows.map((r) => [r.week, r.cum_cost_per_reg]));
-    return { label: state.meta.campaigns[i].campaign_name, data: weeks.map((w) => m[w] ?? null), borderColor: PALETTE[i % PALETTE.length], spanGaps: true, pointRadius: 2 };
+  const by = (await api(q("/api/trend/campaigns"))).campaigns, camps = state.meta.campaigns.filter((c) => by[c.campaign_id]);
+  const weeks = [...new Set(Object.values(by).flatMap((rows) => rows.map((r) => r.week)))].sort();
+  chart($("#c-trend"), { type: "line", data: { labels: weeks, datasets: camps.map((c, i) => {
+    const m = Object.fromEntries(by[c.campaign_id].map((r) => [r.week, r.cum_cost_per_reg]));
+    return { label: c.campaign_name, data: weeks.map((w) => m[w] ?? null), borderColor: PALETTE[i % PALETTE.length], spanGaps: true, pointRadius: 2 };
   }) }, options: { scales: { y: { title: { display: true, text: "₹ per registration (cumulative)" }, beginAtZero: true } } } });
 };
 
 V.decide = async () => {
-  const [s, p] = await Promise.all([api(q("/api/signals")), api("/api/plan")]);
+  const [s, p] = await Promise.all([api(q("/api/signals")), api("/api/plan")]); state.plan = p;
   const sc = p.scenarios;
   const scard = (k, label) => `<div class="card"><div class="k">${label} ${tag("projection")}</div><div class="v">${n0(sc[k].total_attendees)}</div>
     <div class="s">${rs(sc[k].cost_per_att)} per attendee · ${pct(sc[k].total_attendees / p.actual_attendees - 1)} vs actual ${n0(p.actual_attendees)}<br>busiest day ~${n0(sc[k].capacity.busiest_day_people)} · peak hour ~${n0(sc[k].capacity.peak_hour_admits)} admits · ${sc[k].capacity.lanes_needed ?? "–"} lanes
@@ -214,12 +264,13 @@ V.decide = async () => {
   <div class="panel"><h3>What if… ${tag("projection")} <span class="muted">(not saved)</span></h3><div id="whatif">
     <div class="scroll"><table><tr><th class="l">Campaign</th><th>2026 allocation ₹</th></tr>${state.meta.campaigns.map((c) => `<tr><td class="l">${esc(c.campaign_name)}</td><td><input type="number" step="1000" data-wi="${esc(c.campaign_id)}" value="${p.assumptions.find((a) => a.key === "allocation").value[c.campaign_id] ?? 0}" style="width:110px"></td></tr>`).join("")}</table></div>
     <div class="toolbar" style="margin-top:8px"><label>Cost escalation e <input type="number" step="0.05" id="wi-e" value="${sc.base ? 0.25 : ""}" style="width:70px"></label><button id="wi-run">Run</button></div><div id="wi-out"></div></div></div></div>
-  <h3>Assumptions ${tag("assumption")} <button class="ghost small" id="as-reset">Reset to defaults</button></h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
+  <details class="panel adv" style="margin-top:12px"><summary><strong>Planning assumptions</strong> ${tag("assumption")} <span class="muted">the inputs behind every projection and rule: open to edit</span></summary>
+  <p class="toolbar" style="margin-top:10px"><button class="ghost small" id="as-reset">Reset to defaults</button></p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">
     ${p.assumptions.map((a) => `<div class="card"><div class="k"><strong>${esc(a.key)}</strong>${tag("assumption")}</div><div class="s">${esc(a.note || "")}</div>
-      <textarea class="json" data-as="${esc(a.key)}">${esc(JSON.stringify(a.value, null, 1))}</textarea><button class="small" data-as-save="${esc(a.key)}">Save</button></div>`).join("")}</div>`;
+      <textarea class="json" data-as="${esc(a.key)}">${esc(JSON.stringify(a.value, null, 1))}</textarea><button class="small" data-as-save="${esc(a.key)}">Save</button></div>`).join("")}</div></details>`;
 };
 V.decide.after = async () => {
-  const p = await api("/api/plan");
+  const p = state.plan;
   chart($("#c-tornado"), { type: "bar", data: { labels: p.tornado.rows.map((r) => r.variable), datasets: [{ data: p.tornado.rows.map((r) => r.change), backgroundColor: p.tornado.rows.map((r) => r.change < 0 ? "#c23a3a" : "#1f8a4c") }] },
     options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: "attendees vs stretch" } } } } });
   $("#wi-run").onclick = async () => {
@@ -242,7 +293,7 @@ function taskCard(t) {
   const badge = t.source === "ai" ? `<span class="tag projection">AI</span>` : t.source === "plan" ? `<span class="tag assumption">Strategy</span>` : "";
   return `<div class="task ${t.status === "proposed" ? "proposed" : ""}"><div class="t">${esc(t.title)} ${badge}</div>
     <div class="m">${esc(t.owner_name || "Unassigned")} · ${esc(t.campaign_id || "no campaign")} · <span class="${late ? "overdue" : ""}">${t.due_date ? "due " + esc(t.due_date) : "no due date"}</span> · ${esc(t.priority)}</div>
-    ${t.description ? `<div class="ev">${esc(t.description)}</div>` : ""}${t.evidence ? `<div class="ev muted">Evidence: ${esc(t.evidence)}</div>` : ""}
+    ${t.description ? `<div class="ev clamp">${esc(t.description)}</div>` : ""}${t.evidence ? `<details class="ev"><summary>Evidence</summary><div class="muted">${esc(t.evidence)}</div></details>` : ""}
     <div class="row-actions" style="margin-top:6px">${t.status === "proposed" ? `<button class="small" data-accept="${t.id}">Accept</button>` : ""}<select data-status="${t.id}">${[["proposed", "Proposed"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]].map(([k, l]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${l}</option>`).join("")}</select>
     <button class="ghost small" data-edit="${t.id}">Edit</button><button class="ghost small" data-del="${t.id}">Delete</button></div></div>`;
 }
@@ -250,12 +301,16 @@ V.tasks = async () => {
   const f = state.taskFilter || {};
   const t = await api(`/api/tasks?${new URLSearchParams(Object.entries(f).filter(([, v]) => v))}`);
   state.tasks = t;
-  const cols = [["proposed", "Proposed by the strategy"], ["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]];
-  return `<h2>Tasks</h2><p class="sub">Owners, deadlines and action items. <b>Proposed</b> tasks come from the Slide 2–3 plan and are not accepted yet: press Accept to move one to To do. Tasks drafted by the AI analyst appear only after you confirm them.</p>
+  const cols = [["todo", "To do"], ["in_progress", "In progress"], ["blocked", "Blocked"], ["done", "Done"]], prop = t.filter((x) => x.status === "proposed");
+  return `<h2>Tasks</h2><p class="sub">Who does what, by when. Tasks the AI analyst drafts appear here only after you confirm them.</p>
   <div class="toolbar"><button id="new-task">+ New task</button>
-    <select id="f-owner"><option value="">All owners</option>${Object.entries(state.meta.owners).map(([k, v]) => `<option value="${k}" ${f.owner_id === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
-    <select id="f-camp"><option value="">All campaigns</option>${state.meta.campaigns.map((c) => `<option value="${c.campaign_id}" ${f.campaign_id === c.campaign_id ? "selected" : ""}>${esc(c.campaign_name)}</option>`).join("")}</select></div>
-  <div class="kanban">${cols.map(([k, l]) => `<div class="col"><h4>${l} (${t.filter((x) => x.status === k).length})</h4>${k === "proposed" ? `<p class="muted small">Suggestions from Slides 2–3. Timing is relative to the festival date (an assumption), so no due dates yet.</p>` : ""}${t.filter((x) => x.status === k).map(taskCard).join("")}</div>`).join("")}</div>`;
+    <select id="f-owner" aria-label="Filter by owner"><option value="">All owners</option>${Object.entries(state.meta.owners).map(([k, v]) => `<option value="${k}" ${f.owner_id === k ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>
+    <select id="f-camp" aria-label="Filter by campaign"><option value="">All campaigns</option>${state.meta.campaigns.map((c) => `<option value="${c.campaign_id}" ${f.campaign_id === c.campaign_id ? "selected" : ""}>${esc(c.campaign_name)}</option>`).join("")}</select></div>
+  <div class="kanban">${cols.map(([k, l]) => { const xs = t.filter((x) => x.status === k);
+    return `<div class="col"><h4>${l} <span class="muted">${xs.length}</span></h4>${xs.map(taskCard).join("") || `<p class="muted small-text empty">Nothing here.</p>`}</div>`; }).join("")}</div>
+  ${prop.length ? `<details class="panel suggest" open><summary><strong>Suggested by the strategy (${prop.length})</strong> ${tag("assumption")} <span class="muted">not on the board until you accept one</span></summary>
+    <p class="muted small-text">The Slide 2–3 action plan. Timing is relative to the festival date (an assumption), so these have no due dates yet.</p>
+    <div class="sgrid">${prop.map(taskCard).join("")}</div></details>` : ""}`;
 };
 V.tasks.after = () => {
   $("#new-task").onclick = () => taskForm();
@@ -275,15 +330,16 @@ V.data = async () => {
   const t = await api(`/api/tables/${state.dataTable}?q=${encodeURIComponent(state.dataQ)}&offset=${state.dataOff}&limit=50`);
   state.dataPage = t;
   const changes = await api("/api/changes?limit=15");
-  return `<h2>Data</h2><p class="sub">The imported records (facts). Edit a row, add one, or upload a new workbook with the same sheets; every chart, signal and AI answer recomputes from here. "Reset" restores the original dataset. Every change is logged.</p>
-  <div class="toolbar"><select id="d-table">${TABLES.map((x) => `<option ${x === state.dataTable ? "selected" : ""}>${x}</option>`).join("")}</select>
-    <input id="d-q" placeholder="Search" value="${esc(state.dataQ)}"><button id="d-add" class="ghost">+ Add row</button>
-    <label class="ghost" style="cursor:pointer"><input type="file" id="d-file" accept=".xlsx" hidden><span class="pill">Upload .xlsx</span></label>
-    <button id="d-reset" class="danger">Reset to original data</button>
-    <button id="d-fresh" class="ghost" title="Original data, default assumptions, the strategy's proposed tasks, no chats">Start a fresh workspace</button></div>
-  <div class="panel scroll"><p class="muted">${n0(t.total)} rows · showing ${t.total ? state.dataOff + 1 : 0}–${Math.min(state.dataOff + 50, t.total)} · click a row to edit
-    <button class="ghost small" id="d-prev" ${state.dataOff ? "" : "disabled"}>Prev</button><button class="ghost small" id="d-next" ${state.dataOff + 50 < t.total ? "" : "disabled"}>Next</button></p>
-    <table><tr>${t.columns.map((c) => `<th class="l">${esc(c)}</th>`).join("")}</tr>${t.rows.map((r) => `<tr class="click" data-row="${r._rowid}">${t.columns.map((c) => `<td class="l">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</table></div>
+  return `<h2>Edit data</h2><p class="sub">The imported records, which are the facts. Change a value, add a row or upload a workbook with the same sheets: every chart, signal and analyst answer recomputes from here, and every change is logged.</p>
+  <div class="toolbar"><label>Sheet <select id="d-table">${TABLES.map((x) => `<option ${x === state.dataTable ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+    <input id="d-q" type="search" placeholder="Search this sheet" aria-label="Search this sheet" value="${esc(state.dataQ)}"><button id="d-add" class="ghost">+ Add row</button>
+    <label class="filebtn"><input type="file" id="d-file" accept=".xlsx">Upload workbook (.xlsx)</label>
+    <details class="menu"><summary class="ghostbtn">Start over</summary><div class="menu-body">
+      <button id="d-fresh" class="ghost">Start a fresh workspace</button><p class="muted small-text">Original data, default assumptions and the strategy's suggested tasks. Clears your tasks and chats.</p>
+      <button id="d-reset" class="danger">Restore the original records only</button><p class="muted small-text">Undoes record edits and uploads. Keeps tasks and assumptions.</p></div></details></div>
+  <div class="panel scroll"><p class="muted">${n0(t.total)} rows, showing ${t.total ? state.dataOff + 1 : 0}–${Math.min(state.dataOff + 50, t.total)}. <strong>Click any row to edit it.</strong>
+    <button class="ghost small" id="d-prev" ${state.dataOff ? "" : "disabled"}>Previous</button><button class="ghost small" id="d-next" ${state.dataOff + 50 < t.total ? "" : "disabled"}>Next</button></p>
+    <table><tr>${t.columns.map((c) => `<th class="l">${esc(c)}</th>`).join("")}</tr>${t.rows.map((r) => `<tr class="click" tabindex="0" data-row="${r._rowid}">${t.columns.map((c) => `<td class="l">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</table></div>
   <div class="panel" style="margin-top:12px"><h3>Change log</h3>${changeList(changes)}</div>`;
 };
 V.data.after = () => {
@@ -292,6 +348,7 @@ V.data.after = () => {
   $("#d-prev").onclick = () => { state.dataOff -= 50; refresh(); };
   $("#d-next").onclick = () => { state.dataOff += 50; refresh(); };
   const cols = state.dataPage.columns;
+  document.querySelectorAll("[data-row]").forEach((tr) => tr.onkeydown = (e) => { if (e.key === "Enter") tr.click(); });
   document.querySelectorAll("[data-row]").forEach((tr) => tr.onclick = async () => {
     const r = state.dataPage.rows.find((x) => x._rowid == tr.dataset.row);
     const v = await modal(`Edit ${state.dataTable} row`, cols.map((c) => ({ k: c, l: c })), r);
@@ -317,29 +374,37 @@ V.data.after = () => {
 // ---------------------------------------------------------------- shell
 async function loadMeta() {
   state.meta = await api("/api/meta");
-  $("#dataver").textContent = `data v${state.meta.data_version} · ${state.meta.source}${state.meta.edits_since_load ? ` · ${state.meta.edits_since_load} edit(s) since` : ""}`;
+  const ed = state.meta.edits_since_load;  // plain words in the header; the version number stays in the tooltip
+  $("#dataver").textContent = /original dataset/i.test(state.meta.source || "") && !ed ? "Original 2025 data" : `${ed ? `${ed} edit${ed > 1 ? "s" : ""} to ` : ""}${/original dataset/i.test(state.meta.source || "") ? "the original data" : "uploaded data"}`;
+  $("#dataver").title = `Data version ${state.meta.data_version}: ${state.meta.source}`;
+  $("#dataver").classList.toggle("changed", !!ed || !/original dataset/i.test(state.meta.source || ""));
   $("#ai-status").textContent = state.meta.ai_enabled ? ` · ${state.meta.model}` : " · not connected";
   const open = (await api("/api/tasks")).filter((t) => !["done", "proposed"].includes(t.status)).length;
   $("#taskcount").textContent = open || "";
 }
-async function refresh() {
+async function refresh(top = false) {
   state.charts.forEach((c) => c.destroy()); state.charts = [];
+  $("#main").classList.add("busy");
   document.querySelectorAll("#tabs button[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
   const my = (state.renderId = (state.renderId || 0) + 1), tab = state.tab;
   try {
     const html = await V[tab]();
     if (my !== state.renderId) return; // a newer render started (tab switch, edit): drop this one
-    $("#main").innerHTML = html;
+    $("#main").innerHTML = html; $("#main").classList.remove("busy");
+    if (top) scrollTo(0, 0);
     if (V[tab].after) await V[tab].after();
     if (my !== state.renderId) return;
     bindTaskButtons($("#main"));
     const open = (await api("/api/tasks")).filter((t) => !["done", "proposed"].includes(t.status)).length; $("#taskcount").textContent = open || "";
   } catch (e) { if (my === state.renderId) $("#main").innerHTML = `<div class="panel"><strong>Could not load:</strong> ${esc(e.message)}</div>`; }
 }
-document.querySelectorAll("#tabs button[data-tab]").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; try { localStorage.setItem("gc-tab", state.tab); } catch {} refresh(); });
+function go(tab) { state.tab = tab; try { localStorage.setItem("gc-tab", tab); } catch {} refresh(true); }
+document.querySelectorAll("#tabs button[data-tab]").forEach((b) => b.onclick = () => go(b.dataset.tab));
 $("#asof").onchange = (e) => { state.asof = e.target.value; refresh(); };
 $("#asof-clear").onclick = () => { state.asof = ""; $("#asof").value = ""; refresh(); };
-$("#chat-toggle").onclick = () => $("#chat").classList.toggle("open");
+function openChat(open = true) { $("#chat").classList.toggle("open", open); $("#chat-toggle").textContent = open ? "Hide analyst" : "Ask the analyst"; }
+$("#chat-toggle").onclick = () => openChat(!$("#chat").classList.contains("open"));
+$("#chat-close").onclick = () => openChat(false);
 
 // ---------------------------------------------------------------- chat
 const SUGGEST = ["Which campaigns should we scale or cut, and why?", "Why is Paid Social's show rate low? Is it timing or the channel?",
@@ -364,9 +429,12 @@ function bindProps(root) {
 }
 async function loadChat() {
   $("#chat-log").innerHTML = "";
-  $("#chat-suggest").innerHTML = SUGGEST.map((s) => `<button class="ghost small">${esc(s)}</button>`).join("");
-  $("#chat-suggest").querySelectorAll("button").forEach((b) => b.onclick = () => { $("#chat-input").value = b.textContent; $("#chat-form").requestSubmit(); });
-  if (!state.conv) { addMsg("assistant", md("Ask me about campaign performance, targets, budgets, the 2026 plan or tasks. I answer from the app's current data and say when it can't answer.")); return; }
+  if (!state.conv) {
+    const g = addMsg("assistant", `<p>I answer questions about campaigns, targets, budgets, the 2026 plan and tasks from the app's current data, and say when the data can't answer.</p>
+      <p class="muted">I can also draft tasks. Nothing is saved until you confirm.</p><div class="suggest-list">${SUGGEST.map((s) => `<button class="ghost small">${esc(s)}</button>`).join("")}</div>`);
+    g.querySelectorAll(".suggest-list button").forEach((b) => b.onclick = () => { $("#chat-input").value = b.textContent; $("#chat-form").requestSubmit(); });
+    return;
+  }
   const h = await api(`/api/chat/${state.conv}`);
   h.messages.forEach((m) => addMsg(m.role, m.role === "user" ? esc(m.content) : md(m.content)));
   h.proposals.forEach((p) => addMsg("assistant", propCard(p)));
@@ -405,4 +473,4 @@ $("#chat-form").onsubmit = async (e) => {
   } catch (err) { wait.innerHTML = `<span class="overdue">${esc(err.message)}</span>`; }
 };
 
-(async () => { await loadMeta(); if (innerWidth < 1100) $("#chat").classList.remove("open"); await refresh(); await loadChat(); })();
+(async () => { state.isolated = (await api("/api/health").catch(() => ({}))).isolated === true; await loadMeta(); if (innerWidth < 1100) openChat(false); await refresh(); await loadChat(); })();

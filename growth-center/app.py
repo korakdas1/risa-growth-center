@@ -125,6 +125,11 @@ def trend(campaign_id: str | None = None, as_of: str | None = None):
     return J(services.trend(campaign_id, as_of))
 
 
+@app.get("/api/trend/campaigns")
+def trend_campaigns(as_of: str | None = None):
+    return J(services.trend_by_campaign(as_of))
+
+
 @app.get("/api/diagnosis")
 def diagnosis(as_of: str | None = None):
     return J(services.diagnosis(as_of))

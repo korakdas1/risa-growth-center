@@ -136,6 +136,9 @@ growth-center/
 ```
 
 **What it does (against the brief):**
+
+*Layout.* The sidebar follows the loop: Overview (are we on track?), Campaigns, Diagnose, Decide & plan, Tasks, then Edit data. Overview opens with a dismissible **Start here** strip (read the verdict, ask the analyst, change a number, turn it into a task), the six headline numbers, and the scale / change / stop verdict built from the live data. The analyst sits on the right on every page.
+
 1. **Measure:** the full funnel, campaign KPIs, targets against actuals (the target version effective on the chosen date), budget against spend, and 2026 projections. An **as-of date** replays any day: no later outcome leaks into an earlier date.
 2. **Diagnose:** the bottleneck stage per campaign against the portfolio, show rate by campaign × lead time, email openers against non-openers (an association, not an effect), guardrails, and the weekly cost curve.
 3. **Decide:** scale / change / stop per campaign (historical rule) and the Slide 3 signals with their actions; bets, sensitivity, and a what-if that isn't saved.
@@ -143,7 +146,7 @@ growth-center/
 5. **Change the data:**
    - Edit any record, add or delete rows, or upload a new workbook (validated before it replaces anything).
    - Edit assumptions.
-   - Every change is logged, and "Reset to original data" restores the workbook. "Start a fresh workspace" also restores assumptions, the plan tasks and empty chats.
+   - Every change is logged, and "Start over → Restore the original records only" restores the workbook. "Start over → Start a fresh workspace" also restores assumptions, the plan tasks and empty chats.
    - Nothing is cached, so the next page load or chat answer uses the new data.
    - **Each browser gets its own workspace** (cookie `gc_vid`). Reads come from a read-only template until the visitor first changes something; then they get a private copy that survives refreshes, restarts and redeploys. One grader's edits never show up for another.
 6. **AI analyst:**
@@ -190,7 +193,7 @@ The container keeps every database under `/data`, so **a persistent disk must be
 4. `python deploy_check.py https://<app> before`: health, key present, isolated workspaces, cookie `HttpOnly; SameSite; Secure`, page revalidation, original numbers (2,050 attendees, ₹2,74,000), 13 proposed plan tasks, a saved change hidden from a second visitor.
 5. Restart or redeploy the service in the host's dashboard, then `python deploy_check.py https://<app> after`: the change survived and the plan tasks were not duplicated.
 6. `python deploy_check.py https://<app> chat`: one streamed question (about 1 cent). Progress lines must arrive before the answer (otherwise the host's proxy is buffering), and the turn must finish without a proxy timeout.
-7. In a browser: Overview, Tasks (Accept a proposed task), Data (edit a value, then "Start a fresh workspace"), and one chat with a task draft confirmed by the button.
+7. In a browser: Overview, Tasks (Accept a proposed task), Edit data (edit a value, then "Start over → Start a fresh workspace"), and one chat with a task draft confirmed by the button.
 
 All of steps 4–7 passed on the live Railway deployment (29 Nov 2026), including a restart between `before` and `after`; see the [test report](growth-center/tests/TEST_REPORT.md#live-deployment-railway). They also passed against the local server and a local Docker container.
 
@@ -201,7 +204,7 @@ All of steps 4–7 passed on the live Railway deployment (29 Nov 2026), includin
 3. **"Which age group attends most?"** It answers that the data has no age field, and offers what exists.
 4. **"Create a task for Arjun to move Paid Social to retargeting only, due next Friday."** It drafts a proposal and a card appears with the evidence.
 5. **Click Confirm.** The task appears on the Tasks board as AI-sourced.
-6. **Data → daily_marketing:** double a Paid Social spend row. Then ask again: the answer and the signals change.
+6. **Edit data → daily_marketing:** double a Paid Social spend row. Then ask again: the answer and the signals change.
 
 ## 8. Tools used
 
